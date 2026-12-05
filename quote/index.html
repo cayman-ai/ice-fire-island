@@ -251,7 +251,7 @@ function render(d){
   } else nt.hidden = true;
   $('body').innerHTML = groups.length ? groups.map((g) => `
     <section class="grp" id="g-${esc(g.name)}" style="margin-bottom:8px">
-      <div class="gh"><span class="gn">${esc(g.name)}</span><span class="ga num" style="color:${col(g.avg)}">${g.avg == null ? '' : sign(g.avg) + g.avg.toFixed(1) + '%'}</span></div>
+      <div class="gh"><span class="gn">${esc(g.name)}</span></div>
       <div class="grid">${g.items.map((s) => tile(s, isEtf, isFin)).join('')}</div>
     </section>`).join('') : (isMy ? '<div class="status">還沒有自選股，點上面「✎ 編輯自選」加入。</div>' : '<div class="status">這個分頁目前沒有股票，請到 Google 試算表「清單」加入。</div>');
 
