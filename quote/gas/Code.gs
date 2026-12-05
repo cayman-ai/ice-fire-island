@@ -69,7 +69,8 @@ function getTab_(tab) {
       if (!gmap[r.group]) { gmap[r.group] = { name: r.group, items: [] }; groups.push(gmap[r.group]); }
       const it = { c: r.code, n: r.name || (q && q.n) || r.code };
       if (q) {
-        it.p = q.p; it.chg = q.chg; it.pct = q.pct; it.lu = q.lu; it.ld = q.ld;
+        if (q.noTrade) { it.p = q.y; it.nt = true; } // 今天還沒成交：顯示參考價
+        else { it.p = q.p; it.chg = q.chg; it.pct = q.pct; it.lu = q.lu; it.ld = q.ld; }
         if (q.t && q.t > lastT) lastT = q.t;
       }
       if (tab === '金融存股') {
@@ -77,9 +78,9 @@ function getTab_(tab) {
         const ty = r.ty != null ? r.ty : list.defaultYield;
         const target = r.tp != null ? r.tp : (div != null && ty > 0 ? div / (ty / 100) : null);
         it.div = div;
-        it.yld = (div != null && q && q.p) ? div / q.p * 100 : null;
+        it.yld = (div != null && it.p) ? div / it.p * 100 : null;
         it.target = target;
-        it.below = !!(target && q && q.p && q.p <= target);
+        it.below = !!(target && it.p && it.p <= target);
       }
       gmap[r.group].items.push(it);
     });
@@ -409,16 +410,14 @@ function misFetch_(chs) {
 
 function parseQ_(m) {
   const num = (s) => { const v = parseFloat(s); return isFinite(v) && v > 0 ? v : null; };
-  const first = (s) => num(String(s || '').split('_')[0]);
   const y = num(m.y);
+  // 最新成交價：z（本次快照有成交）→ trade.z（今天最後一筆成交）；都沒有＝今天未成交
   let p = num(m.z);
-  if (p == null) p = num(m.pz);
-  if (p == null) p = first(m.b);
-  if (p == null) p = first(m.a);
+  if (p == null && m.trade) p = num(m.trade.z);
   const u = num(m.u), w = num(m.w);
   const chg = (p != null && y) ? p - y : null;
   return {
-    c: m.c, ex: m.ex, n: cleanName_(m.n), p: p, y: y,
+    c: m.c, ex: m.ex, n: cleanName_(m.n), p: p, y: y, noTrade: p == null,
     chg: chg == null ? null : Math.round(chg * 100) / 100,
     pct: chg == null ? null : chg / y * 100,
     lu: !!(u && p != null && p >= u - 1e-9),
@@ -494,7 +493,7 @@ function testAll() {
   });
   const t0 = Date.now();
   const b = computeLiveBreadth_(ymd_(new Date()));
-  Logger.log('全市場自算耗時 ' + (Date.now() - t0) + 'ms：' + JSON.stringify(b && { up: b.up, down: b.down, flat: b.flat, lu: b.lu, ld: b.ld }));
+  Logger.log('全市場自算耗時 ' + (Date.now() - t0) + 'ms：' + JSON.stringify(b && { tse: b.tse, otc: b.otc }));
 }
 
 /* ---------- 預設清單（AI 族群、ETF 照原版；代號已用證交所即時報價核對）---------- */
