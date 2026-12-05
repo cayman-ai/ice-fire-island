@@ -122,6 +122,7 @@ const QUOTE_MS = 5000;
 const $ = (id) => document.getElementById(id);
 const store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e){} } };
 
+let finPick = null; // 金融存股：點選的股票（顯示每年股利）
 let my = store.get('qb.my') || ''; // 自選代號（存在本機）
 let tab = TABS.indexOf(store.get('qb.tab')) >= 0 ? store.get('qb.tab') : 'AI 族群';
 let timer = null, busy = false, last = null, reqId = 0;
@@ -166,6 +167,10 @@ function saveMy(){
   load(true);
 }
 $('mySave').onclick = saveMy;
+$('body').addEventListener('click', (e) => {
+  const t = e.target.closest('.s[data-c]'); if (!t || !last || last.tab !== '金融存股') return;
+  finPick = finPick === t.dataset.c ? null : t.dataset.c; render(last);
+});
 $('myIn').addEventListener('keydown', (e) => { if (e.key === 'Enter') saveMy(); });
 $('chips').addEventListener('click', (e) => {
   const c = e.target.closest('.chip'); if (!c) return;
@@ -232,7 +237,12 @@ function render(d){
   const isEtf = d.tab === 'ETF', isFin = d.tab === '金融存股', isMy = d.tab === '自選';
   const nt = $('note');
   if (isFin) {
-    nt.innerHTML = '<b>殖</b>＝殖利率＝最近一年現金股利 ÷ 現價<br><b>目</b>＝目標價＝現金股利 ÷ 目標殖利率 ' + (d.defaultYield || 5) + '%（試算表「設定」可改）<br>跌破目標價會亮金框，代表殖利率已達標';
+    const pick = (d.groups || []).flatMap((g) => g.items).find((x) => x.c === finPick);
+    const yr = d.divYears ? d.divYears[0] + '–' + d.divYears[1] : '近 5 年';
+    nt.innerHTML = '<b>殖</b>＝殖利率＝近 5 年平均現金股利 ÷ 現價<br><b>目</b>＝目標價＝近 5 年平均現金股利 ÷ 目標殖利率 ' + (d.defaultYield || 5) + '%（試算表「設定」可改）<br>'
+      + '<b>5 年平均</b>＝' + yr + ' 每年實際發的現金股利加總 ÷ 5；沒發的年度算 0、股票股利不算、季配息合成一年；有配股的公司舊年度未還原，略偏高（來源：證交所除權息資料）<br>'
+      + '跌破目標價會亮金框，代表殖利率已達標；名稱旁 * ＝沒有 5 年資料，改用最近一年股利；點股票可看每年股利'
+      + (pick && pick.dy ? `<br><b style="color:var(--gold)">${esc(pick.c)} ${esc(pick.n)}</b>：` + pick.dy.map((v, k) => (d.divYears[0] + k) + ' 年 ' + v).join('、') + ' → 平均 ' + pick.div.toFixed(2) : '');
     nt.hidden = false;
   } else if (isMy) {
     const miss = (d.missing || []).length ? ` · <span style="color:var(--gold)">查無：${esc(d.missing.join('、'))}</span>` : '';
@@ -253,12 +263,12 @@ function tile(s, isEtf, isFin){
   const c = col(s.pct);
   const w = s.pct == null ? 0 : Math.round(Math.min(Math.abs(s.pct) / 10, 1) * 100);
   const cls = 's' + (s.lu ? ' lu' : s.ld ? ' ld' : '') + (isFin && s.below ? ' below' : '') + (isEtf ? ' etf' : '');
-  const title = `${s.c} ${s.n}`;
+  const title = `${s.c} ${s.n}` + (isFin && s.dy && last && last.divYears ? '\n現金股利 ' + s.dy.map((v, k) => (last.divYears[0] + k) + '：' + v).join('、') + '\n平均 ' + (s.div == null ? '—' : s.div.toFixed(2)) : '');
   const head = isEtf
     ? `<div class="h"><span class="code num">${esc(s.c)}</span><span class="pc num" style="color:${c}">${fmtPct(s.pct, s.lu || s.ld)}</span></div><span class="n">${esc(s.n.replace(/^主動/, ''))}</span>`
-    : `<div class="h"><span class="n">${esc(s.n)}</span><span class="pc num" style="color:${c}">${fmtPct(s.pct, s.lu || s.ld)}</span></div>`;
+    : `<div class="h"><span class="n">${esc(s.n)}${isFin && s.dsrc === '1y' ? '*' : ''}</span><span class="pc num" style="color:${c}">${fmtPct(s.pct, s.lu || s.ld)}</span></div>`;
   const fin = isFin ? `<div class="ex"><span>殖 ${s.yld == null ? '—' : s.yld.toFixed(1) + '%'}</span>${s.below ? '<span class="tag">低於目標</span>' : `<span>目 ${s.target == null ? '—' : fmtP(s.target)}</span>`}</div>` : '';
-  return `<div class="${cls}" title="${esc(title)}">${head}<span class="p num" style="color:${c}">${fmtP(s.p)}</span><div class="mb"><div style="width:${w}%;background:${c}"></div></div>${fin}</div>`;
+  return `<div class="${cls}" title="${esc(title)}"${isFin ? ` data-c="${esc(s.c)}" style="cursor:pointer${finPick === s.c ? ';outline:1px solid var(--mut)' : ''}"` : ''}>${head}<span class="p num" style="color:${c}">${fmtP(s.p)}</span><div class="mb"><div style="width:${w}%;background:${c}"></div></div>${fin}</div>`;
 }
 
 if (GAS_URL.indexOf('https://') !== 0) { $('err').innerHTML = '<div class="err">尚未設定 GAS 網址</div>'; }
