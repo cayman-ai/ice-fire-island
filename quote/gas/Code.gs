@@ -153,20 +153,33 @@ function computeLiveBreadth_(d) {
   if (!uni || !uni.codes.length) return null;
   const chs = uni.codes.map(c => uni.ex[c] + '_' + c + '.tw');
   const msgs = misFetch_(chs);
-  if (Object.keys(msgs).length < uni.codes.length * 0.8) return null; // 抓不齊就沿用上一份
+  // 每檔上一分鐘的狀態：這次沒抓到的就沿用
+  const cache = CacheService.getScriptCache();
+  const prev = JSON.parse(cache.get('bstate') || 'null');
+  const old = (prev && prev.d === d) ? prev.s : {};
+  const st = {};
+  let got = 0;
+  uni.codes.forEach(c => {
+    const m = msgs[c];
+    if (!m) { if (old[c]) st[c] = old[c]; return; }
+    got++;
+    const q = parseQ_(m);
+    st[c] = (q.p == null || !q.y) ? 'n' : q.p > q.y ? (q.lu ? 'U' : 'u') : q.p < q.y ? (q.ld ? 'D' : 'd') : 'f';
+  });
+  if (Object.keys(st).length < uni.codes.length * 0.9) return null; // 抓不齊就沿用上一份
+  cache.put('bstate', JSON.stringify({ d: d, s: st }), 21600);
   const z = () => ({ up: 0, down: 0, flat: 0, lu: 0, ld: 0, none: 0 });
   const r = { tse: z(), otc: z() };
   uni.codes.forEach(c => {
-    const m = msgs[c];
-    const b = r[uni.ex[c]];
-    if (!m) { b.none++; return; }
-    const q = parseQ_(m);
-    if (q.p == null || !q.y) { b.none++; return; }
-    if (q.p > q.y) { b.up++; if (q.lu) b.lu++; }
-    else if (q.p < q.y) { b.down++; if (q.ld) b.ld++; }
+    const b = r[uni.ex[c]], v = st[c];
+    if (!v || v === 'n') b.none++;
+    else if (v === 'u' || v === 'U') { b.up++; if (v === 'U') b.lu++; }
+    else if (v === 'd' || v === 'D') { b.down++; if (v === 'D') b.ld++; }
     else b.flat++;
   });
-  return finishBreadth_(r, 'live', d);
+  const res = finishBreadth_(r, 'live', d);
+  res.fresh = got;
+  return res;
 }
 
 function fetchOfficialBreadth_(d) {
@@ -395,16 +408,16 @@ function misFetch_(chs) {
       return true;
     } catch (err) { return false; }
   };
-  let res = null;
-  try { res = UrlFetchApp.fetchAll(reqs); } catch (err) { res = null; }
-  // 整批失敗或個別批失敗：逐批重試（證交所偶爾拒絕連線）
-  reqs.forEach((q, i) => {
-    if (res && take(res[i])) return;
-    for (let k = 0; k < 2; k++) {
-      Utilities.sleep(300 + k * 500);
-      try { if (take(UrlFetchApp.fetch(q.url, { muteHttpExceptions: true, headers: q.headers }))) return; } catch (err) { /* 再試 */ }
-    }
-  });
+  // 每 4 批一組並行抓；某組出錯（證交所偶爾拒絕連線）就逐批補抓一次，不等待
+  for (let g = 0; g < reqs.length; g += 4) {
+    const grp = reqs.slice(g, g + 4);
+    let res = null;
+    try { res = UrlFetchApp.fetchAll(grp); } catch (err) { res = null; }
+    grp.forEach((q, i) => {
+      if (res && take(res[i])) return;
+      try { take(UrlFetchApp.fetch(q.url, { muteHttpExceptions: true, headers: q.headers })); } catch (err) { /* 這批放棄 */ }
+    });
+  }
   return out;
 }
 
@@ -493,7 +506,7 @@ function testAll() {
   });
   const t0 = Date.now();
   const b = computeLiveBreadth_(ymd_(new Date()));
-  Logger.log('全市場自算耗時 ' + (Date.now() - t0) + 'ms：' + JSON.stringify(b && { tse: b.tse, otc: b.otc }));
+  Logger.log('全市場自算耗時 ' + (Date.now() - t0) + 'ms：' + JSON.stringify(b && { fresh: b.fresh, tse: b.tse, otc: b.otc }));
 }
 
 /* ---------- 預設清單（AI 族群、ETF 照原版；代號已用證交所即時報價核對）---------- */
