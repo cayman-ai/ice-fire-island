@@ -9,7 +9,8 @@
 const TZ = 'Asia/Taipei';
 const QUOTE_TTL = 5;       // 盤中報價快取秒數
 const IDLE_TTL = 60;       // 非盤中報價快取秒數
-const BREADTH_TTL = 60;    // 盤中家數重算間隔（秒）
+const BREADTH_TTL = 60;    // 盤中家數每批更新間隔（秒）
+const BREADTH_STEP = 2;    // 每次刷新最多更新幾批家數
 const LIST_TTL = 60;       // 清單快取秒數（改試算表後最多 1 分鐘生效）
 const MIS_BATCH = 110;     // 每次 mis 查詢檔數（GAS 網址上限 2KB）
 const TABS = ['自選', 'AI 族群', '金融存股', 'ETF'];
@@ -114,15 +115,14 @@ function getBreadth_(open, d) {
   const live = JSON.parse(cache.get('breadth:live') || props.getProperty('breadth:live') || 'null');
 
   if (open) {
-    if (live && live.date === d && Date.now() - live.ts < BREADTH_TTL * 1000) return live;
     const lock = LockService.getScriptLock();
-    if (!lock.tryLock(50)) return live;
+    if (!lock.tryLock(50)) return live; // 別人正在更新，先回上一份
     try {
-      const fresh = computeLiveBreadth_(d);
+      const fresh = stepLiveBreadth_(d, BREADTH_STEP);
       if (fresh) {
         const s = JSON.stringify(fresh);
         cache.put('breadth:live', s, 21600);
-        props.setProperty('breadth:live', s);
+        if (fresh.cover >= 0.95) props.setProperty('breadth:live', s);
         return fresh;
       }
       return live;
@@ -148,37 +148,51 @@ function getBreadth_(open, d) {
   return null;
 }
 
-function computeLiveBreadth_(d) {
+// 盤中家數：全市場切成約 18 批，每次有人刷新就輪流更新最舊的幾批（超過 50 秒沒更新的），
+// 有人在看的時候約 1 分鐘全部輪一遍；每檔記住最後狀態，抓失敗的沿用上一次
+function stepLiveBreadth_(d, maxBatches) {
   const uni = getUniverse_();
   if (!uni || !uni.codes.length) return null;
-  const chs = uni.codes.map(c => uni.ex[c] + '_' + c + '.tw');
-  const msgs = misFetch_(chs);
-  // 每檔上一分鐘的狀態：這次沒抓到的就沿用
   const cache = CacheService.getScriptCache();
-  const prev = JSON.parse(cache.get('bstate') || 'null');
-  const old = (prev && prev.d === d) ? prev.s : {};
-  const st = {};
-  let got = 0;
-  uni.codes.forEach(c => {
-    const m = msgs[c];
-    if (!m) { if (old[c]) st[c] = old[c]; return; }
-    got++;
-    const q = parseQ_(m);
-    st[c] = (q.p == null || !q.y) ? 'n' : q.p > q.y ? (q.lu ? 'U' : 'u') : q.p < q.y ? (q.ld ? 'D' : 'd') : 'f';
+  let st = JSON.parse(cache.get('bstate') || 'null');
+  if (!st || st.d !== d) st = { d: d, s: {}, bt: {} };
+  const nb = Math.ceil(uni.codes.length / MIS_BATCH);
+  const now = Date.now();
+  const due = [];
+  for (let i = 0; i < nb; i++) { const t = st.bt[i] || 0; if (now - t >= (BREADTH_TTL - 10) * 1000) due.push([t, i]); }
+  due.sort((a, b) => a[0] - b[0]);
+  due.slice(0, maxBatches).forEach(x => {
+    const i = x[1];
+    const codes = uni.codes.slice(i * MIS_BATCH, (i + 1) * MIS_BATCH);
+    const out = {};
+    if (!misBatch_(codes.map(c => uni.ex[c] + '_' + c + '.tw'), 2, out)) return;
+    codes.forEach(c => {
+      const m = out[c];
+      if (!m) return;
+      const q = parseQ_(m);
+      st.s[c] = (q.p == null || !q.y) ? 'n' : q.p > q.y ? (q.lu ? 'U' : 'u') : q.p < q.y ? (q.ld ? 'D' : 'd') : 'f';
+    });
+    st.bt[i] = now;
   });
-  if (Object.keys(st).length < uni.codes.length * 0.9) return null; // 抓不齊就沿用上一份
-  cache.put('bstate', JSON.stringify({ d: d, s: st }), 21600);
+  cache.put('bstate', JSON.stringify(st), 21600);
+
   const z = () => ({ up: 0, down: 0, flat: 0, lu: 0, ld: 0, none: 0 });
   const r = { tse: z(), otc: z() };
+  let known = 0;
   uni.codes.forEach(c => {
-    const b = r[uni.ex[c]], v = st[c];
+    const b = r[uni.ex[c]], v = st.s[c];
+    if (v) known++;
     if (!v || v === 'n') b.none++;
     else if (v === 'u' || v === 'U') { b.up++; if (v === 'U') b.lu++; }
     else if (v === 'd' || v === 'D') { b.down++; if (v === 'D') b.ld++; }
     else b.flat++;
   });
+  if (!known) return null;
+  let oldest = now;
+  for (let i = 0; i < nb; i++) oldest = Math.min(oldest, st.bt[i] || 0);
   const res = finishBreadth_(r, 'live', d);
-  res.fresh = got;
+  res.cover = known / uni.codes.length;
+  res.time = oldest ? Utilities.formatDate(new Date(oldest), TZ, 'HH:mm') : res.time;
   return res;
 }
 
@@ -390,35 +404,26 @@ function openSheet_() {
 }
 
 /* ---------- mis 即時報價 ---------- */
-function misFetch_(chs) {
-  const reqs = [];
-  for (let i = 0; i < chs.length; i += MIS_BATCH) {
-    reqs.push({
-      url: 'https://mis.twse.com.tw/stock/api/getStockInfo.jsp?json=1&delay=0&_=' + Date.now() + '&ex_ch=' + encodeURIComponent(chs.slice(i, i + MIS_BATCH).join('|')),
-      muteHttpExceptions: true,
-      headers: { Referer: 'https://mis.twse.com.tw/stock/index.jsp' }
-    });
-  }
+function misFetch_(chs, tries) {
+  tries = tries || 4;
   const out = {};
-  const take = (r) => {
-    if (!r || r.getResponseCode() !== 200) return false;
-    try {
-      const j = JSON.parse(r.getContentText());
-      (j.msgArray || []).forEach(m => { if (m && m.c) out[m.c] = m; });
-      return true;
-    } catch (err) { return false; }
-  };
-  // 每 4 批一組並行抓；某組出錯（證交所偶爾拒絕連線）就逐批補抓一次，不等待
-  for (let g = 0; g < reqs.length; g += 4) {
-    const grp = reqs.slice(g, g + 4);
-    let res = null;
-    try { res = UrlFetchApp.fetchAll(grp); } catch (err) { res = null; }
-    grp.forEach((q, i) => {
-      if (res && take(res[i])) return;
-      try { take(UrlFetchApp.fetch(q.url, { muteHttpExceptions: true, headers: q.headers })); } catch (err) { /* 這批放棄 */ }
-    });
-  }
+  for (let i = 0; i < chs.length; i += MIS_BATCH) misBatch_(chs.slice(i, i + MIS_BATCH), tries, out);
   return out;
+}
+
+// 抓一批（≤110 檔）。證交所約有一半連線會被直接拒絕，所以失敗就馬上重試
+function misBatch_(chs, tries, out) {
+  const url = 'https://mis.twse.com.tw/stock/api/getStockInfo.jsp?json=1&delay=0&ex_ch=' + encodeURIComponent(chs.join('|'));
+  for (let k = 0; k < tries; k++) {
+    try {
+      const r = UrlFetchApp.fetch(url + '&_=' + Date.now(), { muteHttpExceptions: true, headers: { Referer: 'https://mis.twse.com.tw/stock/index.jsp' } });
+      if (r.getResponseCode() === 200) {
+        const j = JSON.parse(r.getContentText());
+        if (j.msgArray) { j.msgArray.forEach(m => { if (m && m.c) out[m.c] = m; }); return true; }
+      }
+    } catch (err) { /* 再試 */ }
+  }
+  return false;
 }
 
 function parseQ_(m) {
@@ -504,9 +509,13 @@ function testAll() {
     const d = getTab_(t);
     Logger.log(t + '：' + d.groups.length + ' 組，' + d.groups.reduce((a, g) => a + g.items.length, 0) + ' 檔，open=' + d.open + '，breadth=' + JSON.stringify(d.breadth && { src: d.breadth.src, up: d.breadth.up, down: d.breadth.down, lu: d.breadth.lu, ld: d.breadth.ld }));
   });
+  // 模擬盤中：連續更新家數直到全市場都抓過（每次 2 批）
   const t0 = Date.now();
-  const b = computeLiveBreadth_(ymd_(new Date()));
-  Logger.log('全市場自算耗時 ' + (Date.now() - t0) + 'ms：' + JSON.stringify(b && { fresh: b.fresh, tse: b.tse, otc: b.otc }));
+  CacheService.getScriptCache().remove('bstate');
+  let b = null, n = 0;
+  for (let k = 0; k < 15; k++) { b = stepLiveBreadth_('TEST', BREADTH_STEP); n++; if (b && b.cover >= 0.999) break; }
+  Logger.log('全市場自算：' + n + ' 次刷新、耗時 ' + (Date.now() - t0) + 'ms、涵蓋 ' + (b && (b.cover * 100).toFixed(1)) + '%：' + JSON.stringify(b && { tse: b.tse, otc: b.otc }));
+  CacheService.getScriptCache().remove('bstate');
 }
 
 /* ---------- 預設清單（AI 族群、ETF 照原版；代號已用證交所即時報價核對）---------- */

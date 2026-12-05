@@ -195,7 +195,7 @@ function render(d){
     $('brUp').textContent = `漲 ${fmtN(b.up)} · 停 ${fmtN(b.lu)}`;
     $('brDn').textContent = `跌 ${fmtN(b.down)} · 停 ${fmtN(b.ld)}`;
     $('bU').style.flex = b.up || 0.0001; $('bF').style.flex = b.flat || 0.0001; $('bD').style.flex = b.down || 0.0001;
-    $('brNote').textContent = '上市＋上櫃股票 · ' + (b.src === 'official' ? '證交所／櫃買公布（' + md(b.date) + '）' : b.src === 'live-final' ? '盤中自算（官方數字公布後更新）' : '盤中自算 ' + b.time + '，每分鐘更新') + ` · 平 ${fmtN(b.flat)}`;
+    $('brNote').textContent = '上市＋上櫃股票 · ' + (b.src === 'official' ? '證交所／櫃買公布（' + md(b.date) + '）' : b.src === 'live-final' ? '盤中自算（官方數字公布後更新）' : b.cover != null && b.cover < 0.95 ? '盤中自算，全市場統計中 ' + Math.round(b.cover * 100) + '%' : '盤中自算，約每分鐘更新（最舊 ' + b.time + '）') + ` · 平 ${fmtN(b.flat)}`;
   }
 
   const groups = d.groups || [];
