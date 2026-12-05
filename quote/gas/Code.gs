@@ -3,6 +3,7 @@
  * - 個股報價：mis.twse 即時報價，只抓目前分頁，5 秒快取共用
  * - 漲跌家數：盤中自算全市場（上市+上櫃股票）每 1 分鐘；收盤後改用證交所/櫃買公布數
  * - 股票清單：Google 試算表「清單」分頁（第一次執行 setup() 自動建立）
+ * - v1.1：證交所連不上時 10 秒內不重打（省額度）；回傳 calls＝今天累計抓取次數（每日上限約 2 萬）
  * 部署：網頁應用程式，執行身分「我」，存取權「所有人」
  */
 
@@ -15,6 +16,8 @@ const LIST_TTL = 60;       // 清單快取秒數（改試算表後最多 1 分�
 const MIS_BATCH = 110;     // 每次 mis 查詢檔數（GAS 網址上限 2KB）
 const TABS = ['自選', 'AI 族群', '金融存股', 'ETF'];
 const DEFAULT_TARGET_YIELD = 5; // 金融存股預設目標殖利率（%）
+const FAIL_TTL = 10;       // 報價抓失敗後，幾秒內不再重打證交所
+let FETCHES = 0;           // 本次執行的網址抓取次數
 
 /* ---------- 對外入口 ---------- */
 function doGet(e) {
@@ -25,6 +28,7 @@ function doGet(e) {
   } catch (err) {
     out = { error: String((err && err.message) || err) };
   }
+  out.calls = countCalls_();
   return ContentService.createTextOutput(JSON.stringify(out))
     .setMimeType(ContentService.MimeType.JSON);
 }
@@ -42,8 +46,10 @@ function getTab_(tab) {
     const rows = list.rows.filter(r => r.tab === tab && r.ex);
     const chs = ['tse_t00.tw'];
     rows.forEach(r => { const ch = r.ex + '_' + r.code + '.tw'; if (chs.indexOf(ch) < 0) chs.push(ch); });
-    const msgs = misFetch_(chs);
+    // 剛失敗過就先不打，直接用上一份（避免證交所掛掉時每個請求都重試 4 次）
+    const msgs = cache.get('fail:' + tab) ? {} : misFetch_(chs);
     if (!Object.keys(msgs).length) {
+      cache.put('fail:' + tab, '1', FAIL_TTL);
       // 證交所暫時連不上：回傳上一份成功的資料，標記 stale
       const good = cache.get('good:' + tab);
       if (good) {
@@ -197,6 +203,7 @@ function stepLiveBreadth_(d, maxBatches) {
 }
 
 function fetchOfficialBreadth_(d) {
+  FETCHES += 2;
   try {
     const tw = UrlFetchApp.fetch('https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=' + d + '&type=MS&response=json', { muteHttpExceptions: true });
     const j = JSON.parse(tw.getContentText());
@@ -289,6 +296,7 @@ function buildUniverse_() {
   // 上市：BWIBBU_d（殖利率、收盤價）→ 現金股利 = 收盤價 × 殖利率
   for (let i = 0; i < 10; i++) {
     const d = ymd_(new Date(now.getTime() - i * 864e5));
+    FETCHES++;
     try {
       const j = JSON.parse(UrlFetchApp.fetch('https://www.twse.com.tw/rwd/zh/afterTrading/BWIBBU_d?date=' + d + '&selectType=ALL&response=json', { muteHttpExceptions: true }).getContentText());
       if (j.stat === 'OK' && j.data && j.data.length) {
@@ -309,6 +317,7 @@ function buildUniverse_() {
   for (let i = 0; i < 10; i++) {
     const dt = new Date(now.getTime() - i * 864e5);
     const d = Utilities.formatDate(dt, TZ, 'yyyy/MM/dd');
+    FETCHES++;
     try {
       const j = JSON.parse(UrlFetchApp.fetch('https://www.tpex.org.tw/www/zh-tw/afterTrading/peQryDate?date=' + d + '&response=json', { muteHttpExceptions: true }).getContentText());
       const t = (j.tables || [])[0];
@@ -415,6 +424,7 @@ function misFetch_(chs, tries) {
 function misBatch_(chs, tries, out) {
   const url = 'https://mis.twse.com.tw/stock/api/getStockInfo.jsp?json=1&delay=0&ex_ch=' + encodeURIComponent(chs.join('|'));
   for (let k = 0; k < tries; k++) {
+    FETCHES++;
     try {
       const r = UrlFetchApp.fetch(url + '&_=' + Date.now(), { muteHttpExceptions: true, headers: { Referer: 'https://mis.twse.com.tw/stock/index.jsp' } });
       if (r.getResponseCode() === 200) {
@@ -442,6 +452,15 @@ function parseQ_(m) {
     ld: !!(w && p != null && p <= w + 1e-9),
     t: m.t || m['%'] || '', d: m.d || ''
   };
+}
+
+/* ---------- 抓取次數統計（近似值，同時多人刷新可能少算一點）---------- */
+function countCalls_() {
+  const cache = CacheService.getScriptCache();
+  const key = 'calls:' + ymd_(new Date());
+  let n = Number(cache.get(key) || 0);
+  if (FETCHES) { n += FETCHES; cache.put(key, String(n), 21600); }
+  return n;
 }
 
 /* ---------- 時間 ---------- */
