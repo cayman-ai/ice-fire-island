@@ -281,7 +281,7 @@ function render(d){
     nt.hidden = !nt.innerHTML;
   } else if (isMy) {
     const miss = (d.missing || []).length ? ` · <span style="color:var(--gold)">查無：${esc(d.missing.join('、'))}</span>` : '';
-    nt.innerHTML = (d.custom ? '我的自選（存在這台裝置）' : '預設清單') + miss + ' · <a href="#" id="myEdit" onclick="return false">✎ 編輯自選</a>';
+    nt.innerHTML = (d.custom ? '我的自選（存在這台裝置）' : '預設清單') + miss + ' · <a href="#" id="myEdit" onclick="return false">✎ 編輯自選</a> <span style="opacity:.75">（只能填股票代號，例：2330、0050）</span>';
     nt.hidden = false;
   } else nt.hidden = true;
   if (!isFin) $('finBar').hidden = true;
