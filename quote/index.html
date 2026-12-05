@@ -60,6 +60,9 @@ a{color:var(--mut)}a:hover{color:var(--tx)}
 .s.ld{background:var(--dn)}.s.ld *{color:#04221c!important}.s.ld .mb{background:rgba(0,0,0,.2)}.s.ld .mb div{background:#04221c!important}
 .s.below{box-shadow:inset 0 0 0 1.5px var(--gold)}
 .chip.amber{color:#1a1400;background:var(--gold)}
+.finbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.tyBox{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--sub)}
+.tyBox input{width:56px;height:28px;border-radius:6px;border:1px solid var(--btnline);background:var(--bg);color:var(--tx);text-align:center;font-size:13px;font-family:inherit}
 .tag{font-size:9.5px;font-weight:700;color:#1a1400;background:var(--gold);border-radius:4px;padding:0 4px}
 .etf .n{font-size:10.5px}.etf .code{font-size:13px;color:var(--tx)}
 .status{font-size:11px;color:var(--mut);text-align:center;line-height:1.6}
@@ -106,6 +109,10 @@ a{color:var(--mut)}a:hover{color:var(--tx)}
 
   <nav class="tabs" id="tabs"></nav>
   <div class="chips" id="chips"></div>
+  <div class="finbar" id="finBar" hidden>
+    <button type="button" class="chip amber" id="finHelp" aria-expanded="false">殖・目怎麼算 ▾</button>
+    <label class="tyBox">目標殖利率 <input id="tyIn" type="number" inputmode="decimal" step="0.5" min="1" max="20"> %</label>
+  </div>
   <div class="tip" id="note" hidden></div>
   <div class="tip" id="myBox" hidden>
     <div class="my"><input id="myIn" inputmode="text" autocomplete="off" placeholder="輸入代號，用空白隔開，例：2330 0050 00878"><button class="pill" id="mySave" type="button">儲存</button></div>
@@ -123,6 +130,7 @@ const QUOTE_MS = 5000;
 const $ = (id) => document.getElementById(id);
 const store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e){} } };
 
+let myTy = Number(store.get('qb.ty')) || null; // 自訂目標殖利率（%），沒設＝用試算表預設
 let finOpen = false; // 金融存股：說明預設收起
 let finPick = null; // 金融存股：點選的股票（顯示每年股利）
 let my = store.get('qb.my') || ''; // 自選代號（存在本機）
@@ -144,7 +152,7 @@ const fmtN = (n) => n == null ? '—' : Number(n).toLocaleString('en-US');
 $('tabs').innerHTML = TABS.map((t) => `<button type="button" data-t="${t}">${t}</button>`).join('');
 $('tabs').addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return;
-  tab = b.dataset.t; store.set('qb.tab', tab);
+  tab = b.dataset.t; store.set('qb.tab', tab); $('finBar').hidden = true;
   $('myBox').hidden = true;
   paintTabs(); $('chips').innerHTML = ''; $('body').innerHTML = '<div class="skel"></div>';
   load(true);
@@ -169,13 +177,19 @@ function saveMy(){
   load(true);
 }
 $('mySave').onclick = saveMy;
+/* 金融存股：說明開合、目標殖利率（存在本機） */
+$('finHelp').onclick = () => { finOpen = !finOpen; if (last) render(last); };
+$('tyIn').addEventListener('change', () => {
+  const v = Number($('tyIn').value);
+  if (v >= 1 && v <= 20) { myTy = v; store.set('qb.ty', String(v)); } else { myTy = null; store.set('qb.ty', ''); }
+  if (last) render(last);
+});
 $('body').addEventListener('click', (e) => {
   const t = e.target.closest('.s[data-c]'); if (!t || !last || last.tab !== '金融存股') return;
   finPick = finPick === t.dataset.c ? null : t.dataset.c; render(last);
 });
 $('myIn').addEventListener('keydown', (e) => { if (e.key === 'Enter') saveMy(); });
 $('chips').addEventListener('click', (e) => {
-  if (e.target.closest('#finHelp')) { finOpen = !finOpen; if (last) render(last); return; }
   const c = e.target.closest('.chip'); if (!c) return;
   const g = document.getElementById(c.dataset.g); if (g) g.scrollIntoView({ behavior: 'smooth', block: 'start' });
 });
@@ -242,9 +256,18 @@ function render(d){
   if (isFin) {
     const pick = (d.groups || []).flatMap((g) => g.items).find((x) => x.c === finPick);
     const yr = d.divYears ? d.divYears[0] + '–' + d.divYears[1] : '近 5 年';
-    $('chips').innerHTML = `<button type="button" class="chip amber" id="finHelp" aria-expanded="${finOpen}">殖・目怎麼算 ${finOpen ? '▴' : '▾'}</button>`;
+    $('chips').innerHTML = '';
+    $('finBar').hidden = false;
+    $('finHelp').textContent = '殖・目怎麼算 ' + (finOpen ? '▴' : '▾'); $('finHelp').setAttribute('aria-expanded', finOpen);
+    const base = d.defaultYield || 5, ty = myTy || base;
+    if (document.activeElement !== $('tyIn')) $('tyIn').value = ty;
+    // 目標價用預設殖利率算的，改用自訂殖利率重算；試算表裡個股自己填的目標不動
+    (d.groups || []).forEach((g) => g.items.forEach((x) => {
+      if (x.t0 === undefined) x.t0 = x.target;
+      if (x.div != null && x.t0 != null && Math.abs(x.t0 - x.div / (base / 100)) < 0.01) { x.target = x.div / (ty / 100); x.below = !!(x.p && x.p <= x.target); }
+    }));
     const pickLine = pick && pick.dy ? `<b style="color:var(--gold)">${esc(pick.c)} ${esc(pick.n)}</b>：` + pick.dy.map((v, k) => (d.divYears[0] + k) + ' 年 ' + v).join('、') + ' → 平均 ' + pick.div.toFixed(2) : '';
-    nt.innerHTML = !finOpen ? pickLine : '<b>殖</b>＝殖利率＝近 5 年平均現金股利 ÷ 現價<br><b>目</b>＝目標價＝近 5 年平均現金股利 ÷ 目標殖利率 ' + (d.defaultYield || 5) + '%（試算表「設定」可改）<br>'
+    nt.innerHTML = !finOpen ? pickLine : '<b>殖</b>＝殖利率＝近 5 年平均現金股利 ÷ 現價<br><b>目</b>＝目標價＝近 5 年平均現金股利 ÷ 目標殖利率 ' + ty + '%（按鈕旁可改，只存這台裝置）<br>'
       + '<b>5 年平均</b>＝' + yr + ' 每年實際發的現金股利加總 ÷ 5；沒發的年度算 0、股票股利不算、季配息合成一年；有配股的公司舊年度未還原，略偏高（來源：證交所除權息資料）<br>'
       + '跌破目標價會亮金框，代表殖利率已達標；名稱旁 * ＝沒有 5 年資料，改用最近一年股利；點股票可看每年股利'
       + (pickLine ? '<br>' + pickLine : '');
@@ -254,6 +277,7 @@ function render(d){
     nt.innerHTML = (d.custom ? '我的自選（存在這台裝置）' : '預設清單') + miss + ' · <a href="#" id="myEdit" onclick="return false">✎ 編輯自選</a>';
     nt.hidden = false;
   } else nt.hidden = true;
+  if (!isFin) $('finBar').hidden = true;
   $('body').innerHTML = groups.length ? groups.map((g) => `
     <section class="grp" id="g-${esc(g.name)}" style="margin-bottom:8px">
       <div class="gh"><span class="gn">${esc(g.name)}</span></div>
