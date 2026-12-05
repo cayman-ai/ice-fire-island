@@ -49,15 +49,22 @@ a{color:var(--mut)}a:hover{color:var(--tx)}
 .gh .ga{font-size:12px}
 .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px 8px}
 @media(min-width:760px){.grid{grid-template-columns:repeat(8,minmax(0,1fr))}}
-.s{display:flex;flex-direction:column;gap:2px;padding:3px 4px;border-radius:6px;min-width:0}
+.s{display:flex;flex-direction:column;gap:2px;padding:3px 4px;border-radius:7px;min-width:0;border:1.5px solid transparent;background:linear-gradient(#111f36,#111f36) padding-box,linear-gradient(rgba(255,255,255,.06),rgba(255,255,255,.06)) border-box}
 .s .h{display:flex;justify-content:space-between;align-items:baseline;gap:2px}
 .s .n{font-size:12px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .s .pc{font-size:10.5px;white-space:nowrap}
 .s .p{font-size:14px}
 .s .mb{height:3px;border-radius:2px;background:var(--line)}.s .mb div{height:3px;border-radius:2px}
 .s .ex{font-size:10.5px;color:var(--mut);display:flex;justify-content:space-between;gap:2px;white-space:nowrap}
-.s.lu{background:var(--up)}.s.lu *{color:#fff!important}.s.lu .mb{background:rgba(255,255,255,.35)}.s.lu .mb div{background:#fff!important}
-.s.ld{background:var(--dn)}.s.ld *{color:#04221c!important}.s.ld .mb{background:rgba(0,0,0,.2)}.s.ld .mb div{background:#04221c!important}
+/* 漲跌停：灰底卡片＋框上一道亮光繞圈跑（2 秒一圈） */
+@property --a{syntax:'<angle>';inherits:false;initial-value:0deg}
+@keyframes run{to{--a:360deg}}
+.s.lu,.s.ld{--glow:#d87878;--dim:rgba(216,120,120,.22);animation:run 2s linear infinite;background:linear-gradient(#111f36,#111f36) padding-box,conic-gradient(from var(--a),var(--dim) 0 55%,var(--glow) 75%,#f0c4c4 82%,var(--glow) 89%,var(--dim) 100%) border-box}
+.s.ld{--glow:#5fbf9b;--dim:rgba(95,191,155,.22);background:linear-gradient(#111f36,#111f36) padding-box,conic-gradient(from var(--a),var(--dim) 0 55%,var(--glow) 75%,#bfe9d8 82%,var(--glow) 89%,var(--dim) 100%) border-box}
+.s.lu .p,.s.lu .pc{color:#ff8f8f!important}.s.ld .p,.s.ld .pc{color:#7fe3bd!important}
+.s.lu .mb div{background:#ff8f8f!important}.s.ld .mb div{background:#7fe3bd!important}
+@media (prefers-reduced-motion:reduce){.s.lu,.s.ld{animation:none}}
+
 .s.below{box-shadow:inset 0 0 0 1.5px var(--gold)}
 .chip.amber{color:#1a1400;background:var(--gold)}
 .finbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
