@@ -42,6 +42,18 @@ function getTab_(tab) {
     const chs = ['tse_t00.tw'];
     rows.forEach(r => { const ch = r.ex + '_' + r.code + '.tw'; if (chs.indexOf(ch) < 0) chs.push(ch); });
     const msgs = misFetch_(chs);
+    if (!Object.keys(msgs).length) {
+      // 證交所暫時連不上：回傳上一份成功的資料，標記 stale
+      const good = cache.get('good:' + tab);
+      if (good) {
+        const g = JSON.parse(good);
+        g.stale = true;
+        g.breadth = getBreadth_(g.open, g.date);
+        g.serverTime = Utilities.formatDate(new Date(), TZ, 'HH:mm:ss');
+        return g;
+      }
+      throw new Error('證交所報價暫時連不上');
+    }
     const idxMsg = msgs['t00'];
     const idx = idxMsg ? parseQ_(idxMsg) : null;
     const today = ymd_(new Date());
@@ -85,7 +97,9 @@ function getTab_(tab) {
       open: open,
       ttl: open ? QUOTE_TTL : IDLE_TTL
     };
-    cache.put(key, JSON.stringify(data), open ? QUOTE_TTL : IDLE_TTL);
+    const s = JSON.stringify(data);
+    cache.put(key, s, open ? QUOTE_TTL : IDLE_TTL);
+    cache.put('good:' + tab, s, 21600);
   }
   data.breadth = getBreadth_(data.open, data.date);
   data.serverTime = Utilities.formatDate(new Date(), TZ, 'HH:mm:ss');
@@ -138,6 +152,7 @@ function computeLiveBreadth_(d) {
   if (!uni || !uni.codes.length) return null;
   const chs = uni.codes.map(c => uni.ex[c] + '_' + c + '.tw');
   const msgs = misFetch_(chs);
+  if (Object.keys(msgs).length < uni.codes.length * 0.8) return null; // 抓不齊就沿用上一份
   const z = () => ({ up: 0, down: 0, flat: 0, lu: 0, ld: 0, none: 0 });
   const r = { tse: z(), otc: z() };
   uni.codes.forEach(c => {
@@ -371,12 +386,23 @@ function misFetch_(chs) {
     });
   }
   const out = {};
-  const res = UrlFetchApp.fetchAll(reqs);
-  res.forEach(r => {
-    if (r.getResponseCode() !== 200) return;
+  const take = (r) => {
+    if (!r || r.getResponseCode() !== 200) return false;
     try {
-      (JSON.parse(r.getContentText()).msgArray || []).forEach(m => { if (m && m.c) out[m.c] = m; });
-    } catch (err) { /* 略過壞批 */ }
+      const j = JSON.parse(r.getContentText());
+      (j.msgArray || []).forEach(m => { if (m && m.c) out[m.c] = m; });
+      return true;
+    } catch (err) { return false; }
+  };
+  let res = null;
+  try { res = UrlFetchApp.fetchAll(reqs); } catch (err) { res = null; }
+  // 整批失敗或個別批失敗：逐批重試（證交所偶爾拒絕連線）
+  reqs.forEach((q, i) => {
+    if (res && take(res[i])) return;
+    for (let k = 0; k < 2; k++) {
+      Utilities.sleep(300 + k * 500);
+      try { if (take(UrlFetchApp.fetch(q.url, { muteHttpExceptions: true, headers: q.headers }))) return; } catch (err) { /* 再試 */ }
+    }
   });
   return out;
 }

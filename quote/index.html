@@ -105,7 +105,7 @@ a{color:var(--mut)}a:hover{color:var(--tx)}
 </div>
 
 <script>
-const GAS_URL = '__GAS_URL__';
+const GAS_URL = 'https://script.google.com/macros/s/AKfycbw_qKLBoAdQJx952kmunn6s8PB_vqR_ez7Kn_UlfBFRvi6NetyBPmGRYuduiHLBZ_We/exec';
 const TABS = ['自選', 'AI 族群', '金融存股', 'ETF'];
 const QUOTE_MS = 5000;
 const $ = (id) => document.getElementById(id);
@@ -209,7 +209,7 @@ function render(d){
       <div class="grid">${g.items.map((s) => tile(s, isEtf, isFin)).join('')}</div>
     </section>`).join('') : '<div class="status">這個分頁目前沒有股票，請到 Google 試算表「清單」加入。</div>';
 
-  const tm = d.open ? '盤中 · 每 5 秒更新' : '目前非交易時段（資料 ' + md(d.date) + ' ' + (d.time || '').slice(0, 5) + '）';
+  const tm = d.stale ? '證交所暫時連不上，先顯示上一筆資料（' + (d.time || '').slice(0, 5) + '）' : d.open ? '盤中 · 每 5 秒更新' : '目前非交易時段（資料 ' + md(d.date) + ' ' + (d.time || '').slice(0, 5) + '）';
   $('status').innerHTML = `${tm}<br>資料來源：臺灣證券交易所、櫃買中心即時報價（約 5 秒延遲）${isFin ? '<br>殖利率＝最近年度現金股利 ÷ 現價；金框＝現價低於目標價' : ''}`;
 }
 function md(s){ s = String(s || ''); return s.length === 8 ? Number(s.slice(4, 6)) + '/' + Number(s.slice(6, 8)) : s; }
@@ -225,7 +225,7 @@ function tile(s, isEtf, isFin){
   return `<div class="${cls}" title="${esc(title)}">${head}<span class="p num" style="color:${c}">${fmtP(s.p)}</span><div class="mb"><div style="width:${w}%;background:${c}"></div></div>${fin}</div>`;
 }
 
-if (GAS_URL.indexOf('__') === 0) { $('err').innerHTML = '<div class="err">尚未設定 GAS 網址</div>'; }
+if (GAS_URL.indexOf('https://') !== 0) { $('err').innerHTML = '<div class="err">尚未設定 GAS 網址</div>'; }
 else load(true);
 </script>
 </body>
