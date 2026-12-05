@@ -181,19 +181,19 @@ $('chips').addEventListener('click', (e) => {
 async function load(manual){
   clearTimeout(timer);
   if (busy && !manual) return schedule();
-  const my = ++reqId; busy = true; $('ref').classList.add('spin');
+  const rid = ++reqId; busy = true; $('ref').classList.add('spin');
   try {
     const r = await fetch(GAS_URL + '?tab=' + encodeURIComponent(tab) + (tab === '自選' && my ? '&codes=' + encodeURIComponent(my) : '') + '&t=' + Date.now());
     const d = await r.json();
-    if (my !== reqId) return;
+    if (rid !== reqId) return;
     if (d.error) throw new Error(d.error);
     last = d; $('err').innerHTML = '';
     render(d);
   } catch (err) {
-    if (my !== reqId) return;
+    if (rid !== reqId) return;
     $('err').innerHTML = `<div class="err">連線失敗，稍後自動重試（${esc(err.message || err)}）</div>`;
   } finally {
-    if (my === reqId) { busy = false; $('ref').classList.remove('spin'); schedule(); }
+    if (rid === reqId) { busy = false; $('ref').classList.remove('spin'); schedule(); }
   }
 }
 
