@@ -4,7 +4,7 @@
  * - 漲跌家數：盤中自算全市場（上市+上櫃股票）每 1 分鐘；收盤後改用證交所/櫃買公布數
  * - 股票清單：Google 試算表「清單」分頁（第一次執行 setup() 自動建立）
  * - v1.1：證交所連不上時 10 秒內不重打（省額度）；回傳 calls＝今天累計抓取次數（每日上限約 2 萬）
- * - v1.1：金融存股改用「近 5 年平均現金股利」（每天 18 點由 updateDiv5 自動更新；第一次請執行 setupDiv5Trigger）
+ * - v1.1：金融存股改用「近 5 年平均現金股利」（每天 18 點 updateDiv5 讀 repo 的 quote/div5.json；第一次請執行 setupDiv5Trigger）
  * - v1.1：自選可由網頁自訂（?tab=自選&codes=2330,0050…，最多 40 檔，存在使用者自己的裝置）
  * 部署：網頁應用程式，執行身分「我」，存取權「所有人」
  */
@@ -370,77 +370,27 @@ function buildUniverse_() {
 /* ---------- 近 5 年平均現金股利（金融存股用）---------- */
 // 算法：取最近 5 個年度（9 月以後含今年，之前算到去年），把每年除息發的現金股利加總，÷ 5。
 // 沒發的年度算 0；股票股利不算；季配息合成一年；配股公司舊年度不還原。
-// 資料：證交所「除權除息計算結果表」TWT49U；「權息」同時發的，再查明細 TWT49UDetail 取現金部分。只支援上市。
+// 資料：證交所「除權除息計算結果表」TWT49U；「權息」同時發的，再查明細 TWT49UDetail 取現金部分。
 function getDiv5_() {
   const s = PropertiesService.getScriptProperties().getProperty('div5');
   return s ? JSON.parse(s) : null;
 }
 
-function div5Years_() {
-  const now = new Date();
-  const y = Number(Utilities.formatDate(now, TZ, 'yyyy')), m = Number(Utilities.formatDate(now, TZ, 'M'));
-  const end = m >= 9 ? y : y - 1;
-  const ys = [];
-  for (let k = end - 4; k <= end; k++) ys.push(k);
-  return ys;
-}
+// 證交所主站會擋 Google 主機（回機器人驗證頁），所以 5 年股利改由 repo 的 quote/div5.json 提供
+// （資料來源同上；每年 9 月後更新一次即可）。這裡每天讀一次，只留清單裡的代號。
+const DIV5_URL = 'https://cayman-ai.github.io/ice-fire-island/quote/div5.json';
 
-function twseJson_(path) {
-  for (let k = 0; k < 3; k++) {
-    FETCHES++;
-    try {
-      const r = UrlFetchApp.fetch('https://www.twse.com.tw' + path, { muteHttpExceptions: true, headers: { Referer: 'https://www.twse.com.tw/zh/announcement/ex-right/twt49u.html' } });
-      if (r.getResponseCode() === 200) {
-        const j = JSON.parse(r.getContentText());
-        if (/^ok$/i.test(j.stat)) return j;
-      }
-    } catch (err) { /* 再試 */ }
-    Utilities.sleep(3000); // 證交所忙碌時常回「系統忙碌中」，等一下再試
-  }
-  return null;
-}
-
-// 每天跑一次（觸發器），也可在編輯器手動執行
 function updateDiv5() {
-  CacheService.getScriptCache().remove('list');
-  const codes = getList_().rows.filter(r => r.tab === '金融存股' && r.ex === 'tse').map(r => r.code);
-  const want = {};
-  codes.forEach(c => { want[c] = true; });
-  const years = div5Years_();
-  const sum = {}; // sum[code][year]
-  codes.forEach(c => { sum[c] = {}; years.forEach(y => { sum[c][y] = 0; }); });
-  const need = [];
-  for (let i = 0; i < years.length; i++) {
-    const y = years[i];
-    const j = twseJson_('/rwd/zh/exRight/TWT49U?startDate=' + y + '0101&endDate=' + y + '1231&response=json');
-    if (!j) throw new Error('證交所除權息資料抓不到（' + y + '），保留舊資料');
-    const f = j.fields;
-    const iC = f.indexOf('股票代號'), iV = f.indexOf('權值+息值'), iT = f.indexOf('權/息'), iD = f.indexOf('詳細資料');
-    (j.data || []).forEach(r => {
-      const c = String(r[iC]).trim();
-      if (!want[c]) return;
-      const t = String(r[iT]).trim();
-      if (t === '息') sum[c][y] += parseFloat(r[iV]) || 0;
-      else if (t === '權息') need.push([c, y, String(r[iD]).split(',')[1]]);
-    });
-    Utilities.sleep(1500);
-  }
-  need.forEach(x => {
-    const j = twseJson_('/rwd/zh/exRight/TWT49UDetail?STK_NO=' + x[0] + '&T1=' + x[2] + '&response=json');
-    if (!j || !j.data || !j.data[0]) throw new Error('明細抓不到：' + x.join(' ') + '，保留舊資料');
-    const iCash = j.fields.findIndex(n => n.indexOf('現金股利') >= 0);
-    sum[x[0]][x[1]] += parseFloat(String(j.data[0][iCash]).replace(/,/g, '')) || 0;
-    Utilities.sleep(1200);
-  });
-  const out = { stamp: ymd_(new Date()), years: [years[0], years[years.length - 1]], d: {} };
-  codes.forEach(c => {
-    const ys = years.map(y => Math.round(sum[c][y] * 10000) / 10000);
-    out.d[c] = { avg: Math.round(ys.reduce((a, v) => a + v, 0) / years.length * 10000) / 10000, y: ys };
-  });
+  FETCHES++;
+  const r = UrlFetchApp.fetch(DIV5_URL + '?t=' + Date.now(), { muteHttpExceptions: true });
+  if (r.getResponseCode() !== 200) throw new Error('div5.json 讀不到（' + r.getResponseCode() + '），保留舊資料');
+  const j = JSON.parse(r.getContentText());
+  if (!j.d || !j.years) throw new Error('div5.json 格式不對，保留舊資料');
+  const out = { stamp: j.stamp, years: j.years, d: j.d };
   PropertiesService.getScriptProperties().setProperty('div5', JSON.stringify(out));
   CacheService.getScriptCache().remove('q:金融存股');
   countCalls_();
-  Logger.log(JSON.stringify(out));
+  Logger.log('5 年股利：' + Object.keys(j.d).length + ' 檔，' + j.years.join('–') + '，資料日 ' + j.stamp);
   return out;
 }
 
