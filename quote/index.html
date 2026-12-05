@@ -59,6 +59,7 @@ a{color:var(--mut)}a:hover{color:var(--tx)}
 .s.lu{background:var(--up)}.s.lu *{color:#fff!important}.s.lu .mb{background:rgba(255,255,255,.35)}.s.lu .mb div{background:#fff!important}
 .s.ld{background:var(--dn)}.s.ld *{color:#04221c!important}.s.ld .mb{background:rgba(0,0,0,.2)}.s.ld .mb div{background:#04221c!important}
 .s.below{box-shadow:inset 0 0 0 1.5px var(--gold)}
+.chip.amber{color:#1a1400;background:var(--gold)}
 .tag{font-size:9.5px;font-weight:700;color:#1a1400;background:var(--gold);border-radius:4px;padding:0 4px}
 .etf .n{font-size:10.5px}.etf .code{font-size:13px;color:var(--tx)}
 .status{font-size:11px;color:var(--mut);text-align:center;line-height:1.6}
@@ -122,6 +123,7 @@ const QUOTE_MS = 5000;
 const $ = (id) => document.getElementById(id);
 const store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e){} } };
 
+let finOpen = false; // 金融存股：說明預設收起
 let finPick = null; // 金融存股：點選的股票（顯示每年股利）
 let my = store.get('qb.my') || ''; // 自選代號（存在本機）
 let tab = TABS.indexOf(store.get('qb.tab')) >= 0 ? store.get('qb.tab') : 'AI 族群';
@@ -173,6 +175,7 @@ $('body').addEventListener('click', (e) => {
 });
 $('myIn').addEventListener('keydown', (e) => { if (e.key === 'Enter') saveMy(); });
 $('chips').addEventListener('click', (e) => {
+  if (e.target.closest('#finHelp')) { finOpen = !finOpen; if (last) render(last); return; }
   const c = e.target.closest('.chip'); if (!c) return;
   const g = document.getElementById(c.dataset.g); if (g) g.scrollIntoView({ behavior: 'smooth', block: 'start' });
 });
@@ -239,11 +242,13 @@ function render(d){
   if (isFin) {
     const pick = (d.groups || []).flatMap((g) => g.items).find((x) => x.c === finPick);
     const yr = d.divYears ? d.divYears[0] + '–' + d.divYears[1] : '近 5 年';
-    nt.innerHTML = '<b>殖</b>＝殖利率＝近 5 年平均現金股利 ÷ 現價<br><b>目</b>＝目標價＝近 5 年平均現金股利 ÷ 目標殖利率 ' + (d.defaultYield || 5) + '%（試算表「設定」可改）<br>'
+    $('chips').innerHTML = `<button type="button" class="chip amber" id="finHelp" aria-expanded="${finOpen}">殖・目怎麼算 ${finOpen ? '▴' : '▾'}</button>`;
+    const pickLine = pick && pick.dy ? `<b style="color:var(--gold)">${esc(pick.c)} ${esc(pick.n)}</b>：` + pick.dy.map((v, k) => (d.divYears[0] + k) + ' 年 ' + v).join('、') + ' → 平均 ' + pick.div.toFixed(2) : '';
+    nt.innerHTML = !finOpen ? pickLine : '<b>殖</b>＝殖利率＝近 5 年平均現金股利 ÷ 現價<br><b>目</b>＝目標價＝近 5 年平均現金股利 ÷ 目標殖利率 ' + (d.defaultYield || 5) + '%（試算表「設定」可改）<br>'
       + '<b>5 年平均</b>＝' + yr + ' 每年實際發的現金股利加總 ÷ 5；沒發的年度算 0、股票股利不算、季配息合成一年；有配股的公司舊年度未還原，略偏高（來源：證交所除權息資料）<br>'
       + '跌破目標價會亮金框，代表殖利率已達標；名稱旁 * ＝沒有 5 年資料，改用最近一年股利；點股票可看每年股利'
-      + (pick && pick.dy ? `<br><b style="color:var(--gold)">${esc(pick.c)} ${esc(pick.n)}</b>：` + pick.dy.map((v, k) => (d.divYears[0] + k) + ' 年 ' + v).join('、') + ' → 平均 ' + pick.div.toFixed(2) : '');
-    nt.hidden = false;
+      + (pickLine ? '<br>' + pickLine : '');
+    nt.hidden = !nt.innerHTML;
   } else if (isMy) {
     const miss = (d.missing || []).length ? ` · <span style="color:var(--gold)">查無：${esc(d.missing.join('、'))}</span>` : '';
     nt.innerHTML = (d.custom ? '我的自選（存在這台裝置）' : '預設清單') + miss + ' · <a href="#" id="myEdit" onclick="return false">✎ 編輯自選</a>';
