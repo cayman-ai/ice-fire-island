@@ -4,6 +4,7 @@
  * - 漲跌家數：盤中自算全市場（上市+上櫃股票）每 1 分鐘；收盤後改用證交所/櫃買公布數
  * - 股票清單：Google 試算表「清單」分頁（第一次執行 setup() 自動建立）
  * - v1.1：證交所連不上時 10 秒內不重打（省額度）；回傳 calls＝今天累計抓取次數（每日上限約 2 萬）
+ * - v1.1：自選可由網頁自訂（?tab=自選&codes=2330,0050…，最多 40 檔，存在使用者自己的裝置）
  * 部署：網頁應用程式，執行身分「我」，存取權「所有人」
  */
 
@@ -24,7 +25,9 @@ function doGet(e) {
   const p = (e && e.parameter) || {};
   let out;
   try {
-    out = getTab_(TABS.indexOf(p.tab) >= 0 ? p.tab : 'AI 族群');
+    const tab = TABS.indexOf(p.tab) >= 0 ? p.tab : 'AI 族群';
+    const codes = tab === '自選' ? parseCodes_(p.codes) : null;
+    out = getTab_(tab, codes && codes.length ? codes : null);
   } catch (err) {
     out = { error: String((err && err.message) || err) };
   }
@@ -34,24 +37,38 @@ function doGet(e) {
 }
 
 /* ---------- 分頁資料 ---------- */
-function getTab_(tab) {
+// 網頁自訂自選：只收 4～6 碼英數代號，去重，最多 40 檔
+function parseCodes_(s) {
+  if (!s) return null;
+  const out = [];
+  String(s).toUpperCase().split(/[^0-9A-Z]+/).forEach(c => { if (/^[0-9][0-9A-Z]{3,5}$/.test(c) && out.indexOf(c) < 0) out.push(c); });
+  return out.slice(0, 40);
+}
+
+function getTab_(tab, codes) {
   const cache = CacheService.getScriptCache();
-  const key = 'q:' + tab;
+  const key = codes
+    ? 'c:' + Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, codes.join(',')))
+    : 'q:' + tab;
   let data = null;
   const hit = cache.get(key);
   if (hit) data = JSON.parse(hit);
 
   if (!data) {
-    const list = getList_();
-    const rows = list.rows.filter(r => r.tab === tab && r.ex);
+    const list = codes ? null : getList_();
+    // 自訂代號不知道是上市還是上櫃，兩邊都查，查得到的那邊就是
+    const rows = codes
+      ? codes.map(c => ({ tab: tab, group: '我的自選', code: c, name: '', ex: '*' }))
+      : list.rows.filter(r => r.tab === tab && r.ex);
     const chs = ['tse_t00.tw'];
-    rows.forEach(r => { const ch = r.ex + '_' + r.code + '.tw'; if (chs.indexOf(ch) < 0) chs.push(ch); });
+    const addCh = (ch) => { if (chs.indexOf(ch) < 0) chs.push(ch); };
+    rows.forEach(r => { if (r.ex === '*') { addCh('tse_' + r.code + '.tw'); addCh('otc_' + r.code + '.tw'); } else addCh(r.ex + '_' + r.code + '.tw'); });
     // 剛失敗過就先不打，直接用上一份（避免證交所掛掉時每個請求都重試 4 次）
-    const msgs = cache.get('fail:' + tab) ? {} : misFetch_(chs);
+    const msgs = cache.get('fail:' + key) ? {} : misFetch_(chs);
     if (!Object.keys(msgs).length) {
-      cache.put('fail:' + tab, '1', FAIL_TTL);
+      cache.put('fail:' + key, '1', FAIL_TTL);
       // 證交所暫時連不上：回傳上一份成功的資料，標記 stale
-      const good = cache.get('good:' + tab);
+      const good = cache.get('good:' + key);
       if (good) {
         const g = JSON.parse(good);
         g.stale = true;
@@ -69,9 +86,11 @@ function getTab_(tab) {
 
     const groups = [];
     const gmap = {};
+    const missing = [];
     let lastT = '';
     rows.forEach(r => {
       const m = msgs[r.code];
+      if (codes && !m) { missing.push(r.code); return; } // 查無此代號：不顯示，回報給網頁
       const q = m ? parseQ_(m) : null;
       if (!gmap[r.group]) { gmap[r.group] = { name: r.group, items: [] }; groups.push(gmap[r.group]); }
       const it = { c: r.code, n: r.name || (q && q.n) || r.code };
@@ -103,11 +122,14 @@ function getTab_(tab) {
       date: (idx && idx.d) || today,
       time: lastT || (idx && idx.t) || '',
       open: open,
-      ttl: open ? QUOTE_TTL : IDLE_TTL
+      ttl: open ? QUOTE_TTL : IDLE_TTL,
+      defaultYield: list ? list.defaultYield : null,
+      custom: !!codes,
+      missing: missing
     };
     const s = JSON.stringify(data);
     cache.put(key, s, open ? QUOTE_TTL : IDLE_TTL);
-    cache.put('good:' + tab, s, 21600);
+    cache.put('good:' + key, s, 21600);
   }
   data.breadth = getBreadth_(data.open, data.date);
   data.serverTime = Utilities.formatDate(new Date(), TZ, 'HH:mm:ss');
