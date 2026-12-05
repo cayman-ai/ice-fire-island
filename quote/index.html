@@ -17,6 +17,7 @@
 <style>
 :root{--bg:#081426;--card:#0c1d36;--line:#16304f;--btn:#0e2240;--btnline:#1d3a5f;--tx:#e8f1fb;--sub:#c5d8ee;--mut:#8fb3d9;--up:#ff7a45;--dn:#3dd9b8;--gold:#ffd166}
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html,body{margin:0;background:var(--bg);color:var(--tx);font-family:'PingFang TC','Noto Sans TC','Microsoft JhengHei',sans-serif;-webkit-text-size-adjust:100%}
 a{color:var(--mut)}a:hover{color:var(--tx)}
 .num{font-family:'Space Grotesk',sans-serif;font-weight:700;font-variant-numeric:tabular-nums}
@@ -186,7 +187,7 @@ function render(d){
   const i = d.idx;
   if (i) {
     $('idxLab').textContent = '加權指數 · ' + (i.t || '');
-    $('idxP').textContent = fmtP(i.p); $('idxP').style.color = col(i.chg);
+    $('idxP').textContent = i.p == null ? '—' : i.p.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); $('idxP').style.color = col(i.chg);
     $('idxC').textContent = i.chg == null ? '' : (i.chg > 0 ? '▲' : i.chg < 0 ? '▼' : '') + Math.abs(i.chg).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' · ' + sign(i.pct) + i.pct.toFixed(2) + '%';
     $('idxC').style.color = col(i.chg);
   }
