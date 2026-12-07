@@ -155,7 +155,6 @@ const store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return
 
 let myTy = Number(store.get('qb.ty')) || null; // 自訂目標殖利率（%），沒設＝用試算表預設
 let finOpen = false; // 金融存股：說明預設收起
-let finPick = null; // 金融存股：點選的股票（顯示每年股利）
 let my = store.get('qb.my') || ''; // 自選代號（存在本機）
 let tab = TABS.indexOf(store.get('qb.tab')) >= 0 ? store.get('qb.tab') : 'AI 族群';
 let timer = null, busy = false, last = null, reqId = 0;
@@ -206,10 +205,6 @@ $('tyIn').addEventListener('change', () => {
   const v = Number($('tyIn').value);
   if (v >= 1 && v <= 20) { myTy = v; store.set('qb.ty', String(v)); } else { myTy = null; store.set('qb.ty', ''); }
   if (last) render(last);
-});
-$('body').addEventListener('click', (e) => {
-  const t = e.target.closest('.s[data-c]'); if (!t || !last || last.tab !== '金融存股') return;
-  finPick = finPick === t.dataset.c ? null : t.dataset.c; render(last);
 });
 $('myIn').addEventListener('keydown', (e) => { if (e.key === 'Enter') saveMy(); });
 $('chips').addEventListener('click', (e) => {
@@ -278,7 +273,6 @@ function render(d){
   const isEtf = d.tab === 'ETF', isFin = d.tab === '金融存股', isMy = d.tab === '自選';
   const nt = $('note');
   if (isFin) {
-    const pick = (d.groups || []).flatMap((g) => g.items).find((x) => x.c === finPick);
     const yr = d.divYears ? d.divYears[0] + '–' + d.divYears[1] : '近 5 年';
     $('chips').innerHTML = '';
     $('finBar').hidden = false;
@@ -290,11 +284,9 @@ function render(d){
       if (x.t0 === undefined) x.t0 = x.target;
       if (x.div != null && x.t0 != null && Math.abs(x.t0 - x.div / (base / 100)) < 0.01) { x.target = x.div / (ty / 100); x.below = !!(x.p && x.p <= x.target); }
     }));
-    const pickLine = pick && pick.dy ? `<b style="color:var(--gold)">${esc(pick.c)} ${esc(pick.n)}</b>：` + pick.dy.map((v, k) => (d.divYears[0] + k) + ' 年 ' + v).join('、') + ' → 平均 ' + pick.div.toFixed(2) + (epsOk(pick.c) ? ` · <a class="eps-go" href="${EPS_URL}${esc(pick.c)}" target="ltjx">料敵機先 →</a>` : '') : '';
-    nt.innerHTML = !finOpen ? pickLine : '<b>殖</b>＝殖利率＝近 5 年平均現金股利 ÷ 現價<br><b>目</b>＝目標價＝近 5 年平均現金股利 ÷ 目標殖利率 ' + ty + '%（按鈕旁可改，只存這台裝置）<br>'
+    nt.innerHTML = !finOpen ? '' : '<b>殖</b>＝殖利率＝近 5 年平均現金股利 ÷ 現價<br><b>目</b>＝目標價＝近 5 年平均現金股利 ÷ 目標殖利率 ' + ty + '%（按鈕旁可改，只存這台裝置）<br>'
       + '<b>5 年平均</b>＝' + yr + ' 每年實際發的現金股利加總 ÷ 5；沒發的年度算 0、股票股利不算、季配息合成一年；有配股的公司舊年度未還原，略偏高（來源：證交所除權息資料）<br>'
-      + '跌破目標價會亮金框，代表殖利率已達標；名稱旁 * ＝沒有 5 年資料，改用最近一年股利；點股票可看每年股利，再點「料敵機先 →」看 EPS'
-      + (pickLine ? '<br>' + pickLine : '');
+      + '跌破目標價會亮金框，代表殖利率已達標；名稱旁 * ＝沒有 5 年資料，改用最近一年股利；點股票直接開料敵機先看 EPS；每年股利：電腦上滑鼠停在股票上可看';
     nt.hidden = !nt.innerHTML;
   } else if (isMy) {
     const miss = (d.missing || []).length ? ` · <span style="color:var(--gold)">查無：${esc(d.missing.join('、'))}</span>` : '';
@@ -325,9 +317,9 @@ function tile(s, isEtf, isFin){
     : `<div class="h"><span class="n">${esc(s.n)}${isFin && s.dsrc === '1y' ? '*' : ''}</span><span class="pc num" style="color:${c}">${fmtPct(s.pct, s.lu || s.ld)}</span></div>`;
   const fin = isFin ? `<div class="ex"><span>殖 ${s.yld == null ? '—' : s.yld.toFixed(1) + '%'}</span>${s.below ? '<span class="tag">低於目標</span>' : `<span>目 ${s.target == null ? '—' : fmtP(s.target)}</span>`}</div>` : '';
   const inner = `${head}<span class="p num" style="color:${c}">${fmtP(s.p)}</span><div class="mb"><div style="width:${w}%;background:${c}"></div></div>${fin}`;
-  // 金融存股：點一下先看每年股利（下方說明列有「料敵機先 →」連結）；其他分頁：點了直接開料敵機先
-  if (!isFin && !isEtf && epsOk(s.c)) return `<a class="${cls}" href="${EPS_URL}${esc(s.c)}" target="ltjx" title="${esc(title + '\n點一下開料敵機先')}">${inner}</a>`;
-  return `<div class="${cls}" title="${esc(title)}"${isFin ? ` data-c="${esc(s.c)}" style="cursor:pointer${finPick === s.c ? ';outline:1px solid var(--mut)' : ''}"` : ''}>${inner}</div>`;
+  // v2.1：個股（含金融存股）點了直接開料敵機先；ETF 不開
+  if (!isEtf && epsOk(s.c)) return `<a class="${cls}" href="${EPS_URL}${esc(s.c)}" target="ltjx" title="${esc(title + '\n點一下開料敵機先')}">${inner}</a>`;
+  return `<div class="${cls}" title="${esc(title)}">${inner}</div>`;
 }
 
 if (GAS_URL.indexOf('https://') !== 0) { $('err').innerHTML = '<div class="err">尚未設定 GAS 網址</div>'; }
