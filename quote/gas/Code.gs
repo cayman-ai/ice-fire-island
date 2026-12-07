@@ -220,7 +220,7 @@ function stepLiveBreadth_(d, maxBatches) {
     const i = x[1];
     const codes = uni.codes.slice(i * MIS_BATCH, (i + 1) * MIS_BATCH);
     const out = {};
-    if (!misBatch_(codes.map(c => uni.ex[c] + '_' + c + '.tw'), 2, out)) return;
+    if (!misBatch_(codes.map(c => uni.ex[c] + '_' + c + '.tw'), 1, out)) return; // 家數只試 1 次，失敗下一輪再補
     codes.forEach(c => {
       const m = out[c];
       if (!m) return;
@@ -497,7 +497,7 @@ function openSheet_() {
 
 /* ---------- mis 即時報價 ---------- */
 function misFetch_(chs, tries) {
-  tries = tries || 4;
+  tries = tries || 2; // v1.2.2：4→2。證交所對 Google 主機常拖很久才失敗，重試太多會卡 40 秒以上
   const out = {};
   for (let i = 0; i < chs.length; i += MIS_BATCH) misBatch_(chs.slice(i, i + MIS_BATCH), tries, out);
   return out;
