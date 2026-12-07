@@ -8,6 +8,7 @@
  * - v1.2：報價和漲跌家數拆開。報價請求只讀家數快取（不再順便抓，避免拖慢 5～15 秒）；
  *         網頁另外每 10 秒打 ?breadth=1 推進家數（每次最多 2 批）
  * - v1.1：自選可由網頁自訂（?tab=自選&codes=2330,0050…，最多 40 檔，存在使用者自己的裝置）
+ * - v1.2.3：報價先走 Cloudflare 中繼 twse-relay，失敗再直連證交所
  * 部署：網頁應用程式，執行身分「我」，存取權「所有人」
  */
 
@@ -18,6 +19,7 @@ const BREADTH_TTL = 60;    // 盤中家數每批更新間隔（秒）
 const BREADTH_STEP = 2;    // 每次刷新最多更新幾批家數
 const LIST_TTL = 60;       // 清單快取秒數（改試算表後最多 1 分鐘生效）
 const MIS_BATCH = 110;     // 每次 mis 查詢檔數（GAS 網址上限 2KB）
+const MIS_RELAY = 'https://twse-relay.cayman-s-tseng.workers.dev'; // Cloudflare 中繼（台北執行），v1.2.3
 const TABS = ['自選', 'AI 族群', '金融存股', 'ETF'];
 const DEFAULT_TARGET_YIELD = 5; // 金融存股預設目標殖利率（%）
 const FAIL_TTL = 10;       // 報價抓失敗後，幾秒內不再重打證交所
@@ -503,18 +505,19 @@ function misFetch_(chs, tries) {
   return out;
 }
 
-// 抓一批（≤110 檔）。證交所約有一半連線會被直接拒絕，所以失敗就馬上重試
+// 抓一批（≤110 檔）。v1.2.3：先走 Cloudflare 中繼（在台北機房執行，成功率較高），失敗再直連證交所
 function misBatch_(chs, tries, out) {
-  const url = 'https://mis.twse.com.tw/stock/api/getStockInfo.jsp?json=1&delay=0&ex_ch=' + encodeURIComponent(chs.join('|'));
+  const path = '/stock/api/getStockInfo.jsp?json=1&delay=0&ex_ch=' + encodeURIComponent(chs.join('|'));
+  const hosts = [MIS_RELAY, 'https://mis.twse.com.tw'];
   for (let k = 0; k < tries; k++) {
     FETCHES++;
     try {
-      const r = UrlFetchApp.fetch(url + '&_=' + Date.now(), { muteHttpExceptions: true, headers: { Referer: 'https://mis.twse.com.tw/stock/index.jsp' } });
+      const r = UrlFetchApp.fetch(hosts[k % 2] + path + '&_=' + Date.now(), { muteHttpExceptions: true, headers: { Referer: 'https://mis.twse.com.tw/stock/index.jsp' } });
       if (r.getResponseCode() === 200) {
         const j = JSON.parse(r.getContentText());
         if (j.msgArray) { j.msgArray.forEach(m => { if (m && m.c) out[m.c] = m; }); return true; }
       }
-    } catch (err) { /* 再試 */ }
+    } catch (err) { /* 換下一個來源再試 */ }
   }
   return false;
 }
