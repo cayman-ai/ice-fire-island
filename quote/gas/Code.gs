@@ -9,6 +9,7 @@
  *         網頁另外每 10 秒打 ?breadth=1 推進家數（每次最多 2 批）
  * - v1.1：自選可由網頁自訂（?tab=自選&codes=2330,0050…，最多 40 檔，存在使用者自己的裝置）
  * - v1.2.3：報價先走 Cloudflare 中繼 twse-relay，失敗再直連證交所
+ * - v1.2.4：報價改「中繼→中繼→直連」；證交所主站（收盤家數 MI_INDEX、上市清單 BWIBBU_d）也先走中繼，失敗再直連（主站擋 Google 主機）
  * 部署：網頁應用程式，執行身分「我」，存取權「所有人」
  */
 
@@ -256,8 +257,7 @@ function stepLiveBreadth_(d, maxBatches) {
 function fetchOfficialBreadth_(d) {
   FETCHES += 2;
   try {
-    const tw = UrlFetchApp.fetch('https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=' + d + '&type=MS&response=json', { muteHttpExceptions: true });
-    const j = JSON.parse(tw.getContentText());
+    const j = JSON.parse(twseFetch_('/rwd/zh/afterTrading/MI_INDEX?date=' + d + '&type=MS&response=json'));
     const t = (j.tables || []).find(x => x.title === '漲跌證券數合計');
     if (!t) return null;
     const col = t.fields.indexOf('股票');
@@ -349,7 +349,7 @@ function buildUniverse_() {
     const d = ymd_(new Date(now.getTime() - i * 864e5));
     FETCHES++;
     try {
-      const j = JSON.parse(UrlFetchApp.fetch('https://www.twse.com.tw/rwd/zh/afterTrading/BWIBBU_d?date=' + d + '&selectType=ALL&response=json', { muteHttpExceptions: true }).getContentText());
+      const j = JSON.parse(twseFetch_('/rwd/zh/afterTrading/BWIBBU_d?date=' + d + '&selectType=ALL&response=json'));
       if (j.stat === 'OK' && j.data && j.data.length) {
         const f = j.fields;
         const iC = f.indexOf('證券代號'), iP = f.indexOf('收盤價'), iY = f.indexOf('殖利率(%)');
@@ -497,6 +497,19 @@ function openSheet_() {
   return SpreadsheetApp.openById(id);
 }
 
+/* ---------- 證交所主站（v1.2.4）：先走中繼，失敗再直連；都失敗回 '{}' ---------- */
+function twseFetch_(path) {
+  const hosts = [MIS_RELAY, 'https://www.twse.com.tw'];
+  for (let k = 0; k < hosts.length; k++) {
+    try {
+      const r = UrlFetchApp.fetch(hosts[k] + path, { muteHttpExceptions: true });
+      const t = r.getContentText();
+      if (r.getResponseCode() === 200 && t.charAt(0) === '{') return t;
+    } catch (err) { /* 換下一個來源 */ }
+  }
+  return '{}';
+}
+
 /* ---------- mis 即時報價 ---------- */
 function misFetch_(chs, tries) {
   tries = tries || 2; // v1.2.2：4→2。證交所對 Google 主機常拖很久才失敗，重試太多會卡 40 秒以上
@@ -508,11 +521,12 @@ function misFetch_(chs, tries) {
 // 抓一批（≤110 檔）。v1.2.3：先走 Cloudflare 中繼（在台北機房執行，成功率較高），失敗再直連證交所
 function misBatch_(chs, tries, out) {
   const path = '/stock/api/getStockInfo.jsp?json=1&delay=0&ex_ch=' + encodeURIComponent(chs.join('|'));
-  const hosts = [MIS_RELAY, 'https://mis.twse.com.tw'];
-  for (let k = 0; k < tries; k++) {
+  // v1.2.4：中繼偶爾回 520 但失敗很快（約 0.3 秒），先重試中繼一次；直連幾乎都失敗又慢，放最後
+  const hosts = tries > 1 ? [MIS_RELAY, MIS_RELAY, 'https://mis.twse.com.tw'] : [MIS_RELAY];
+  for (let k = 0; k < hosts.length; k++) {
     FETCHES++;
     try {
-      const r = UrlFetchApp.fetch(hosts[k % 2] + path + '&_=' + Date.now(), { muteHttpExceptions: true, headers: { Referer: 'https://mis.twse.com.tw/stock/index.jsp' } });
+      const r = UrlFetchApp.fetch(hosts[k] + path + '&_=' + Date.now(), { muteHttpExceptions: true, headers: { Referer: 'https://mis.twse.com.tw/stock/index.jsp' } });
       if (r.getResponseCode() === 200) {
         const j = JSON.parse(r.getContentText());
         if (j.msgArray) { j.msgArray.forEach(m => { if (m && m.c) out[m.c] = m; }); return true; }
