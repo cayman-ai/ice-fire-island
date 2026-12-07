@@ -68,9 +68,11 @@ function getTab_(tab, codes) {
     const addCh = (ch) => { if (chs.indexOf(ch) < 0) chs.push(ch); };
     rows.forEach(r => { if (r.ex === '*') { addCh('tse_' + r.code + '.tw'); addCh('otc_' + r.code + '.tw'); } else addCh(r.ex + '_' + r.code + '.tw'); });
     // 剛失敗過就先不打，直接用上一份（避免證交所掛掉時每個請求都重試 4 次）
-    const msgs = cache.get('fail:' + key) ? {} : misFetch_(chs);
+    const paused = !!cache.get('fail:' + key);
+    const msgs = paused ? {} : misFetch_(chs);
     if (!Object.keys(msgs).length) {
-      cache.put('fail:' + key, '1', FAIL_TTL);
+      // 只有「真的去抓而且失敗」才設暫停旗標；暫停中跳過的不能再續期，否則會一直卡在舊資料
+      if (!paused) cache.put('fail:' + key, '1', FAIL_TTL);
       // 證交所暫時連不上：回傳上一份成功的資料，標記 stale
       const good = cache.get('good:' + key);
       if (good) {
