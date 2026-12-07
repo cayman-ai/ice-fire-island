@@ -66,6 +66,9 @@ a{color:var(--mut)}a:hover{color:var(--tx)}
 @media (prefers-reduced-motion:reduce){.s.lu,.s.ld{animation:none}}
 
 .s.below{box-shadow:inset 0 0 0 1.5px var(--gold)}
+/* v2：個股點了開料敵機先 */
+a.s{color:var(--tx);text-decoration:none;cursor:pointer}a.s:hover{filter:brightness(1.25)}
+.eps-go{color:var(--gold)!important;font-weight:700;text-decoration:none;white-space:nowrap}
 .chip.amber{color:#1a1400;background:var(--gold)}
 .finbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .tyBox{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--sub)}
@@ -287,10 +290,10 @@ function render(d){
       if (x.t0 === undefined) x.t0 = x.target;
       if (x.div != null && x.t0 != null && Math.abs(x.t0 - x.div / (base / 100)) < 0.01) { x.target = x.div / (ty / 100); x.below = !!(x.p && x.p <= x.target); }
     }));
-    const pickLine = pick && pick.dy ? `<b style="color:var(--gold)">${esc(pick.c)} ${esc(pick.n)}</b>：` + pick.dy.map((v, k) => (d.divYears[0] + k) + ' 年 ' + v).join('、') + ' → 平均 ' + pick.div.toFixed(2) : '';
+    const pickLine = pick && pick.dy ? `<b style="color:var(--gold)">${esc(pick.c)} ${esc(pick.n)}</b>：` + pick.dy.map((v, k) => (d.divYears[0] + k) + ' 年 ' + v).join('、') + ' → 平均 ' + pick.div.toFixed(2) + (epsOk(pick.c) ? ` · <a class="eps-go" href="${EPS_URL}${esc(pick.c)}" target="ltjx">料敵機先 →</a>` : '') : '';
     nt.innerHTML = !finOpen ? pickLine : '<b>殖</b>＝殖利率＝近 5 年平均現金股利 ÷ 現價<br><b>目</b>＝目標價＝近 5 年平均現金股利 ÷ 目標殖利率 ' + ty + '%（按鈕旁可改，只存這台裝置）<br>'
       + '<b>5 年平均</b>＝' + yr + ' 每年實際發的現金股利加總 ÷ 5；沒發的年度算 0、股票股利不算、季配息合成一年；有配股的公司舊年度未還原，略偏高（來源：證交所除權息資料）<br>'
-      + '跌破目標價會亮金框，代表殖利率已達標；名稱旁 * ＝沒有 5 年資料，改用最近一年股利；點股票可看每年股利'
+      + '跌破目標價會亮金框，代表殖利率已達標；名稱旁 * ＝沒有 5 年資料，改用最近一年股利；點股票可看每年股利，再點「料敵機先 →」看 EPS'
       + (pickLine ? '<br>' + pickLine : '');
     nt.hidden = !nt.innerHTML;
   } else if (isMy) {
@@ -308,6 +311,9 @@ function render(d){
   const tm = d.stale ? '證交所暫時連不上，先顯示上一筆資料（' + (d.time || '').slice(0, 5) + '）' : d.open ? '盤中 · 每 5 秒更新' : '目前非交易時段（資料 ' + md(d.date) + ' ' + (d.time || '').slice(0, 5) + '）';
   $('status').innerHTML = `${tm}<br>資料來源：臺灣證券交易所、櫃買中心即時報價（約 5 秒延遲）`;
 }
+// v2：一般個股（4 碼數字）可開料敵機先；ETF（00 開頭）沒有 EPS 資料，不開
+const EPS_URL = '../eps.html#';
+function epsOk(c){ return /^[1-9]\d{3}$/.test(String(c || '')); }
 function md(s){ s = String(s || ''); return s.length === 8 ? Number(s.slice(4, 6)) + '/' + Number(s.slice(6, 8)) : s; }
 function tile(s, isEtf, isFin){
   const c = col(s.pct);
@@ -318,7 +324,10 @@ function tile(s, isEtf, isFin){
     ? `<div class="h"><span class="code num">${esc(s.c)}</span><span class="pc num" style="color:${c}">${fmtPct(s.pct, s.lu || s.ld)}</span></div><span class="n">${esc(s.n.replace(/^主動/, ''))}</span>`
     : `<div class="h"><span class="n">${esc(s.n)}${isFin && s.dsrc === '1y' ? '*' : ''}</span><span class="pc num" style="color:${c}">${fmtPct(s.pct, s.lu || s.ld)}</span></div>`;
   const fin = isFin ? `<div class="ex"><span>殖 ${s.yld == null ? '—' : s.yld.toFixed(1) + '%'}</span>${s.below ? '<span class="tag">低於目標</span>' : `<span>目 ${s.target == null ? '—' : fmtP(s.target)}</span>`}</div>` : '';
-  return `<div class="${cls}" title="${esc(title)}"${isFin ? ` data-c="${esc(s.c)}" style="cursor:pointer${finPick === s.c ? ';outline:1px solid var(--mut)' : ''}"` : ''}>${head}<span class="p num" style="color:${c}">${fmtP(s.p)}</span><div class="mb"><div style="width:${w}%;background:${c}"></div></div>${fin}</div>`;
+  const inner = `${head}<span class="p num" style="color:${c}">${fmtP(s.p)}</span><div class="mb"><div style="width:${w}%;background:${c}"></div></div>${fin}`;
+  // 金融存股：點一下先看每年股利（下方說明列有「料敵機先 →」連結）；其他分頁：點了直接開料敵機先
+  if (!isFin && !isEtf && epsOk(s.c)) return `<a class="${cls}" href="${EPS_URL}${esc(s.c)}" target="ltjx" title="${esc(title + '\n點一下開料敵機先')}">${inner}</a>`;
+  return `<div class="${cls}" title="${esc(title)}"${isFin ? ` data-c="${esc(s.c)}" style="cursor:pointer${finPick === s.c ? ';outline:1px solid var(--mut)' : ''}"` : ''}>${inner}</div>`;
 }
 
 if (GAS_URL.indexOf('https://') !== 0) { $('err').innerHTML = '<div class="err">尚未設定 GAS 網址</div>'; }

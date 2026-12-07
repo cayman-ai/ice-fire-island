@@ -205,7 +205,7 @@ function init(d) {
   var dl = document.getElementById('dl');
   dl.innerHTML = L.map(function (s) { return '<option value="' + s.code + ' ' + esc(s.name) + '">'; }).join('');
   var h = (location.hash || '').slice(1);
-  if (/^\d{4}$/.test(h) && BY[h]) show(h); else if (h === 'screen') tab(2); else show(store('eps_last') || '2330');
+  if (/^\d{4}$/.test(h) && BY[h]) show(h); else if (h === 'screen') tab(2); else { show(store('eps_last') || '2330'); if (/^\d{4}$/.test(h)) noData(h); }
   var saved = store('eps_rows'); (saved && saved.length ? saved : PRE.growth).forEach(function (r) { addRow(r[0], r[1], r[2]); });
   ['exInd', 'exLoss', 'exRev', 'exLow'].forEach(function (id) { var v = store('eps_' + id); if (v != null) document.getElementById(id).checked = v; });
   run();
@@ -220,6 +220,12 @@ function tab(n) {
 document.getElementById('t1').onclick = function () { tab(1); };
 document.getElementById('t2').onclick = function () { tab(2); run(); };
 
+/* 從彈指神通點過來（同一個分頁重複點只會改 #代碼，不重新載入） */
+window.addEventListener('hashchange', function () {
+  var h = (location.hash || '').slice(1); if (!D || !/^\d{4}$/.test(h)) return;
+  if (BY[h]) { if (q.value.split(/\s+/)[0] !== h) show(h); window.scrollTo(0, 0); } else noData(h);
+});
+function noData(c) { tab(1); q.value = c; document.getElementById('one').innerHTML = '<div class="msg">料敵機先目前沒有 ' + esc(c) + ' 的資料（可能是新上市、ETF 或資料尚未更新）。</div>'; }
 /* 查個股 */
 function find(v) {
   v = (v || '').trim(); if (!v) return null;
