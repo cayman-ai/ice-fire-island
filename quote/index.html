@@ -134,6 +134,19 @@ a{color:var(--mut)}a:hover{color:var(--tx)}
 const GAS_URL = 'https://script.google.com/macros/s/AKfycbw_qKLBoAdQJx952kmunn6s8PB_vqR_ez7Kn_UlfBFRvi6NetyBPmGRYuduiHLBZ_We/exec';
 const TABS = ['自選', 'AI 族群', '金融存股', 'ETF'];
 const QUOTE_MS = 5000;
+const BREADTH_MS = 10000; // 漲跌家數另外推進，不拖慢報價
+let t0 = 0, bTimer = null, bBusy = false;
+function breadthLoop(){
+  if (bTimer || bBusy) return;
+  bTimer = setTimeout(async () => {
+    bTimer = null;
+    if (document.hidden || !(last && last.open)) return;
+    bBusy = true;
+    try { await fetch(GAS_URL + '?breadth=1&t=' + Date.now()); } catch (e) { /* 下一輪再試 */ }
+    bBusy = false;
+    breadthLoop();
+  }, BREADTH_MS);
+}
 const $ = (id) => document.getElementById(id);
 const store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e){} } };
 
@@ -205,7 +218,7 @@ $('chips').addEventListener('click', (e) => {
 async function load(manual){
   clearTimeout(timer);
   if (busy && !manual) return schedule();
-  const rid = ++reqId; busy = true; $('ref').classList.add('spin');
+  const rid = ++reqId; busy = true; $('ref').classList.add('spin'); t0 = Date.now();
   try {
     const r = await fetch(GAS_URL + '?tab=' + encodeURIComponent(tab) + (tab === '自選' && my ? '&codes=' + encodeURIComponent(my) : '') + '&t=' + Date.now());
     const d = await r.json();
@@ -232,7 +245,8 @@ function schedule(){
   if (document.hidden) return;
   const t = tpeNow();
   const weekday = !/Sat|Sun/.test(t.wd);
-  if (last && last.open) timer = setTimeout(load, QUOTE_MS);
+  // 固定每 5 秒一輪：扣掉這次已經花掉的時間，不再「等回來才開始倒數」
+  if (last && last.open) { timer = setTimeout(load, Math.max(300, QUOTE_MS - (Date.now() - t0))); breadthLoop(); }
   else if (weekday && t.hm >= 855 && t.hm <= 1335) timer = setTimeout(load, 30000); // 等開盤
 }
 document.addEventListener('visibilitychange', () => { if (document.hidden) clearTimeout(timer); else load(true); });

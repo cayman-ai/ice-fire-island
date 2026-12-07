@@ -5,6 +5,8 @@
  * - 股票清單：Google 試算表「清單」分頁（第一次執行 setup() 自動建立）
  * - v1.1：證交所連不上時 10 秒內不重打（省額度）；回傳 calls＝今天累計抓取次數（每日上限約 2 萬）
  * - v1.1：金融存股改用「近 5 年平均現金股利」（每天 18 點 updateDiv5 讀 repo 的 quote/div5.json；第一次請執行 setupDiv5Trigger）
+ * - v1.2：報價和漲跌家數拆開。報價請求只讀家數快取（不再順便抓，避免拖慢 5～15 秒）；
+ *         網頁另外每 10 秒打 ?breadth=1 推進家數（每次最多 2 批）
  * - v1.1：自選可由網頁自訂（?tab=自選&codes=2330,0050…，最多 40 檔，存在使用者自己的裝置）
  * 部署：網頁應用程式，執行身分「我」，存取權「所有人」
  */
@@ -26,6 +28,7 @@ function doGet(e) {
   const p = (e && e.parameter) || {};
   let out;
   try {
+    if (p.breadth) { out = { breadth: stepBreadthReq_() }; out.calls = countCalls_(); return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON); }
     const tab = TABS.indexOf(p.tab) >= 0 ? p.tab : 'AI 族群';
     const codes = tab === '自選' ? parseCodes_(p.codes) : null;
     out = getTab_(tab, codes && codes.length ? codes : null);
@@ -73,7 +76,7 @@ function getTab_(tab, codes) {
       if (good) {
         const g = JSON.parse(good);
         g.stale = true;
-        g.breadth = getBreadth_(g.open, g.date);
+        g.breadth = getBreadth_(g.open, g.date, false);
         g.serverTime = Utilities.formatDate(new Date(), TZ, 'HH:mm:ss');
         return g;
       }
@@ -135,20 +138,35 @@ function getTab_(tab, codes) {
       missing: missing
     };
     const s = JSON.stringify(data);
+    cache.put('meta', JSON.stringify({ open: open, date: data.date }), 120); // 給家數請求判斷是否盤中
     cache.put(key, s, open ? QUOTE_TTL : IDLE_TTL);
     cache.put('good:' + key, s, 21600);
   }
-  data.breadth = getBreadth_(data.open, data.date);
+  data.breadth = getBreadth_(data.open, data.date, false);
   data.serverTime = Utilities.formatDate(new Date(), TZ, 'HH:mm:ss');
   return data;
 }
 
 /* ---------- 漲跌家數 ---------- */
-function getBreadth_(open, d) {
+// 家數請求（?breadth=1）：盤中才推進；盤中與否看最近一次報價結果，沒有就看時間
+function stepBreadthReq_() {
+  const meta = JSON.parse(CacheService.getScriptCache().get('meta') || 'null');
+  let open, d;
+  if (meta) { open = meta.open; d = meta.date; }
+  else {
+    const now = new Date(), hm = Number(Utilities.formatDate(now, TZ, 'HHmm')), wd = Number(Utilities.formatDate(now, TZ, 'u'));
+    open = wd <= 5 && hm >= 900 && hm <= 1330; d = ymd_(now);
+  }
+  return getBreadth_(open, d, true);
+}
+
+// step＝true 才會去證交所抓新的一批（只有家數請求會這樣做）；報價請求只讀快取
+function getBreadth_(open, d, step) {
   const cache = CacheService.getScriptCache();
   const props = PropertiesService.getScriptProperties();
   const live = JSON.parse(cache.get('breadth:live') || props.getProperty('breadth:live') || 'null');
 
+  if (open && !step) return live;
   if (open) {
     const lock = LockService.getScriptLock();
     if (!lock.tryLock(50)) return live; // 別人正在更新，先回上一份
