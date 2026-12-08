@@ -1,0 +1,46 @@
+name: pf-beta 庫存損益 β
+on:
+  schedule:
+    - cron: '13 8 * * 1-5'    # 週一到五 16:13（台灣時間）
+    - cron: '27 11 * * 1-5'   # 週一到五 19:27（補跑、補抓還沒累積完的天數）
+  workflow_dispatch:
+  push:
+    branches: [main, pf-beta]
+    paths: ['scripts/pf_beta.py', '.github/workflows/pf-beta.yml']
+permissions:
+  contents: write
+concurrency: { group: pf-beta, cancel-in-progress: false }
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: 取出收盤價快取（pf-data 分支）
+        run: |
+          mkdir -p "$RUNNER_TEMP/pf-data"
+          if git fetch -q --depth 1 origin pf-data; then
+            git show FETCH_HEAD:closes.json.gz > "$RUNNER_TEMP/pf-data/closes.json.gz" || true
+          fi
+          ls -la "$RUNNER_TEMP/pf-data"
+      - run: python scripts/pf_beta.py "$RUNNER_TEMP/pf-data/closes.json.gz"
+      - name: 存回快取（pf-data 分支只留一個 commit）
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          cd "$RUNNER_TEMP/pf-data"
+          [ -f closes.json.gz ] || exit 0
+          git init -q -b pf-data .
+          git config user.name "github-actions[bot]"
+          git config user.email "41898300+github-actions[bot]@users.noreply.github.com"
+          git add closes.json.gz
+          git commit -qm "pf-data: 收盤價快取"
+          git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" pf-data
+      - name: commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898300+github-actions[bot]@users.noreply.github.com"
+          git add quote/pf-beta.log
+          [ -f quote/pf-beta.json ] && git add quote/pf-beta.json
+          git diff --cached --quiet || (git commit -m "pf-beta: 更新個股 β [skip ci]" && git pull --rebase && git push)

@@ -65,3 +65,7 @@
 .pfm th:first-child,.pfm td:first-child{text-align:left}
 .pfm .perr{background:#3a1720;border:1px solid #6b2a39;color:#ffd5dc;border-radius:10px;padding:6px 10px;font-size:12px}
 .pfm .ok{color:var(--dn)}.pfm .warn{color:var(--gold)}
+#pf .risk{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;font-size:12px;cursor:pointer;color:var(--sub)}
+#pf .risk b{color:var(--tx);font-size:13.5px}#pf .risk b.up{color:var(--up)}#pf .risk b.dn{color:var(--dn)}
+#pf .risk span:last-child{margin-left:auto}
+#pf .hb{border-top:1px solid var(--line);margin-top:6px;padding-top:6px;font-size:12px;line-height:1.7;color:var(--sub)}#pf .hb b{color:var(--tx)}

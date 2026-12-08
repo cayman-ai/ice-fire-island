@@ -2,19 +2,20 @@
  * 資料：持股／快照／設定 → GAS POST（要密碼）；即時報價 → 主程式的 ?tab=自選&codes=（同一份 5 秒快取）
  *      收盤參考價、除權息 → pf-ref.json（GitHub Actions 每天更新的公開資料）
  * 損益：總損益 = 市值 − 預扣賣出手續費與證交稅 − 總成本；今日損益 = Σ 股數 ×（現價 − 昨收）＋ 今天除息的現金股利
+ * β：pf-beta.json（GitHub Actions 每天算的個股 β）；投組 β = 市值加權；連動度用單一指數模型估 R²；期貨避險口數 = 市值 × β ÷（加權指數 × 每點金額）
  */
 (function () {
   const VIEWS = ['即時損益', '資產變化', '報酬日曆'];
   const PERIODS = [[5, '一週'], [21, '一月'], [63, '一季'], ['ytd', '年初至今'], [250, '一年'], ['all', '全部']];
   const PERF = [['r1', '近1日'], ['r5', '近一週'], ['r20', '近一月'], ['r63', '近一季'], ['ytd', '年初至今'], ['r250', '近一年']];
-  const COLS = [['p', '現價'], ['today', '今日損益'], ['pl', '總損益'], ['sh', '股數'], ['avg', '均價'], ['mv', '市值'], ['r5', '近5日'], ['r20', '近20日'], ['ytd', '今年以來'], ['div', '今年現金股利']];
+  const COLS = [['p', '現價'], ['today', '持股單日損益'], ['pl', '持股總損益'], ['sh', '股數'], ['avg', '均價'], ['mv', '市值'], ['beta', 'β'], ['r5', '近5日'], ['r20', '近20日'], ['ytd', '今年以來'], ['div', '今年現金股利']];
   const EPS_URL = '../eps.html#';
   const MAX_CODES = 40;
 
   const st = {
     gas: '', tk: null, data: null, ref: null, q: {}, qd: null, open: false,
     view: 0, acct: '全部', sortK: 'mv', sortD: -1, period: 21, perfK: 'r20', calM: null,
-    busy: false, err: '', shown: false, gate: 'login'
+    busy: false, err: '', shown: false, gate: 'login', beta: null, idx: null, hedge: false
   };
   const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) { } } };
   const $ = (id) => document.getElementById(id);
@@ -36,6 +37,7 @@
     hide() { st.shown = false; },
     codes() { return allCodes().slice(0, MAX_CODES).join(','); },
     quotes(d) { // 主程式每次取到報價時呼叫
+      if (d.idx && d.idx.p > 0) st.idx = d.idx.p;
       (d.groups || []).forEach((g) => g.items.forEach((x) => {
         if (x.p == null) return;
         st.q[x.c] = { p: x.p, y: x.nt ? x.p : Math.round((x.p - (x.chg || 0)) * 100) / 100, n: x.n, nt: !!x.nt };
@@ -77,6 +79,10 @@
       if (r.ok) st.ref = await r.json();
     } catch (e) { /* 沒有參考資料也能用，只是少了期間報酬與股利 */ }
     if (!st.ref) st.ref = { px: {}, nm: {}, ex: {}, k: {} };
+    try {
+      const r = await fetch('pf-beta.json?d=' + ymdNow() + (new Date().getHours() >= 17 ? 'b' : 'a'));
+      if (r.ok) { const b = await r.json(); b.ovs = new Set(b.ov || []); st.beta = b; }
+    } catch (e) { /* 還沒有 β 資料就不顯示 */ }
   }
 
   function allCodes() {
@@ -151,6 +157,8 @@
       x.avg = x.sh ? x.cost / x.sh : null;
       x.chgp = x.p != null && x.y ? (x.p / x.y - 1) * 100 : null;
       Object.assign(x, perfOf(x.c, x.p, x.y));
+      const bb = st.beta && st.beta.b[x.c];
+      x.beta = bb ? bb[0] : null; x.r2 = bb ? bb[1] : null; x.ve = bb ? bb[2] / 1e6 : null; x.ov = !!(bb && st.beta.ovs.has(x.c));
       tot += x.mv;
     });
     R.forEach((x) => { x.w = tot ? x.mv / tot * 100 : 0; });
@@ -211,6 +219,7 @@
       else if (k === 'reset') resetPw();
       else if (k === 'pw') openPw();
       else if (k === 'retry') loadAll();
+      else if (k === 'hedge') { st.hedge = !st.hedge; paint(); }
     });
     $('pf').addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.closest('.gate')) { const b = $('pf').querySelector('.gate .pb.gold'); if (b) b.click(); } });
   }
@@ -332,6 +341,7 @@
         case 'sh': return `<span class="num">${fmt(x.sh)}</span>`;
         case 'avg': return `<span class="num">${fmt(x.avg, 2)}</span><span class="sm mut">成本 ${fmt(x.cost)}</span>`;
         case 'mv': return `<span class="num">${fmt(x.mv)}</span><span class="sm mut">${x.w.toFixed(1)}%</span>`;
+        case 'beta': return x.beta == null ? '<span class="mut">—</span>' : `<span class="num">${x.beta.toFixed(2)}</span><span class="sm mut">${x.ov ? '海外・偏低' : '連動' + linkLv(x.r2)}</span>`;
         case 'div': return `<span class="num">${x.div ? fmt(x.div) : '—'}</span>${x.next ? `<span class="sm" style="color:var(--gold)">${md(x.next.d)} 將除息 ${fmt(x.next.cash, 2)}</span>` : ''}`;
         default: return x[k] == null ? '<span class="mut">—</span>' : `<span class="num ${cls(x[k])}">${sgn(x[k], 2)}%</span>`;
       }
@@ -348,6 +358,7 @@
       <div class="box"><div class="l">股票市值</div><div class="v num">${fmt(mv)}</div><div class="bs mut">成本 ${fmt(cost)}</div></div>
       <div class="box"><div class="l">今年現金股利</div><div class="v num">${fmt(div)}</div><div class="bs mut">依除息日持股估算</div></div>
     </div>
+    ${riskCard(R)}
     <div class="card"><div class="ct"><span>每日損益（近 ${S.length} 日）</span><span class="mut num" style="font-weight:400;font-size:10.5px">${S.length ? '最大 ' + fmt(mx) : ''}</span></div>
       ${S.length >= 1 ? `<svg viewBox="0 0 400 80" width="100%" height="80" preserveAspectRatio="none"><line x1="0" y1="40" x2="400" y2="40" stroke="#16304f"/>${S.map((d, i) => { const h = Math.abs(d.pl) / mx * 38; return `<rect x="${(i * w + w * 0.15).toFixed(1)}" y="${(d.pl > 0 ? 40 - h : 40).toFixed(1)}" width="${(w * 0.7).toFixed(1)}" height="${Math.max(h, 0.8).toFixed(1)}" fill="${d.pl > 0 ? '#ff7a45' : '#3dd9b8'}"${d.live ? ' opacity=".6"' : ''}><title>${md(d.d)} ${sgn(Math.round(d.pl))}</title></rect>`; }).join('')}</svg>` : ''}
       <div class="hint">${sinceNote()}${S.length && S[S.length - 1].live ? '・最右淡色＝今天即時' : ''}</div>
@@ -359,6 +370,46 @@
       <div class="hint">← 左右滑看更多欄位・點欄名排序・點股名開料敵機先</div>
     </div>
     <div class="note">${esc(st.data.name || '')} 已登入・<a href="#" data-pf="pw" onclick="return false">改密碼</a><br>總損益＝市值 − 預扣賣出手續費（${discTxt()}，最低 ${st.data.set.minFee} 元）與證交稅（股票 ${st.data.set.taxStk}%、ETF ${st.data.set.taxEtf}%、債券 ETF ${st.data.set.taxBond}%）− 總成本。現金股利依證交所／櫃買除權息資料 × 除息日持股估算（上線前用目前股數）。${st.stale ? '<br><span style="color:var(--gold)">報價暫時連不上，顯示上一筆。</span>' : ''}</div>`;
+  }
+  /* ---------- β 與期貨避險 ---------- */
+  const linkLv = (r2) => r2 == null ? '—' : r2 >= 0.7 ? '高' : r2 >= 0.4 ? '中' : '低';
+  function riskOf(R) {
+    if (!st.beta) return null;
+    const mv = R.reduce((s, x) => s + x.mv, 0);
+    const B = R.filter((x) => x.beta != null && x.mv > 0);
+    const mvB = B.reduce((s, x) => s + x.mv, 0);
+    if (!(mv > 0) || !(mvB > 0)) return null;
+    const bp = B.reduce((s, x) => s + x.mv * x.beta, 0) / mvB;
+    const sys = bp * bp * st.beta.vm;
+    const res = B.reduce((s, x) => s + Math.pow(x.mv / mvB, 2) * x.ve, 0);
+    const r2 = sys + res > 0 ? sys / (sys + res) : null;
+    const idx = st.idx || (st.beta.ix && Object.values(st.beta.ix)[0]) || null;
+    const expo = mv * bp; // 沒有 β 的部位當作跟其他持股一樣
+    return { mv: mv, cov: mvB / mv * 100, bp: bp, r2: r2, idx: idx, expo: expo, ov: B.some((x) => x.ov), live: !!st.idx };
+  }
+  function riskCard(R) {
+    const k = riskOf(R);
+    if (!k) return '';
+    const drop = -k.bp * 10;
+    const head = `<div class="risk" data-pf="hedge"><span>投組 β <b class="num">${k.bp.toFixed(2)}</b></span><span>連動度 <b>${linkLv(k.r2)}</b></span><span>大盤跌 10% → 約 <b class="num ${cls(drop)}">${sgn(drop, 1)}%</b>（${short(Math.round(k.expo * -0.1))}）</span><span class="mut">${st.hedge ? '▾' : '▸'} 期貨避險</span></div>`;
+    let body = '';
+    if (st.hedge) {
+      if (!(k.bp > 0.05) || !k.idx) body = `<div class="hb">${!k.idx ? '暫時拿不到加權指數，無法換算口數。' : '你的持股跟大盤幾乎不同向，用放空期貨避險沒有意義。'}</div>`;
+      else {
+        const mtx = k.idx * 50, tmf = k.idx * 10;
+        const nM = k.expo / mtx, nT = k.expo / tmf;
+        body = `<div class="hb">
+          <div>持股約等於 <b class="num">${fmt(Math.round(k.expo))}</b> 元的大盤（市值 ${fmt(Math.round(k.mv))} × β ${k.bp.toFixed(2)}）</div>
+          <div>${nT < 0.5 ? '部位比 1 口微台還小，用期貨避險會變成過度避險。' : `完全避險要放空：${nM >= 0.5 ? `<b>小台 ${Math.round(nM)} 口</b>（${nM.toFixed(1)}）或 ` : ''}<b>微台 ${Math.round(nT)} 口</b>（${nT.toFixed(1)}）`}</div>
+          <div class="mut">白話：大盤跌了，期貨賺的錢幫你補股票的虧損；大盤漲了，股票賺的也要從期貨吐回去。</div>
+          ${k.r2 != null && k.r2 < 0.4 ? '<div style="color:var(--gold)">⚠ 你的持股跟大盤連動度低：大盤沒跌、你的股票自己跌時，期貨補不到。</div>' : ''}
+          ${k.cov < 95 ? `<div style="color:var(--gold)">⚠ 只有 ${k.cov.toFixed(0)}% 的市值算得出 β（新上市不到 60 天的沒有），其餘當作一樣處理。</div>` : ''}
+          ${k.ov ? '<div class="mut">含追蹤海外的 ETF：有時差，它們的 β 會偏低。</div>' : ''}
+          <div class="mut">換算：加權指數 ${fmt(Math.round(k.idx))}${k.live ? '（即時）' : '（最近收盤）'}，小台每點 50 元、微台每點 10 元；口數四捨五入。未計正逆價差、除息季、保證金與追繳。β 用最近 1 年日報酬（除權息還原）計算，只是試算，不是買賣建議。</div>
+        </div>`;
+      }
+    }
+    return `<div class="card" style="padding:6px 10px">${head}${body}</div>`;
   }
   const discTxt = () => { const d = st.data.set.disc; return d >= 1 ? '無折扣' : (Math.round(d * 100) / 10) + ' 折'; };
 
