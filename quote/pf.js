@@ -14,7 +14,7 @@
   const st = {
     gas: '', tk: null, data: null, ref: null, q: {}, qd: null, open: false,
     view: 0, acct: '全部', sortK: 'mv', sortD: -1, period: 21, perfK: 'r20', calM: null,
-    busy: false, err: '', shown: false
+    busy: false, err: '', shown: false, gate: 'login'
   };
   const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) { } } };
   const $ = (id) => document.getElementById(id);
@@ -206,10 +206,13 @@
       else if (k === 'edit') openEdit();
       else if (k === 'imp') openImport();
       else if (k === 'login') login();
+      else if (k === 'gate') { st.gate = v; st.err = ''; paint(); }
+      else if (k === 'reg') register();
+      else if (k === 'reset') resetPw();
       else if (k === 'pw') openPw();
       else if (k === 'retry') loadAll();
     });
-    $('pf').addEventListener('keydown', (e) => { if ((e.target.id === 'pfPw' || e.target.id === 'pfId') && e.key === 'Enter') login(); });
+    $('pf').addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.closest('.gate')) { const b = $('pf').querySelector('.gate .pb.gold'); if (b) b.click(); } });
   }
 
   async function login() {
@@ -225,17 +228,68 @@
     } catch (e) { st.err = e.message; st.busy = false; paint(); }
   }
 
+  const val = (id) => { const x = $(id); return x ? x.value : ''; };
+  async function gateCall(body, after) {
+    st.busy = true; st.err = ''; paint();
+    try {
+      const j = await post(body);
+      st.tk = j.tk; store.set('pf.tk', j.tk); store.set('pf.id', body.id);
+      st.busy = false; st.gate = 'login';
+      if (j.rc) showRc(j.rc, after);
+      await loadAll();
+    } catch (e) { st.err = e.message; st.busy = false; paint(); }
+  }
+  function register() {
+    const id = val('pfId').trim(), pw = val('pfPw'), pw2 = val('pfPw2');
+    if (pw !== pw2) { st.err = '兩次密碼不一樣'; paint(); return; }
+    gateCall({ a: 'reg', id: id, name: val('pfName'), pw: pw, code: val('pfCode') }, '註冊完成');
+  }
+  function resetPw() {
+    const pw = val('pfPw'), pw2 = val('pfPw2');
+    if (pw !== pw2) { st.err = '兩次密碼不一樣'; paint(); return; }
+    gateCall({ a: 'reset', id: val('pfId').trim(), rc: val('pfRc'), pw: pw }, '密碼已重設');
+  }
+  // 復原碼只出現這一次
+  function showRc(rc, title) {
+    modal(`<div class="bar"><b>${esc(title || '你的復原碼')}</b><button class="pb gold" data-r="x">我記下來了</button></div>
+      <div style="font-size:24px;text-align:center;letter-spacing:2px;padding:14px 0" class="num">${esc(rc)}</div>
+      <div class="note"><b>請截圖或抄下來，只會顯示這一次。</b><br>忘記密碼時，用「帳號＋這組復原碼」就能自己重設密碼。重設後會換一組新的復原碼。</div>`);
+    $('pfSheet').onclick = (e) => { if (e.target.closest('[data-r]')) closeModal(); };
+  }
+
   function paint() {
     if (!st.shown) return;
     const el = $('pf');
     if (!st.tk) {
-      el.innerHTML = `<div class="gate">
-        <div style="font-size:14px;color:var(--sub)">庫存是私人資料，請登入</div>
-        <input id="pfId" autocomplete="username" autocapitalize="none" placeholder="帳號" value="${esc(store.get('pf.id') || '')}">
+      // 重畫前記住已填的內容（填錯一欄不用全部重打）；切換登入／註冊時清掉密碼
+      const keep = {};
+      el.querySelectorAll('.gate input').forEach((x) => { keep[x.id] = x.value; });
+      if (st.gateWas !== st.gate) Object.keys(keep).forEach((k) => { if (/Pw|Code|Rc|Cf/.test(k)) delete keep[k]; });
+      st.gateWas = st.gate;
+      const g = st.gate, idv = esc(store.get('pf.id') || '');
+      const tabs = `<div class="seg">${[['login', '登入'], ['reg', '註冊'], ['reset', '忘記密碼']].map(([k, l]) => `<button class="pc2 ${g === k ? 'on' : ''}" data-pf="gate:${k}">${l}</button>`).join('')}</div>`;
+      const body = g === 'reg' ? `
+        <input id="pfId" autocomplete="username" autocapitalize="none" placeholder="帳號（英文字母、數字，3～20 字）">
+        <input id="pfName" maxlength="12" placeholder="顯示名稱（例：小明，可不填）">
+        <input id="pfPw" type="password" autocomplete="new-password" placeholder="密碼（至少 6 個字）">
+        <input id="pfPw2" type="password" autocomplete="new-password" placeholder="再輸入一次密碼">
+        <input id="pfCode" autocapitalize="none" placeholder="邀請碼（向站長索取）">
+        <button class="pb gold" data-pf="reg" ${st.busy ? 'disabled' : ''}>${st.busy ? '註冊中…' : '註冊'}</button>`
+        : g === 'reset' ? `
+        <input id="pfId" autocomplete="username" autocapitalize="none" placeholder="帳號" value="${idv}">
+        <input id="pfRc" autocapitalize="characters" placeholder="復原碼（註冊時給的 12 碼）">
+        <input id="pfPw" type="password" autocomplete="new-password" placeholder="新密碼（至少 6 個字）">
+        <input id="pfPw2" type="password" autocomplete="new-password" placeholder="再輸入一次新密碼">
+        <button class="pb gold" data-pf="reset" ${st.busy ? 'disabled' : ''}>${st.busy ? '處理中…' : '重設密碼'}</button>`
+        : `
+        <input id="pfId" autocomplete="username" autocapitalize="none" placeholder="帳號" value="${idv}">
         <input id="pfPw" type="password" autocomplete="current-password" placeholder="密碼">
-        <button class="pb gold" data-pf="login" ${st.busy ? 'disabled' : ''}>${st.busy ? '登入中…' : '進入'}</button>
+        <button class="pb gold" data-pf="login" ${st.busy ? 'disabled' : ''}>${st.busy ? '登入中…' : '進入'}</button>`;
+      el.innerHTML = `<div class="gate">
+        <div style="font-size:14px;color:var(--sub)">庫存是私人資料，請登入</div>${tabs}${body}
         ${st.err ? `<div class="perr">${esc(st.err)}</div>` : ''}
-        <div class="mut" style="font-size:11px;text-align:center;line-height:1.6">帳號請向站長索取<br>登入後這台裝置記住 30 天・每個人只看得到自己的庫存</div></div>`;
+        <div class="mut" style="font-size:11px;text-align:center;line-height:1.6" id="pfGateTip">${g === 'reset' ? '沒有復原碼的話，請找站長在試算表幫你處理' : '註冊要邀請碼，請向站長索取'}<br>登入後這台裝置記住 30 天・每個人只看得到自己的庫存</div></div>`;
+      Object.keys(keep).forEach((k) => { const x = $(k); if (x && keep[k]) x.value = keep[k]; });
       return;
     }
     if (!st.data) {
@@ -408,7 +462,7 @@
       <div class="grid2"><label class="lab">手續費折扣<select id="pfDisc">${[1, 0.8, 0.65, 0.6, 0.5, 0.4, 0.38, 0.3, 0.28, 0.2].map((v) => `<option value="${v}" ${Math.abs(v - ed.set.disc) < 1e-9 ? 'selected' : ''}>${v === 1 ? '無折扣' : (Math.round(v * 100) / 10) + ' 折'}</option>`).join('')}${[1, 0.8, 0.65, 0.6, 0.5, 0.4, 0.38, 0.3, 0.28, 0.2].some((v) => Math.abs(v - ed.set.disc) < 1e-9) ? '' : `<option selected value="${ed.set.disc}">${ed.set.disc}</option>`}</select></label>
       <label class="lab">最低手續費（元）<input id="pfMin" value="${ed.set.minFee}" inputmode="numeric"></label></div>
       ${ed.err ? `<div class="perr">${esc(ed.err)}</div>` : ''}
-      <div class="note">同一檔分批買的，股數和總成本加總成一筆。${st.data.sheetUrl ? `站長也可以直接改 <a href="${esc(st.data.sheetUrl)}" target="_blank" rel="noopener">Google 試算表</a>（改完回來點右上重新整理）。` : ''}<br>${esc(st.data.name || '')} 已登入・<a href="#" data-e="pw">改密碼</a>・<a href="#" data-e="logout">登出這台裝置</a></div>`);
+      <div class="note">同一檔分批買的，股數和總成本加總成一筆。${st.data.sheetUrl ? `站長也可以直接改 <a href="${esc(st.data.sheetUrl)}" target="_blank" rel="noopener">Google 試算表</a>（改完回來點右上重新整理）。` : ''}<br>${esc(st.data.name || '')} 已登入・<a href="#" data-e="pw">改密碼</a>・<a href="#" data-e="rc">${st.data.hasRc ? '換一組復原碼' : '產生復原碼'}</a>・<a href="#" data-e="logout">登出這台裝置</a>${st.data.admin ? '' : '・<a href="#" data-e="delme" style="color:#ff9aa8">刪除我的帳號</a>'}</div>`);
     const sh = $('pfSheet');
     sh.onclick = (e) => {
       const b = e.target.closest('[data-e]'); if (!b) return;
@@ -426,6 +480,8 @@
       else if (k === 'addR') { L.push(['', '', 0, 0]); drawEdit(); const ins = sh.querySelectorAll('.er input[data-f="0"]'); if (ins.length) ins[ins.length - 1].focus(); }
       else if (k === 'save') saveEdit();
       else if (k === 'pw') { e.preventDefault(); openPw(); }
+      else if (k === 'rc') { e.preventDefault(); openAcct('rc'); }
+      else if (k === 'delme') { e.preventDefault(); openAcct('del'); }
       else if (k === 'logout') { e.preventDefault(); store.set('pf.tk', null); st.tk = null; st.data = null; closeModal(); }
     };
     sh.querySelectorAll('.er input').forEach((inp) => inp.onchange = () => {
@@ -467,6 +523,26 @@
       if (window.pfReload) window.pfReload();
       return true;
     } catch (e) { onErr(e.message); return false; }
+  }
+
+  /* ---------- 復原碼、刪除帳號（都要再輸入一次密碼）---------- */
+  function openAcct(kind, err) {
+    ed = null;
+    const del = kind === 'del';
+    modal(`<div class="bar"><b>${del ? '刪除我的帳號' : '復原碼'}</b><span class="row"><button class="pb" data-q="x">取消</button><button class="pb gold" data-q="ok">${del ? '永久刪除' : '產生'}</button></span></div>
+      <div class="note">${del ? '<b>會把你的帳號、所有持股和每日紀錄一起刪掉，不能復原。</b>' : '產生一組新的復原碼，舊的會失效。忘記密碼時用它自己重設。'}</div>
+      <label class="lab">請輸入密碼確認<input id="pfCf" type="password" autocomplete="current-password"></label>
+      ${err ? `<div class="perr">${esc(err)}</div>` : ''}`);
+    $('pfSheet').onclick = async (e) => {
+      const b = e.target.closest('[data-q]'); if (!b) return;
+      if (b.dataset.q === 'x') { closeModal(); return; }
+      b.disabled = true;
+      try {
+        const j = await post({ a: del ? 'del' : 'rc', tk: st.tk, pw: $('pfCf').value });
+        if (del) { store.set('pf.tk', null); store.set('pf.id', null); st.tk = null; st.data = null; closeModal(); }
+        else { st.data.hasRc = true; showRc(j.rc, '你的新復原碼'); }
+      } catch (er) { openAcct(kind, er.message); }
+    };
   }
 
   /* ---------- 改密碼 ---------- */
