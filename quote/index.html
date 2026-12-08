@@ -14,6 +14,7 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="pf.css?v=1">
 <style>
 :root{--bg:#081426;--card:#0c1d36;--line:#16304f;--btn:#0e2240;--btnline:#1d3a5f;--tx:#e8f1fb;--sub:#c5d8ee;--mut:#8fb3d9;--up:#ff7a45;--dn:#3dd9b8;--gold:#ffd166}
 *{box-sizing:border-box}
@@ -38,7 +39,7 @@ a{color:var(--mut)}a:hover{color:var(--tx)}
 .br .row{display:flex;justify-content:space-between;font-size:13px}
 .br .bar{display:flex;height:8px;border-radius:4px;overflow:hidden;gap:2px;background:var(--line)}
 .br .note{font-size:10.5px;color:var(--mut);text-align:center}
-.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;position:sticky;top:0;z-index:5}
+.tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;position:sticky;top:0;z-index:5}
 .tabs button{height:44px;border:0;background:transparent;color:var(--mut);font-size:13.5px;font-family:inherit;cursor:pointer}
 .tabs button.on{background:var(--btn);color:#fff;font-weight:700;box-shadow:inset 0 -3px 0 var(--up)}
 .chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
@@ -130,12 +131,14 @@ a.s{color:var(--tx);text-decoration:none;cursor:pointer}a.s:hover{filter:brightn
   </div>
   <div id="err"></div>
   <div id="body"><div class="skel"></div></div>
+  <div id="pf" hidden></div>
   <div class="status" id="status"></div>
 </div>
 
+<script src="pf.js?v=1"></script>
 <script>
 const GAS_URL = 'https://script.google.com/macros/s/AKfycbw_qKLBoAdQJx952kmunn6s8PB_vqR_ez7Kn_UlfBFRvi6NetyBPmGRYuduiHLBZ_We/exec';
-const TABS = ['自選', 'AI 族群', '金融存股', 'ETF'];
+const TABS = ['自選', 'AI 族群', '金融存股', 'ETF', '庫存']; // 庫存＝私人損益頁（pf.js），報價借用自選的代號查詢
 const QUOTE_MS = 5000;
 const BREADTH_MS = 10000; // 漲跌家數另外推進，不拖慢報價
 let t0 = 0, bTimer = null, bBusy = false;
@@ -177,10 +180,20 @@ $('tabs').addEventListener('click', (e) => {
   tab = b.dataset.t; store.set('qb.tab', tab); $('finBar').hidden = true;
   $('myBox').hidden = true;
   paintTabs(); $('chips').innerHTML = ''; $('body').innerHTML = '<div class="skel"></div>';
+  applyMode();
   load(true);
 });
 function paintTabs(){ document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.t === tab)); }
 paintTabs();
+/* 庫存分頁：隱藏看盤區塊、顯示 #pf */
+PF.init({ gas: GAS_URL });
+window.pfReload = () => { if (tab === '庫存') load(true); };
+function applyMode(){
+  const pf = tab === '庫存';
+  $('pf').hidden = !pf; $('body').hidden = pf; $('chips').hidden = pf;
+  if (pf) { $('note').hidden = true; $('finBar').hidden = true; $('myBox').hidden = true; PF.show(); } else PF.hide();
+}
+applyMode();
 
 /* 說明 */
 const toggleHelp = () => { $('help').hidden = !$('help').hidden; };
@@ -218,12 +231,14 @@ async function load(manual){
   if (busy && !manual) return schedule();
   const rid = ++reqId; busy = true; $('ref').classList.add('spin'); t0 = Date.now();
   try {
-    const r = await fetch(GAS_URL + '?tab=' + encodeURIComponent(tab) + (tab === '自選' && my ? '&codes=' + encodeURIComponent(my) : '') + '&t=' + Date.now());
+    const isPf = tab === '庫存', pfc = isPf ? PF.codes() : '';
+    const codes = isPf ? pfc : (tab === '自選' && my ? my : '');
+    const r = await fetch(GAS_URL + '?tab=' + encodeURIComponent(isPf ? '自選' : tab) + (codes ? '&codes=' + encodeURIComponent(codes) : '') + '&t=' + Date.now());
     const d = await r.json();
     if (rid !== reqId) return;
     if (d.error) throw new Error(d.error);
     last = d; $('err').innerHTML = '';
-    render(d);
+    if (isPf) { renderTop(d); if (pfc) PF.quotes(d); } else render(d);
   } catch (err) {
     if (rid !== reqId) return;
     $('err').innerHTML = `<div class="err">連線失敗，稍後自動重試（${esc(err.message || err)}）</div>`;
@@ -250,7 +265,7 @@ function schedule(){
 document.addEventListener('visibilitychange', () => { if (document.hidden) clearTimeout(timer); else load(true); });
 
 /* 畫面 */
-function render(d){
+function renderTop(d){
   const i = d.idx;
   if (i) {
     $('idxLab').textContent = '加權指數 · ' + (i.t || '');
@@ -265,6 +280,11 @@ function render(d){
     $('bU').style.flex = b.up || 0.0001; $('bF').style.flex = b.flat || 0.0001; $('bD').style.flex = b.down || 0.0001;
     $('brNote').textContent = '上市＋上櫃股票 · ' + (b.src === 'official' ? '證交所／櫃買公布（' + md(b.date) + '）' : b.src === 'live-final' ? '盤中自算（官方數字公布後更新）' : b.cover != null && b.cover < 0.95 ? '盤中自算，全市場統計中 ' + Math.round(b.cover * 100) + '%' : '盤中自算，約每分鐘更新（最舊 ' + b.time + '）') + ` · 平 ${fmtN(b.flat)}`;
   }
+  const tm = d.stale ? '證交所暫時連不上，先顯示上一筆資料（' + (d.time || '').slice(0, 5) + '）' : d.open ? '盤中 · 每 5 秒更新' : '目前非交易時段（資料 ' + md(d.date) + ' ' + (d.time || '').slice(0, 5) + '）';
+  $('status').innerHTML = `${tm}<br>資料來源：臺灣證券交易所、櫃買中心即時報價（約 5 秒延遲）`;
+}
+function render(d){
+  renderTop(d);
 
   const groups = d.groups || [];
   const ranked = groups.filter((g) => g.avg != null).slice().sort((a, b2) => b2.avg - a.avg);
@@ -299,9 +319,6 @@ function render(d){
       <div class="gh"><span class="gn">${esc(g.name)}</span></div>
       <div class="grid">${g.items.map((s) => tile(s, isEtf, isFin)).join('')}</div>
     </section>`).join('') : (isMy ? '<div class="status">還沒有自選股，點上面「✎ 編輯自選」加入。</div>' : '<div class="status">這個分頁目前沒有股票，請到 Google 試算表「清單」加入。</div>');
-
-  const tm = d.stale ? '證交所暫時連不上，先顯示上一筆資料（' + (d.time || '').slice(0, 5) + '）' : d.open ? '盤中 · 每 5 秒更新' : '目前非交易時段（資料 ' + md(d.date) + ' ' + (d.time || '').slice(0, 5) + '）';
-  $('status').innerHTML = `${tm}<br>資料來源：臺灣證券交易所、櫃買中心即時報價（約 5 秒延遲）`;
 }
 // v2：一般個股（4 碼數字）可開料敵機先；ETF（00 開頭）沒有 EPS 資料，不開
 const EPS_URL = '../eps.html#';

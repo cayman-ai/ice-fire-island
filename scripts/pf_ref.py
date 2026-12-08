@@ -115,7 +115,7 @@ def ex_events(now, old):
             if r[3] == 'done': cache[c + r[0]] = r[1:3]
 
     def put(c, d, cash, stk, st):
-        ev.setdefault(c, {})[d] = [round(cash or 0, 6), round(stk or 0, 4), st]
+        ev.setdefault(c, {})[d] = [round(cash or 0, 4), round(stk or 0, 4), st]
 
     # 上市：已除權息
     j = tw(f'/rwd/zh/exRight/TWT49U?startDate={y}0101&endDate={now:%Y%m%d}&response=json')
