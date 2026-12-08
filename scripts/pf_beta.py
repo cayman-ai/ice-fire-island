@@ -26,7 +26,7 @@ MIN_PUBLISH = 120    # 快取累積到 120 天才開始發布
 MAX_FETCH = 130      # 每次最多補幾天（避免被證交所擋）
 LIMIT = 0.105
 CODE_RE = re.compile(r'^(\d{4}|00\d{2,4}[A-Z]?)$')
-OVERSEAS = re.compile(r'美|日本|日經|中國|陸|滬|深|上証|恒生|港|韓|印度|越南|歐|德國|全球|世界|國際|亞洲|新興|那斯達克|NASDAQ|標普|S&P|費城|道瓊|納斯|原油|黃金|白銀|黃豆|小麥|玉米|美元|日圓|人民幣|歐元|英鎊|澳幣|公司債|公債|投等債|高收益債|非投等', re.I)
+OVERSEAS = re.compile(r'洲際|亞太|美|日本|日經|中國|陸|滬|深|上証|恒生|港|韓|印度|越南|歐|德國|全球|世界|國際|亞洲|新興|那斯達克|NASDAQ|標普|S&P|費城|道瓊|納斯|原油|黃金|白銀|黃豆|小麥|玉米|美元|日圓|人民幣|歐元|英鎊|澳幣|公司債|公債|投等債|高收益債|非投等', re.I)
 LOG = []
 
 
@@ -247,7 +247,7 @@ def main():
     if not chk or not (0.85 <= chk[0] <= 1.15):
         raise RuntimeError('0050 的 β 不合理，不更新')
 
-    ov = sorted(c for c in out_b if c.startswith('00') and OVERSEAS.search(names.get(c, '')))
+    ov = sorted(c for c in out_b if c.startswith('00') and (c.endswith('B') or OVERSEAS.search(names.get(c, ''))))
     last = have[-1]
     out = {'stamp': now.strftime('%Y%m%d %H:%M'), 'ds': last, 'n': len(rmk), 'vm': vm,
            'ix': {last: cache[last].get('pi')},
