@@ -581,7 +581,9 @@
     const P = im.grid ? parseGrid() : null;
     const colOpts = (sel) => im.grid ? `<option value="-1">（沒有）</option>` + im.cols.map((c, i) => `<option value="${i}" ${i === sel ? 'selected' : ''}>第 ${i + 1} 欄${c.head ? '：' + esc(c.head) : ''}（${esc(c.sample)}）</option>`).join('') : '';
     modal(`<div class="bar"><b>匯入庫存</b><span class="row"><button class="pb" data-i="x">取消</button><button class="pb gold" data-i="ok" ${P && P.rows.length && !im.saving ? '' : 'disabled'}>${im.saving ? '儲存中…' : '確定匯入'}</button></span></div>
-      <div class="note"><b>貼上匯入</b>：在券商網頁或電腦版的「庫存」頁，把整個表格（含表頭）選起來複製，貼到下面。<br>需要的欄位：<b>代號或名稱、股數、總成本（或成本均價）</b>。也可以上傳 Excel／CSV。</div>
+      <div class="note"><b>截圖匯入</b>：在券商 App 的「庫存」頁截圖（可一次選多張），按「📷 選截圖」自動辨識。<br><b>貼上匯入</b>：在券商網頁或電腦版的「庫存」頁，把整個表格（含表頭）選起來複製，貼到下面。也可以上傳 Excel／CSV。<br>需要的資料：<b>代號或名稱、股數、總成本（或成本均價）</b>。匯入前都會先預覽，請核對。</div>
+      <div class="row"><label class="pb gold" style="display:inline-flex;align-items:center${im.ocr ? ';opacity:.5;pointer-events:none' : ''}">📷 選截圖<input id="pfShot" type="file" accept="image/*" multiple hidden></label><span class="lab">${im.ocr ? esc(im.ocr) : esc(im.shot || '')}</span></div>
+      ${im.ocrNote ? `<div class="note" style="white-space:pre-line">${esc(im.ocrNote)}</div>` : ''}
       <textarea id="pfPaste" placeholder="把庫存表貼在這裡">${esc(im.text)}</textarea>
       <div class="row"><label class="pb" style="display:inline-flex;align-items:center">選擇檔案（.xlsx / .csv）<input id="pfFile" type="file" accept=".xlsx,.xls,.csv,.txt" hidden></label><span class="lab">${esc(im.file)}</span></div>
       ${im.err ? `<div class="perr">${esc(im.err)}</div>` : ''}
@@ -603,8 +605,9 @@
       if (b.dataset.i === 'x') { im = null; closeModal(); }
       else if (b.dataset.i === 'ok') doImport(P);
     };
-    $('pfPaste').oninput = debounce(() => { im.text = $('pfPaste').value; im.file = ''; setGrid(textGrid(im.text)); }, 400);
+    $('pfPaste').oninput = debounce(() => { im.text = $('pfPaste').value; im.file = ''; im.shot = ''; im.ocrNote = ''; setGrid(textGrid(im.text)); }, 400);
     $('pfFile').onchange = (e) => readFile(e.target.files[0]);
+    $('pfShot').onchange = (e) => readShots(Array.from(e.target.files || []));
     const on = (id, f) => { const x = $(id); if (x) x.onchange = () => { f(x.value); drawImport(); }; };
     on('pfCs', (v) => { im.cs = +v; }); on('pfCc', (v) => { im.cc = +v; }); on('pfCk', (v) => { im.ck = v; }); on('pfUnit', (v) => { im.unit = +v; });
     on('pfIa', (v) => { im.acct = v; });
@@ -621,7 +624,7 @@
 
   async function readFile(f) {
     if (!f) return;
-    im.file = f.name; im.err = '';
+    im.file = f.name; im.err = ''; im.shot = ''; im.ocrNote = '';
     try {
       if (/\.xlsx?$/i.test(f.name)) {
         if (!window.XLSX) await loadScript('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js');
@@ -635,6 +638,55 @@
         setGrid(csvGrid(t));
       }
     } catch (e) { im.err = '讀檔失敗：' + e.message; drawImport(); }
+  }
+  /* 截圖匯入：縮圖 → GAS（Gemini 辨識）→ 轉成表格交給同一套預覽 */
+  async function readShots(files) {
+    files = files.filter((f) => /^image\//.test(f.type));
+    if (!files.length) return;
+    if (files.length > 6) { im.err = '一次最多 6 張截圖'; drawImport(); return; }
+    im.err = ''; im.ocrNote = ''; im.file = ''; im.shot = files.length + ' 張截圖';
+    im.ocr = `辨識 ${files.length} 張截圖中…（約 10～30 秒）`; drawImport();
+    try {
+      const imgs = [];
+      for (const f of files) imgs.push(await shrink(f));
+      const r = await post({ a: 'ocr', tk: st.tk, imgs: imgs });
+      if (!im) return; // 等待中按了取消
+      im.ocr = '';
+      const notes = [];
+      if (r.unclear && r.unclear.length) notes.push('這幾檔看不太清楚，請特別核對：' + r.unclear.join('、'));
+      if (!r.rows.length) { im.err = '截圖裡沒讀到持股' + (r.note ? '：' + r.note : '') + '。請確認是「庫存」頁。'; drawImport(); return; }
+      notes.push('辨識結果可能有錯，請逐筆核對股數和成本再按「確定匯入」。');
+      im.ocrNote = notes.join('\n');
+      const g = [['股票', '股數', '總成本']];
+      r.rows.forEach((x) => {
+        const tot = x.t != null ? x.t : x.a != null && x.s != null ? Math.round(x.a * x.s) : '';
+        g.push([(x.c ? x.c + ' ' : '') + x.n, x.s == null ? '' : String(x.s), tot === '' ? '' : String(tot)]);
+      });
+      im.text = '';
+      setGrid(g);
+    } catch (e) {
+      if (!im) return;
+      im.ocr = ''; im.err = '截圖匯入失敗：' + e.message; drawImport();
+    }
+  }
+  // 長邊縮到 2000px 以內、轉 JPEG，減少上傳量；字還看得清楚
+  function shrink(f) {
+    return new Promise((ok, no) => {
+      const url = URL.createObjectURL(f);
+      const img = new Image();
+      img.onload = () => {
+        const k = Math.min(1, 2000 / Math.max(img.width, img.height));
+        const c = document.createElement('canvas');
+        c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+        const x = c.getContext('2d');
+        x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+        x.drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        ok({ m: 'image/jpeg', d: c.toDataURL('image/jpeg', 0.85).split(',')[1] });
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); no(new Error('讀不到圖片：' + f.name)); };
+      img.src = url;
+    });
   }
   function loadScript(src) { return new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error('載入 Excel 讀取元件失敗')); document.head.appendChild(s); }); }
   function csvGrid(t) {

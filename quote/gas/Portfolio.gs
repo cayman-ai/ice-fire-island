@@ -8,6 +8,8 @@
  * - 登入後發 30 天通行證；改密碼、停用帳號 → 該帳號舊通行證全部失效
  * - 同一帳號連錯 8 次鎖 15 分鐘；全站 15 分鐘內錯 40 次也先鎖
  * - 每天收盤記快照：每天 14 點、15 點各跑一次（第二次是補跑；已記過、週末、休市自動跳過）
+ * - 截圖匯入（ocr）：券商 App 庫存截圖交給 Gemini 讀成表格，網頁預覽確認後才存；圖片不留存（store=false）
+ *   開通：專案設定 → 指令碼屬性 加 GEMINI_KEY（付費層金鑰）；可選 GEMINI_MODEL（預設見 PF_OCR_MODEL）
  * 安裝／升級：編輯器執行 setupPortfolio（重複執行不會清資料）→ 部署新版本
  */
 
@@ -44,6 +46,7 @@ function doPost(e) {
       else if (b.a === 'pw') out = pfChangePw_(u, String(b.old || ''), String(b.pw || ''));
       else if (b.a === 'del') out = pfDelete_(u, String(b.pw || ''));
       else if (b.a === 'rc') out = pfMakeRc_(u, String(b.pw || ''));
+      else if (b.a === 'ocr') out = pfOcr_(u, b);
       else throw new Error('未知的動作');
     }
   } catch (err) {
@@ -324,6 +327,107 @@ function pfSave_(u, b) {
     }
   } finally { lock.releaseLock(); }
   return pfGet_(pfUsers_()[u.id]);
+}
+
+/* ---------- 截圖匯入：Gemini 讀券商 App 庫存截圖 ---------- */
+const PF_OCR_MODEL = 'gemini-3.8-flash';
+const PF_OCR_MAX_IMG = 6;          // 一次最多幾張
+const PF_OCR_MAX_B64 = 2800000;    // 每張 base64 上限（約 2MB 圖）
+const PF_OCR_USER_DAY = 30;        // 每人每天最多辨識幾次
+const PF_OCR_ALL_DAY = 300;        // 全站每天最多幾次（防爆量計費）
+const PF_OCR_PROMPT = [
+  '這些是台灣券商 App 或網頁的「庫存／持股」畫面截圖（可能是同一個帳戶往下捲的好幾張，內容會重疊）。',
+  '請把「目前持有的股票」逐列讀出來，只輸出 JSON。規則：',
+  '1. 只要現股庫存（含零股、ETF）。不要：合計／總計列、現金、委託單、成交回報、期貨、選擇權、複委託外國股票。',
+  '2. 多張截圖重疊的同一列只列一次（代號、股數、成本都一樣就是同一列）。同一檔有「現股」「融資」等不同列時，分開列。',
+  '3. code：台股代號（4～6 碼，例如 2330、0050、00878、00679B）。畫面只有名稱沒有代號時 code 留空字串。',
+  '4. shares：持有「股數」。欄位單位是「張」時要乘以 1000（1 張＝1000 股）；有零股要加上。只填整數。',
+  '5. total_cost：總成本／付出成本／持有成本／買進成本（買進總共付出的錢）。avg_cost：成本均價／平均成本／均價。',
+  '   畫面沒有的就填 null。絕對不要拿「市值、現價、參考價、損益、報酬率」當成本。',
+  '6. 數字去掉逗號和單位。看不清楚的數字不要猜，填 null，並把該檔寫進 unclear。',
+  '7. 畫面不是庫存頁、或看不到任何持股，rows 給空陣列，note 說明看到的是什麼。'
+].join('\n');
+
+function pfOcr_(u, b) {
+  const props = PropertiesService.getScriptProperties();
+  const key = props.getProperty('GEMINI_KEY');
+  if (!key) throw new Error('截圖匯入還沒開通（管理員要先設定 GEMINI_KEY）');
+  const imgs = Array.isArray(b.imgs) ? b.imgs : [];
+  if (!imgs.length) throw new Error('沒有收到截圖');
+  if (imgs.length > PF_OCR_MAX_IMG) throw new Error('一次最多 ' + PF_OCR_MAX_IMG + ' 張截圖');
+  const parts = [{ text: PF_OCR_PROMPT }];
+  imgs.forEach((im, i) => {
+    const m = String(im && im.m || '');
+    const d = String(im && im.d || '');
+    if (!/^image\/(jpeg|png|webp)$/.test(m) || !d || d.length > PF_OCR_MAX_B64 || !/^[A-Za-z0-9+/=]+$/.test(d)) throw new Error('第 ' + (i + 1) + ' 張圖片格式或大小不對');
+    parts.push({ inline_data: { mime_type: m, data: d } });
+  });
+
+  // 用量上限（每人、全站，以台灣日期算）
+  const day = Utilities.formatDate(new Date(), TZ, 'yyyyMMdd');
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const kU = 'PF_OCR_' + day + '_' + u.id, kA = 'PF_OCR_' + day;
+    const nU = Number(props.getProperty(kU) || 0), nA = Number(props.getProperty(kA) || 0);
+    if (nU >= PF_OCR_USER_DAY) throw new Error('今天的截圖辨識次數用完了（每人每天 ' + PF_OCR_USER_DAY + ' 次），明天再試或改用貼上匯入');
+    if (nA >= PF_OCR_ALL_DAY) throw new Error('今天全站的截圖辨識量已達上限，明天再試或改用貼上匯入');
+    // 先清掉以前日期的計數
+    Object.keys(props.getProperties()).forEach(k => { if (/^PF_OCR_\d{8}/.test(k) && k.slice(7, 15) !== day) props.deleteProperty(k); });
+    props.setProperty(kU, String(nU + 1));
+    props.setProperty(kA, String(nA + 1));
+  } finally { lock.releaseLock(); }
+
+  const num = { type: 'NUMBER', nullable: true };
+  const body = {
+    contents: [{ role: 'user', parts: parts }],
+    generationConfig: {
+      temperature: 0,
+      responseMimeType: 'application/json',
+      responseSchema: {
+        type: 'OBJECT',
+        properties: {
+          rows: { type: 'ARRAY', items: { type: 'OBJECT', properties: { code: { type: 'STRING' }, name: { type: 'STRING' }, shares: num, total_cost: num, avg_cost: num }, required: ['code', 'name', 'shares', 'total_cost', 'avg_cost'] } },
+          unclear: { type: 'ARRAY', items: { type: 'STRING' } },
+          note: { type: 'STRING' }
+        },
+        required: ['rows', 'unclear', 'note']
+      }
+    },
+    store: false // 不在 Google 端留存這次的圖片和結果
+  };
+  const model = props.getProperty('GEMINI_MODEL') || PF_OCR_MODEL;
+  const res = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent', {
+    method: 'post', contentType: 'application/json', muteHttpExceptions: true,
+    headers: { 'x-goog-api-key': key }, payload: JSON.stringify(body)
+  });
+  const code = res.getResponseCode();
+  if (code !== 200) {
+    Logger.log('Gemini ' + code + ' ' + res.getContentText().slice(0, 500));
+    if (code === 429) throw new Error('辨識服務忙碌中，請過一分鐘再試');
+    if (code === 404) throw new Error('辨識模型 ' + model + ' 已下架，請管理員更新 GEMINI_MODEL');
+    throw new Error('截圖辨識失敗（' + code + '），請稍後再試或改用貼上匯入');
+  }
+  let out;
+  try {
+    const j = JSON.parse(res.getContentText());
+    const t = (((j.candidates || [])[0] || {}).content || {}).parts || [];
+    out = JSON.parse(t.map(p => p.text || '').join(''));
+  } catch (e) { throw new Error('辨識結果看不懂，請換一張清楚一點的截圖再試'); }
+
+  const clean = (v) => { const n = Number(v); return v == null || v === '' || !isFinite(n) || n < 0 ? null : n; };
+  const seen = {};
+  const rows = [];
+  (out.rows || []).forEach(r => {
+    const c = String(r.code || '').trim().toUpperCase();
+    const row = { c: /^[0-9][0-9A-Z]{3,5}$/.test(c) ? c : '', n: String(r.name || '').trim().slice(0, 30), s: clean(r.shares), t: clean(r.total_cost), a: clean(r.avg_cost) };
+    if (!row.c && !row.n) return;
+    const k = [row.c || row.n, row.s, row.t, row.a].join('|');
+    if (seen[k]) return; // 重疊截圖的重複列
+    seen[k] = 1;
+    rows.push(row);
+  });
+  return { rows: rows.slice(0, 300), unclear: (out.unclear || []).map(String).slice(0, 30), note: String(out.note || '').slice(0, 200) };
 }
 
 /* ---------- 每日收盤快照（所有帳號一起記） ---------- */
