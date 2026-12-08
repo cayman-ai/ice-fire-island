@@ -48,7 +48,7 @@
 
   function validTk() {
     const t = store.get('pf.tk');
-    const m = t && t.match(/^(\d{13})\./);
+    const m = t && t.match(/^[^.]+\.(\d{13})\./); // 帳號.到期.簽章
     return m && Number(m[1]) > Date.now() + 6e4 ? t : null;
   }
 
@@ -206,17 +206,19 @@
       else if (k === 'edit') openEdit();
       else if (k === 'imp') openImport();
       else if (k === 'login') login();
+      else if (k === 'pw') openPw();
       else if (k === 'retry') loadAll();
     });
-    $('pf').addEventListener('keydown', (e) => { if (e.target.id === 'pfPw' && e.key === 'Enter') login(); });
+    $('pf').addEventListener('keydown', (e) => { if ((e.target.id === 'pfPw' || e.target.id === 'pfId') && e.key === 'Enter') login(); });
   }
 
   async function login() {
-    const pw = $('pfPw').value;
-    if (!pw) return;
+    const id = $('pfId').value.trim(), pw = $('pfPw').value;
+    if (!id || !pw) { st.err = '請輸入帳號和密碼'; paint(); return; }
+    store.set('pf.id', id);
     st.busy = true; st.err = ''; paint();
     try {
-      const j = await post({ a: 'login', pw: pw });
+      const j = await post({ a: 'login', id: id, pw: pw });
       st.tk = j.tk; store.set('pf.tk', j.tk);
       st.busy = false;
       await loadAll();
@@ -228,11 +230,12 @@
     const el = $('pf');
     if (!st.tk) {
       el.innerHTML = `<div class="gate">
-        <div style="font-size:14px;color:var(--sub)">庫存是私人資料，請輸入密碼</div>
+        <div style="font-size:14px;color:var(--sub)">庫存是私人資料，請登入</div>
+        <input id="pfId" autocomplete="username" autocapitalize="none" placeholder="帳號" value="${esc(store.get('pf.id') || '')}">
         <input id="pfPw" type="password" autocomplete="current-password" placeholder="密碼">
         <button class="pb gold" data-pf="login" ${st.busy ? 'disabled' : ''}>${st.busy ? '登入中…' : '進入'}</button>
         ${st.err ? `<div class="perr">${esc(st.err)}</div>` : ''}
-        <div class="mut" style="font-size:11px;text-align:center;line-height:1.6">密碼在你的私人 Google 試算表「設定」分頁 B2<br>登入後這台裝置記住 30 天</div></div>`;
+        <div class="mut" style="font-size:11px;text-align:center;line-height:1.6">帳號請向站長索取<br>登入後這台裝置記住 30 天・每個人只看得到自己的庫存</div></div>`;
       return;
     }
     if (!st.data) {
@@ -244,7 +247,8 @@
     const head = `<div class="bar"><div class="seg">${VIEWS.map((v, i) => `<button class="pc2 ${i === st.view ? 'on' : ''}" data-pf="view:${i}">${v}</button>`).join('')}</div>
       <div class="seg"><button class="pb" data-pf="imp">⇩ 匯入</button><button class="pb" data-pf="edit">✎ 持股</button></div></div>
       ${names.length > 1 ? `<div class="row">${['全部'].concat(names).map((a) => `<button class="pc2 ${a === st.acct ? 'on' : ''}" data-pf="acct" data-a="${esc(a)}">${esc(a)}</button>`).join('')}</div>` : ''}
-      ${st.err ? `<div class="perr">${esc(st.err)}</div>` : ''}`;
+      ${st.err ? `<div class="perr">${esc(st.err)}</div>` : ''}
+      ${st.data.needPw ? `<div class="note" style="border-color:var(--gold);color:var(--sub)">你還在用站長給的初始密碼，<a href="#" data-pf="pw" onclick="return false" style="color:var(--gold)">點這裡改成自己的密碼</a>（改完站長也看不到）。</div>` : ''}`;
     if (!allCodes().length) {
       el.innerHTML = head + `<div class="card empty">還沒有持股。<br>點「⇩ 匯入」從券商網頁複製庫存表貼上，或點「✎ 持股」一筆一筆輸入。</div>`;
       return;
@@ -300,7 +304,7 @@
       <tbody>${R.map((x) => `<tr><td>${nameCell(x)}</td>${COLS.map(([k]) => `<td>${cell(x, k)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
       <div class="hint">← 左右滑看更多欄位・點欄名排序・點股名開料敵機先</div>
     </div>
-    <div class="note">總損益＝市值 − 預扣賣出手續費（${discTxt()}，最低 ${st.data.set.minFee} 元）與證交稅（股票 ${st.data.set.taxStk}%、ETF ${st.data.set.taxEtf}%、債券 ETF ${st.data.set.taxBond}%）− 總成本。現金股利依證交所／櫃買除權息資料 × 除息日持股估算（上線前用目前股數）。${st.stale ? '<br><span style="color:var(--gold)">報價暫時連不上，顯示上一筆。</span>' : ''}</div>`;
+    <div class="note">${esc(st.data.name || '')} 已登入・<a href="#" data-pf="pw" onclick="return false">改密碼</a><br>總損益＝市值 − 預扣賣出手續費（${discTxt()}，最低 ${st.data.set.minFee} 元）與證交稅（股票 ${st.data.set.taxStk}%、ETF ${st.data.set.taxEtf}%、債券 ETF ${st.data.set.taxBond}%）− 總成本。現金股利依證交所／櫃買除權息資料 × 除息日持股估算（上線前用目前股數）。${st.stale ? '<br><span style="color:var(--gold)">報價暫時連不上，顯示上一筆。</span>' : ''}</div>`;
   }
   const discTxt = () => { const d = st.data.set.disc; return d >= 1 ? '無折扣' : (Math.round(d * 100) / 10) + ' 折'; };
 
@@ -404,7 +408,7 @@
       <div class="grid2"><label class="lab">手續費折扣<select id="pfDisc">${[1, 0.8, 0.65, 0.6, 0.5, 0.4, 0.38, 0.3, 0.28, 0.2].map((v) => `<option value="${v}" ${Math.abs(v - ed.set.disc) < 1e-9 ? 'selected' : ''}>${v === 1 ? '無折扣' : (Math.round(v * 100) / 10) + ' 折'}</option>`).join('')}${[1, 0.8, 0.65, 0.6, 0.5, 0.4, 0.38, 0.3, 0.28, 0.2].some((v) => Math.abs(v - ed.set.disc) < 1e-9) ? '' : `<option selected value="${ed.set.disc}">${ed.set.disc}</option>`}</select></label>
       <label class="lab">最低手續費（元）<input id="pfMin" value="${ed.set.minFee}" inputmode="numeric"></label></div>
       ${ed.err ? `<div class="perr">${esc(ed.err)}</div>` : ''}
-      <div class="note">同一檔分批買的，股數和總成本加總成一筆。也可以直接改 <a href="${esc(st.data.sheetUrl)}" target="_blank" rel="noopener">Google 試算表</a>（改完回來點右上重新整理）。<br><a href="#" data-e="logout">登出這台裝置</a></div>`);
+      <div class="note">同一檔分批買的，股數和總成本加總成一筆。${st.data.sheetUrl ? `站長也可以直接改 <a href="${esc(st.data.sheetUrl)}" target="_blank" rel="noopener">Google 試算表</a>（改完回來點右上重新整理）。` : ''}<br>${esc(st.data.name || '')} 已登入・<a href="#" data-e="pw">改密碼</a>・<a href="#" data-e="logout">登出這台裝置</a></div>`);
     const sh = $('pfSheet');
     sh.onclick = (e) => {
       const b = e.target.closest('[data-e]'); if (!b) return;
@@ -421,6 +425,7 @@
       else if (k === 'del') { L.splice(+b.dataset.i, 1); drawEdit(); }
       else if (k === 'addR') { L.push(['', '', 0, 0]); drawEdit(); const ins = sh.querySelectorAll('.er input[data-f="0"]'); if (ins.length) ins[ins.length - 1].focus(); }
       else if (k === 'save') saveEdit();
+      else if (k === 'pw') { e.preventDefault(); openPw(); }
       else if (k === 'logout') { e.preventDefault(); store.set('pf.tk', null); st.tk = null; st.data = null; closeModal(); }
     };
     sh.querySelectorAll('.er input').forEach((inp) => inp.onchange = () => {
@@ -462,6 +467,31 @@
       if (window.pfReload) window.pfReload();
       return true;
     } catch (e) { onErr(e.message); return false; }
+  }
+
+  /* ---------- 改密碼 ---------- */
+  function openPw(err) {
+    ed = null;
+    modal(`<div class="bar"><b>改密碼</b><span class="row"><button class="pb" data-w="x">取消</button><button class="pb gold" data-w="ok">確定</button></span></div>
+      <label class="lab">目前密碼<input id="pfOld" type="password" autocomplete="current-password"></label>
+      <label class="lab">新密碼（至少 6 個字）<input id="pfNew" type="password" autocomplete="new-password"></label>
+      <label class="lab">再輸入一次新密碼<input id="pfNew2" type="password" autocomplete="new-password"></label>
+      ${err ? `<div class="perr">${esc(err)}</div>` : ''}
+      <div class="note">新密碼只存加密後的結果，站長在試算表也看不到。改完其他裝置要重新登入。</div>`);
+    $('pfSheet').onclick = async (e) => {
+      const b = e.target.closest('[data-w]'); if (!b) return;
+      if (b.dataset.w === 'x') { closeModal(); return; }
+      const o = $('pfOld').value, n1 = $('pfNew').value, n2 = $('pfNew2').value;
+      if (n1 !== n2) { openPw('兩次新密碼不一樣'); return; }
+      if (n1.length < 6) { openPw('新密碼至少 6 個字'); return; }
+      b.disabled = true; b.textContent = '更新中…';
+      try {
+        const j = await post({ a: 'pw', tk: st.tk, old: o, pw: n1 });
+        st.tk = j.tk; store.set('pf.tk', j.tk);
+        if (st.data) st.data.needPw = false;
+        closeModal();
+      } catch (er) { openPw(er.message); }
+    };
   }
 
   /* ---------- 匯入（貼上為主，檔案為輔）---------- */
