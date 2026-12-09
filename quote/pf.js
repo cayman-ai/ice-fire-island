@@ -205,6 +205,7 @@
       else if (k === 'cal') { const m = st.calM; st.calM = new Date(m.getFullYear(), m.getMonth() + Number(v), 1); paint(); }
       else if (k === 'edit') openEdit();
       else if (k === 'imp') openImport();
+      else if (k === 'newacct') openImport(true);
       else if (k === 'login') login();
       else if (k === 'gate') { st.gate = v; st.err = ''; paint(); }
       else if (k === 'reg') register();
@@ -300,7 +301,7 @@
     if (st.acct !== '全部' && names.indexOf(st.acct) < 0) st.acct = '全部';
     const head = `<div class="bar"><div class="seg">${VIEWS.map((v, i) => `<button class="pc2 ${i === st.view ? 'on' : ''}" data-pf="view:${i}">${v}</button>`).join('')}</div>
       <div class="seg"><button class="pb" data-pf="imp">⇩ 匯入</button><button class="pb" data-pf="edit">✎ 持股</button></div></div>
-      ${names.length > 1 ? `<div class="row">${['全部'].concat(names).map((a) => `<button class="pc2 ${a === st.acct ? 'on' : ''}" data-pf="acct" data-a="${esc(a)}">${esc(a)}</button>`).join('')}</div>` : ''}
+      ${names.length ? `<div class="row">${(names.length > 1 ? ['全部'].concat(names) : names).map((a) => `<button class="pc2 ${a === st.acct || (names.length === 1 && st.acct === '全部') ? 'on' : ''}" data-pf="acct" data-a="${esc(a)}">${esc(a)}</button>`).join('')}<button class="pc2" data-pf="newacct">＋ 帳戶</button></div>` : ''}
       ${st.err ? `<div class="perr">${esc(st.err)}</div>` : ''}
       ${st.data.needPw ? `<div class="note" style="border-color:var(--gold);color:var(--sub)">你還在用站長給的初始密碼，<a href="#" data-pf="pw" onclick="return false" style="color:var(--gold)">點這裡改成自己的密碼</a>（改完站長也看不到）。</div>` : ''}`;
     if (!allCodes().length) {
@@ -572,8 +573,8 @@
 
   /* ---------- 匯入（貼上為主，檔案為輔）---------- */
   let im = null;
-  function openImport() {
-    im = { text: '', grid: null, cols: null, acct: st.acct !== '全部' ? st.acct : (acctNames()[0] || '我的庫存'), newName: '', mode: 'merge', err: '', saving: false, file: '' };
+  function openImport(newAcct) {
+    im = { text: '', grid: null, cols: null, acct: newAcct || !acctNames().length ? '__new' : st.acct !== '全部' ? st.acct : acctNames()[0], newName: '', mode: 'merge', err: '', saving: false, file: '' };
     drawImport();
   }
   function drawImport() {
@@ -581,6 +582,9 @@
     const P = im.grid ? parseGrid() : null;
     const colOpts = (sel) => im.grid ? `<option value="-1">（沒有）</option>` + im.cols.map((c, i) => `<option value="${i}" ${i === sel ? 'selected' : ''}>第 ${i + 1} 欄${c.head ? '：' + esc(c.head) : ''}（${esc(c.sample)}）</option>`).join('') : '';
     modal(`<div class="bar"><b>匯入庫存</b><span class="row"><button class="pb" data-i="x">取消</button><button class="pb gold" data-i="ok" ${P && P.rows.length && !im.saving ? '' : 'disabled'}>${im.saving ? '儲存中…' : '確定匯入'}</button></span></div>
+      <div class="lab">匯入到（一次匯入一個帳戶，不同券商請分開匯入）</div>
+      <div class="row">${names.map((a) => `<button class="pc2 ${a === im.acct ? 'on' : ''}" data-i="acct" data-a="${esc(a)}">${esc(a)}</button>`).join('')}<button class="pc2 ${im.acct === '__new' ? 'on' : ''}" data-i="new">＋ 新帳戶</button></div>
+      ${im.acct === '__new' ? `<label class="lab">新帳戶名稱<input id="pfIn" value="${esc(im.newName)}" maxlength="20" placeholder="例：元大"></label>` : ''}
       <div class="note"><b>截圖匯入</b>：在券商 App 的「庫存」頁截圖（可一次選多張），按「📷 選截圖」自動辨識。<br><b>貼上匯入</b>：在券商網頁或電腦版的「庫存」頁，把整個表格（含表頭）選起來複製，貼到下面。也可以上傳 Excel／CSV。<br>需要的資料：<b>代號或名稱、股數、總成本（或成本均價）</b>。匯入前都會先預覽，請核對。</div>
       <div class="row"><label class="pb gold" style="display:inline-flex;align-items:center${im.ocr ? ';opacity:.5;pointer-events:none' : ''}">📷 選截圖<input id="pfShot" type="file" accept="image/*" multiple hidden></label><span class="lab">${im.ocr ? esc(im.ocr) : esc(im.shot || '')}</span></div>
       ${im.ocrNote ? `<div class="note" style="white-space:pre-line">${esc(im.ocrNote)}</div>` : ''}
@@ -595,8 +599,6 @@
         <div class="lab">預覽：找到 ${P.rows.length} 檔${P.skip ? `，略過 ${P.skip} 列（找不到代號或股數）` : ''}</div>
         <div style="max-height:220px;overflow:auto"><table><thead><tr><th>股票</th><th>股數</th><th>總成本</th><th>均價</th></tr></thead><tbody>
         ${P.rows.map((r) => `<tr><td>${esc(r[0])} ${esc(r[1])}</td><td>${fmt(r[2])}</td><td class="${r[3] > 0 ? '' : 'warn'}">${r[3] > 0 ? fmt(r[3]) : '缺成本'}</td><td>${r[3] > 0 ? fmt(r[3] / r[2], 2) : ''}</td></tr>`).join('')}</tbody></table></div>
-        <div class="grid2"><label class="lab">匯入到帳戶<select id="pfIa">${names.map((a) => `<option ${a === im.acct ? 'selected' : ''}>${esc(a)}</option>`).join('')}<option value="__new" ${im.acct === '__new' ? 'selected' : ''}>＋ 新帳戶…</option></select></label>
-        ${im.acct === '__new' || !names.length ? `<label class="lab">新帳戶名稱<input id="pfIn" value="${esc(im.newName)}" maxlength="20" placeholder="例：元大"></label>` : '<span></span>'}</div>
         <div style="display:flex;flex-direction:column;gap:4px"><label class="lab"><input type="radio" name="pfMode" value="merge" ${im.mode === 'merge' ? 'checked' : ''} style="width:auto;height:auto"> 合併：同代號以匯入為準，其他保留</label>
         <label class="lab"><input type="radio" name="pfMode" value="over" ${im.mode === 'over' ? 'checked' : ''} style="width:auto;height:auto"> 覆蓋：整個帳戶換成匯入的</label></div>` : ''}`);
     const sh = $('pfSheet');
@@ -604,13 +606,17 @@
       const b = e.target.closest('[data-i]'); if (!b) return;
       if (b.dataset.i === 'x') { im = null; closeModal(); }
       else if (b.dataset.i === 'ok') doImport(P);
+      else if (b.dataset.i === 'acct' || b.dataset.i === 'new') {
+        const t = $('pfPaste'); if (t) im.text = t.value;
+        im.acct = b.dataset.i === 'new' ? '__new' : b.dataset.a; im.err = ''; drawImport();
+        if (im.acct === '__new') { const x = $('pfIn'); if (x) x.focus(); }
+      }
     };
     $('pfPaste').oninput = debounce(() => { im.text = $('pfPaste').value; im.file = ''; im.shot = ''; im.ocrNote = ''; setGrid(textGrid(im.text)); }, 400);
     $('pfFile').onchange = (e) => readFile(e.target.files[0]);
     $('pfShot').onchange = (e) => readShots(Array.from(e.target.files || []));
     const on = (id, f) => { const x = $(id); if (x) x.onchange = () => { f(x.value); drawImport(); }; };
     on('pfCs', (v) => { im.cs = +v; }); on('pfCc', (v) => { im.cc = +v; }); on('pfCk', (v) => { im.ck = v; }); on('pfUnit', (v) => { im.unit = +v; });
-    on('pfIa', (v) => { im.acct = v; });
     const inN = $('pfIn'); if (inN) inN.oninput = () => { im.newName = inN.value; };
     sh.querySelectorAll('input[name=pfMode]').forEach((r) => r.onchange = () => { im.mode = r.value; });
   }
@@ -778,7 +784,7 @@
   async function doImport(P) {
     const names = acctNames();
     let a = im.acct;
-    if (a === '__new' || !names.length) {
+    if (a === '__new') {
       a = (im.newName || '').trim().slice(0, 20);
       if (!a) { im.err = '請輸入新帳戶名稱'; drawImport(); return; }
       if (st.data.accts[a]) { im.err = '已經有同名帳戶，請直接選它'; drawImport(); return; }
