@@ -1,15 +1,15 @@
-2026-12-11T11:50:22+08:00 OK
-closes 20261210 2328
-reuse 20261209 2310
+2026-12-12T08:38:21+08:00 FAILED
+  err: https://www.twse.com.tw/rwd/zh/afterTrading/FMTQIK?date=20251101&response=json <HTTPError 404: ''>
+  err: https://www.twse.com.tw/rwd/zh/afterTrading/FMTQIK?date=20251101&response=json <HTTPError 404: ''>
+  err: https://www.twse.com.tw/rwd/zh/afterTrading/FMTQIK?date=20251101&response=json <HTTPError 404: ''>
+closes 20261211 2325
+reuse 20261210 2328
+closes 20261207 2311
 reuse 20261204 2314
-reuse 20261203 2325
+closes 20261116 2324
 reuse 20261113 2324
-reuse 20261112 2316
-reuse 20260908 2303
-reuse 20260907 2315
-reuse 20251128 2204
-reuse 20251127 2201
-reuse 20251231 2236
-TWT49U rows 1474 detail fetched 0
-TPEx ex rows 1304
-OK 20261210 codes 2377 ex 1722
+  err: //www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20260909&type=ALLBUT0999&response=json <HTTPError 404: ''>
+  err: //www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20260909&type=ALLBUT0999&response=json <HTTPError 404: ''>
+  err: //www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20260909&type=ALLBUT0999&response=json <HTTPError 404: ''>
+  err: //www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20260909&type=ALLBUT0999&response=json <HTTPError 404: ''>
+FAILED SystemExit('MI_INDEX 20260909 抓不到')
