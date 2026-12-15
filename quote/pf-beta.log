@@ -1,9 +1,9 @@
-2026-12-15T13:02:19+08:00 OK
+2026-12-15T16:50:35+08:00 OK
 cache 250 missing 1
-  err: //www.tpex.org.tw/www/zh-tw/afterTrading/dailyQuotes?date=2026/12/14&type=AL&response=json TimeoutError('The read operation timed out')
-day 20261214 codes 2324 ri 85754.32 pi 37028.17
+  err: //www.tpex.org.tw/www/zh-tw/afterTrading/dailyQuotes?date=2026/12/15&type=AL&response=json <HTTPError 525: '<none>'>
+day 20261215 codes 2320 ri 83609.51 pi 36102.06
 cache now 251 of 251
 ex events 2855 codes 1723
-beta codes 2345 dropped jumps 27 vm 0.0004395753705876155
-check 0050 [1.03, 0.961, 19.13, 250] 00632R [-1.068, 0.967, 17.17, 250] 00631L [2.311, 0.416, 3324.47, 246] 2330 [0.974, 0.824, 88.85, 250]
-OK 20261214 codes 2345 overseas 228
+beta codes 2345 dropped jumps 27 vm 0.00044220731842839283
+check 0050 [1.03, 0.961, 19.04, 250] 00632R [-1.067, 0.967, 17.21, 250] 00631L [2.308, 0.417, 3325.13, 246] 2330 [0.973, 0.825, 88.7, 250]
+OK 20261215 codes 2345 overseas 228
