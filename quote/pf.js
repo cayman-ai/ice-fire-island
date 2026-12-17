@@ -1,6 +1,7 @@
 /* 彈指神通・庫存損益 v1
  * 資料：持股／快照／設定 → GAS POST（要密碼）；即時報價 → 主程式的 ?tab=自選&codes=（同一份 5 秒快取）
- *      收盤參考價、除權息 → pf-ref.json（GitHub Actions 每天更新的公開資料）
+ *      收盤參考價、除權息、料敵機先今年預估 EPS → pf-ref.json（GitHub Actions 每天更新的公開資料）
+ * 外部ROE = 料敵機先今年預估 EPS ÷ 自己的均價（ETF、沒有預估 EPS 的留空）
  * 損益：總損益 = 市值 − 預扣賣出手續費與證交稅 − 總成本；今日損益 = Σ 股數 ×（現價 − 昨收）＋ 今天除息的現金股利
  * β：pf-beta.json（GitHub Actions 每天算的個股 β）；投組 β = 市值加權；連動度用單一指數模型估 R²；期貨避險口數 = 市值 × β ÷（加權指數 × 每點金額）
  */
@@ -8,7 +9,7 @@
   const VIEWS = ['即時損益', '資產變化', '報酬日曆'];
   const PERIODS = [[5, '一週'], [21, '一月'], [63, '一季'], ['ytd', '年初至今'], [250, '一年'], ['all', '全部']];
   const PERF = [['r1', '近1日'], ['r5', '近一週'], ['r20', '近一月'], ['r63', '近一季'], ['ytd', '年初至今'], ['r250', '近一年']];
-  const COLS = [['p', '現價'], ['today', '持股單日損益'], ['pl', '持股總損益'], ['sh', '股數'], ['avg', '均價'], ['mv', '市值'], ['beta', 'β'], ['r5', '近5日'], ['r20', '近20日'], ['ytd', '今年以來'], ['div', '今年現金股利']];
+  const COLS = [['eroe', '外部ROE'], ['p', '現價'], ['today', '持股單日損益'], ['pl', '持股總損益'], ['sh', '股數'], ['avg', '均價'], ['mv', '市值'], ['beta', 'β'], ['r5', '近5日'], ['r20', '近20日'], ['ytd', '今年以來'], ['div', '今年現金股利']];
   const EPS_URL = '../eps.html#';
   const MAX_CODES = 40;
 
@@ -155,6 +156,9 @@
       x.pl = x.p == null ? null : x.net - x.cost;
       x.plp = x.pl != null && x.cost > 0 ? x.pl / x.cost * 100 : null;
       x.avg = x.sh ? x.cost / x.sh : null;
+      const ep = st.ref && st.ref.eps && st.ref.eps[x.c];
+      x.eps = typeof ep === 'number' && !isEtf(x.c) ? ep : null;
+      x.eroe = x.eps != null && x.avg > 0 ? x.eps / x.avg * 100 : null;
       x.chgp = x.p != null && x.y ? (x.p / x.y - 1) * 100 : null;
       Object.assign(x, perfOf(x.c, x.p, x.y));
       const bb = st.beta && st.beta.b[x.c];
@@ -336,6 +340,7 @@
     R.sort((a, b) => { const va = st.sortK === 'c' ? a.c : a[st.sortK], vb = st.sortK === 'c' ? b.c : b[st.sortK]; return ((va == null ? -1e15 : va) > (vb == null ? -1e15 : vb) ? 1 : -1) * st.sortD; });
     const cell = (x, k) => {
       switch (k) {
+        case 'eroe': return x.eroe == null ? '' : `<span class="num">${fmt(x.eroe, 2)}%</span>`;
         case 'p': return x.p == null ? '—' : `<span class="num ${cls(x.chgp)}">${fmtP(x.p)}</span><span class="sm num ${cls(x.chgp)}">${sgn(x.chgp, 2)}%</span>`;
         case 'today': return `<span class="num ${cls(x.today)}">${sgn(Math.round(x.today))}</span>`;
         case 'pl': return x.pl == null ? '—' : `<span class="num ${cls(x.pl)}">${sgn(Math.round(x.pl))}</span><span class="sm num ${cls(x.pl)}">${sgn(x.plp, 2)}%</span>`;
@@ -370,7 +375,7 @@
       <tbody>${R.map((x) => `<tr><td>${nameCell(x)}</td>${COLS.map(([k]) => `<td>${cell(x, k)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
       <div class="hint">← 左右滑看更多欄位・點欄名排序・點股名開料敵機先</div>
     </div>
-    <div class="note">${esc(st.data.name || '')} 已登入・<a href="#" data-pf="pw" onclick="return false">改密碼</a><br>總損益＝市值 − 預扣賣出手續費（${discTxt()}，最低 ${st.data.set.minFee} 元）與證交稅（股票 ${st.data.set.taxStk}%、ETF ${st.data.set.taxEtf}%、債券 ETF ${st.data.set.taxBond}%）− 總成本。現金股利依證交所／櫃買除權息資料 × 除息日持股估算（上線前用目前股數）。${st.stale ? '<br><span style="color:var(--gold)">報價暫時連不上，顯示上一筆。</span>' : ''}</div>`;
+    <div class="note">${esc(st.data.name || '')} 已登入・<a href="#" data-pf="pw" onclick="return false">改密碼</a><br>外部ROE＝料敵機先${st.ref && st.ref.epsy ? ' ' + st.ref.epsy + ' 年' : '今年'}預估 EPS ÷ 你的均價（ETF、沒有預估的留空）。<br>總損益＝市值 − 預扣賣出手續費（${discTxt()}，最低 ${st.data.set.minFee} 元）與證交稅（股票 ${st.data.set.taxStk}%、ETF ${st.data.set.taxEtf}%、債券 ETF ${st.data.set.taxBond}%）− 總成本。現金股利依證交所／櫃買除權息資料 × 除息日持股估算（上線前用目前股數）。${st.stale ? '<br><span style="color:var(--gold)">報價暫時連不上，顯示上一筆。</span>' : ''}</div>`;
   }
   /* ---------- β 與期貨避險 ---------- */
   const linkLv = (r2) => r2 == null ? '—' : r2 >= 0.7 ? '高' : r2 >= 0.4 ? '中' : '低';

@@ -6,6 +6,8 @@
   px   {代號: {參考點: 收盤價}}，參考點 = 0,1,4,5,19,20,62,63,249,250,"ye"
   nm   {代號: 名稱}（貼上匯入時用名稱找代號）
   ex   {代號: [[除權息日YYYYMMDD, 每股現金股利, 每千股配股, 狀態]]}  今年（含已預告未除息，狀態 "pre"）
+  eps  {代號: 今年預估 EPS}（料敵機先 tw-stock-data stocks.json 的 eps.forecast，算「外部ROE」用）
+  epsy 預估 EPS 的年度；epsd 料敵機先資料日 {price, monthly_revenue, quarterly}
 資料：證交所 MI_INDEX(ALLBUT0999)、FMTQIK、TWT49U＋TWT49UDetail、TWT48U；
       櫃買 dailyQuotes、exDailyQ_result（舊版 API）、openapi tpex_exright_prepost
 失敗不覆蓋舊檔；每次寫 quote/pf-ref.log
@@ -171,6 +173,28 @@ def ex_events(now, old):
     return {c: [[d] + v for d, v in sorted(m.items())] for c, m in ev.items()}
 
 
+EPS_URL = 'https://raw.githubusercontent.com/cayman-ai/tw-stock-data/main/data/site/stocks.json'
+
+
+def est_eps(old):
+    """料敵機先的今年預估 EPS；抓不到就沿用舊的"""
+    try:
+        req = urllib.request.Request(EPS_URL, headers={'User-Agent': 'Mozilla/5.0'})
+        with urllib.request.urlopen(req, timeout=60) as r:
+            d = json.loads(r.read().decode('utf-8'))
+        eps = {}
+        for x in d.get('stocks', []):
+            f = (x.get('eps') or {}).get('forecast') if not x.get('error') else None
+            if x.get('code') and isinstance(f, (int, float)):
+                eps[x['code']] = round(f, 2)
+        if len(eps) < 500: raise ValueError(f'預估 EPS 只有 {len(eps)} 檔')
+        log('eps', len(eps), d.get('target_year'), d.get('sources_date'))
+        return eps, d.get('target_year'), d.get('sources_date')
+    except Exception as e:
+        log('  eps err', repr(e)[:120])
+        return old.get('eps') or {}, old.get('epsy'), old.get('epsd')
+
+
 def main():
     now = datetime.datetime.now(TZ)
     old = json.loads(OUT.read_text(encoding='utf-8')) if OUT.exists() else {}
@@ -200,9 +224,10 @@ def main():
         for c, p in got[d].items():
             px.setdefault(c, {})[key] = p
     ex = ex_events(now, old)
+    eps, epsy, epsd = est_eps(old)
     out = {'stamp': now.strftime('%Y%m%d %H:%M'), 'ds': ds, 'ye': ye, 'k': refs,
            'source': '證交所 MI_INDEX、TWT49U、TWT48U；櫃買中心 每日收盤行情、除權除息計算結果表、除權除息預告表',
-           'px': px, 'nm': nm, 'ex': ex}
+           'px': px, 'nm': nm, 'ex': ex, 'eps': eps, 'epsy': epsy, 'epsd': epsd}
     OUT.write_text(json.dumps(out, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
     log('OK', ds, 'codes', len(px), 'ex', len(ex))
 
