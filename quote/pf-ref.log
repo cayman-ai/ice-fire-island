@@ -1,4 +1,4 @@
-2026-12-17T22:29:57+08:00 OK
+2026-12-18T00:55:30+08:00 OK
 closes 20261217 2333
 reuse 20261216 2336
 reuse 20261211 2325
@@ -10,8 +10,8 @@ reuse 20260914 2299
 reuse 20251205 2203
 reuse 20251204 2202
 reuse 20251231 2236
-TWT49U rows 1512 detail fetched 0
-  err: pex.org.tw/web/stock/exright/dailyquo/exDailyQ_result.php?l=zh-tw&d=115/01/01&ed=115/12/17 TimeoutError('The read operation timed out')
-TPEx ex rows 1342
-eps 1932 2026 {'monthly_revenue': '2026-11', 'quarterly': '2026Q3', 'price': '2026-12-16'}
+TWT49U rows 1514 detail fetched 0
+  err: pex.org.tw/web/stock/exright/dailyquo/exDailyQ_result.php?l=zh-tw&d=115/01/01&ed=115/12/18 <HTTPError 525: '<none>'>
+TPEx ex rows 1344
+eps 1932 2026 {'monthly_revenue': '2026-11', 'quarterly': '2026Q3', 'price': '2026-12-17'}
 OK 20261217 codes 2381 ex 1723
