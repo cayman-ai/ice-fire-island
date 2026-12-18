@@ -1,8 +1,8 @@
-2026-12-18T01:17:58+08:00 OK
-cache 251 missing 0
+2026-12-18T22:59:02+08:00 OK
+cache 250 missing 1
+day 20261218 codes 2339 ri 89018.53 pi 38437.38
 cache now 251 of 251
-  err: pex.org.tw/web/stock/exright/dailyquo/exDailyQ_result.php?l=zh-tw&d=114/12/04&ed=114/12/31 URLError(TimeoutError('_ssl.c:994: The handshake operation timed out'))
-ex events 2916 codes 1727
-beta codes 2345 dropped jumps 27 vm 0.0004489279324868767
-check 0050 [1.029, 0.961, 19.09, 250] 00632R [-1.067, 0.967, 17.25, 250] 00631L [2.306, 0.42, 3325.12, 246] 2330 [0.97, 0.826, 89.02, 250]
-OK 20261217 codes 2345 overseas 228
+ex events 2912 codes 1726
+beta codes 2346 dropped jumps 27 vm 0.00044885711291427124
+check 0050 [1.029, 0.961, 19.15, 250] 00632R [-1.067, 0.967, 17.4, 250] 00631L [2.306, 0.42, 3325.13, 246] 2330 [0.97, 0.825, 89.56, 250]
+OK 20261218 codes 2346 overseas 228
