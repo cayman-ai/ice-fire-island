@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>國中英文自學題庫 · 會考／段考</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:20px;background:#F8F7F4;color:#1E293B;font-family:system-ui,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
+form{width:100%;max-width:340px;text-align:center}
+.logo{width:56px;height:56px;border-radius:16px;background:#0F766E;color:#fff;font-size:26px;font-weight:700;display:flex;align-items:center;justify-content:center;margin:0 auto 16px}
+h1{font-size:22px;margin:0 0 6px}
+label{display:block;color:#57534E;margin-bottom:20px}
+input,button{width:100%;height:52px;border-radius:12px;font:inherit}
+input{border:1px solid #A8A29E;background:#fff;color:#1E293B;text-align:center;font-size:22px}
+button{border:0;margin-top:12px;background:#0F766E;color:#fff;font-weight:600;cursor:pointer}
+button:disabled{opacity:.6;cursor:wait}
+input:focus-visible,button:focus-visible{outline:3px solid #14B8A6;outline-offset:2px}
+#msg{min-height:24px;margin:12px 0 0;color:#B91C1C}
+@media(prefers-color-scheme:dark){body{background:#0F172A;color:#F1F5F9}label{color:#CBD5E1}input{background:#1E293B;color:#F1F5F9;border-color:#64748B}#msg{color:#FCA5A5}}
+</style>
+</head>
+<body>
+<form id="f">
+  <div class="logo" aria-hidden="true">英</div>
+  <h1>國中英文自學題庫</h1>
+  <label for="code">請輸入邀請碼</label>
+  <input id="code" type="text" inputmode="numeric" autocomplete="off" required>
+  <button id="go">進入</button>
+  <p id="msg" role="alert"></p>
+</form>
+<noscript>請開啟瀏覽器的 JavaScript。</noscript>
+<script>
+const BOX = /*BOX*/null;
+const SAVE = 'jr_english_invite';
+const $ = (id) => document.getElementById(id);
+const un = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+const store = {
+  get() { try { return localStorage.getItem(SAVE); } catch (e) { return null; } },
+  set(v) { try { v ? localStorage.setItem(SAVE, v) : localStorage.removeItem(SAVE); } catch (e) {} }
+};
+async function open_(code) {
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(code), 'PBKDF2', false, ['deriveKey']);
+  const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: un(BOX.salt), iterations: BOX.iter }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+  let zip;
+  try { zip = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: un(BOX.iv) }, key, un(BOX.data)); }
+  catch (e) { return null; }
+  return new Response(new Blob([zip]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+}
+async function run(code, auto) {
+  $('go').disabled = true; $('go').textContent = '開啟中…'; $('msg').textContent = '';
+  try {
+    const html = await open_(code);
+    if (html) { store.set(code); document.open(); document.write(html); document.close(); return; }
+    if (auto) store.set(null); else $('msg').textContent = '邀請碼不對，請再試一次。';
+  } catch (e) { $('msg').textContent = '這個瀏覽器版本太舊，請更新後再試。'; }
+  $('go').disabled = false; $('go').textContent = '進入'; $('code').select();
+}
+$('f').addEventListener('submit', (e) => {
+  e.preventDefault();
+  // 全形數字轉半形、去空白
+  run($('code').value.normalize('NFKC').trim(), false);
+});
+const saved = store.get();
+if (saved) run(saved, true);
+</script>
+</body>
+</html>
