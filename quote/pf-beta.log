@@ -1,8 +1,7 @@
-2026-12-23T23:46:37+08:00 OK
-cache 250 missing 1
-day 20261223 codes 2317 ri 86319.12 pi 37271.13
+2026-12-24T02:01:10+08:00 OK
+cache 251 missing 0
 cache now 251 of 251
-ex events 2929 codes 1725
+ex events 2930 codes 1725
 beta codes 2348 dropped jumps 31 vm 0.0004588333663672545
 check 0050 [1.032, 0.962, 19.41, 250] 00632R [-1.07, 0.968, 17.6, 250] 00631L [2.305, 0.425, 3325.75, 246] 2330 [0.971, 0.83, 88.6, 250]
 OK 20261223 codes 2348 overseas 228
