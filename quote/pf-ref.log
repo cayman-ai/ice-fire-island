@@ -1,17 +1,21 @@
-2026-12-23T01:41:41+08:00 OK
-closes 20261222 2312
-reuse 20261221 2335
+2026-12-23T23:03:09+08:00 OK
+  err: //www.tpex.org.tw/www/zh-tw/afterTrading/dailyQuotes?date=2026/12/23&type=AL&response=json <HTTPError 520: '<none>'>
+closes 20261223 2317
+reuse 20261222 2312
+closes 20261217 2333
 reuse 20261216 2336
-reuse 20261215 2320
+  err: //www.tpex.org.tw/www/zh-tw/afterTrading/dailyQuotes?date=2026/11/26&type=AL&response=json <HTTPError 525: '<none>'>
+closes 20261126 2335
 reuse 20261125 2318
-reuse 20261124 2342
+  err: //www.tpex.org.tw/www/zh-tw/afterTrading/dailyQuotes?date=2026/09/21&type=AL&response=json <HTTPError 525: '<none>'>
+  err: //www.tpex.org.tw/www/zh-tw/afterTrading/dailyQuotes?date=2026/09/21&type=AL&response=json IncompleteRead(972984 bytes read)
+closes 20260921 2313
 reuse 20260918 2304
-reuse 20260917 2304
+  err: //www.tpex.org.tw/www/zh-tw/afterTrading/dailyQuotes?date=2025/12/11&type=AL&response=json TimeoutError('The read operation timed out')
+closes 20251211 2213
 reuse 20251210 2210
-reuse 20251209 2202
 reuse 20251231 2236
-TWT49U rows 1524 detail fetched 1
-  err: pex.org.tw/web/stock/exright/dailyquo/exDailyQ_result.php?l=zh-tw&d=115/01/01&ed=115/12/23 URLError(ConnectionResetError(104, 'Connection reset by peer'))
+TWT49U rows 1524 detail fetched 0
 TPEx ex rows 1356
 eps 1931 2026 {'monthly_revenue': '2026-11', 'quarterly': '2026Q3', 'price': '2026-12-22'}
-OK 20261222 codes 2387 ex 1723
+OK 20261223 codes 2388 ex 1723
