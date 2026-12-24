@@ -125,7 +125,7 @@ header{position:relative}
 .gen{letter-spacing:.3em}
 
 h1{text-shadow:0 0 18px #a8dcb566}
-.gen{background:linear-gradient(90deg,#7fbf8e,#e3f5e6 50%,#7fbf8e);box-shadow:0 0 22px #a8dcb540}
+.gen{background:var(--hi);box-shadow:0 0 22px #a8dcb540}
 .tabs button[aria-selected=true]{box-shadow:0 0 12px #a8dcb555}
 
 #scene{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
@@ -182,7 +182,7 @@ h1{text-shadow:0 0 18px #a8dcb566}
     <p class="tip" id="techTip">H 搥弦、P 勾弦：彈完前一個音，這個音不再撥弦。B½／B全：先按低半音／全音的格子，推弦推到寫的這個音。</p>
     <div class="tempo">
       <label for="tempo" style="font-size:14px">速度</label>
-      <input type="range" id="tempo" min="60" max="140" step="1" value="92">
+      <input type="range" id="tempo" min="60" max="300" step="1" value="92">
       <b id="tempoV">♩=92</b>
     </div>
     <div id="regen" class="regen" hidden>
@@ -243,7 +243,7 @@ h1{text-shadow:0 0 18px #a8dcb566}
     </div>
     <div class="tempo">
       <label for="rTempo" style="font-size:14px">速度</label>
-      <input type="range" id="rTempo" min="50" max="120" step="1" value="72">
+      <input type="range" id="rTempo" min="50" max="300" step="1" value="72">
       <b id="rTempoV">♩=72</b>
     </div>
     <div class="tempo"><label for="rBeat" style="font-size:14px">背景拍</label><select id="rBeat"><option value="drum">低鼓</option><option value="wood">木魚</option></select></div>

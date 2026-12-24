@@ -555,7 +555,7 @@
       const nb = { c: bar.c, n }; if (bar.q) nb.q = bar.q;
       bars.push(nb);
     }
-    const tempo = Math.max(40, Math.min(200, Math.round(Number(m.tempo) || 90)));
+    const tempo = Math.max(40, Math.min(300, Math.round(Number(m.tempo) || 90)));
     const out = { v: 1, key: m.key, mode: m.mode, tempo, bars };
     if (m.sc) out.sc = m.sc;
     if (MOODS[m.mood]) out.mood = m.mood;
