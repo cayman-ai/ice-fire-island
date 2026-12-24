@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#111715">
+<title>旋律產生器</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&family=Rubik:wght@500;700&display=swap">
+<style>
+:root{color-scheme:dark;
+--bg:#111715;--ink:#f5f0dc;--muted:#bccabf;
+--line:#39483e;--card:#1a241f;--field:#121a15;--edge:#55665a;
+--band:#1a241f;--bandInk:#f5f0dc;--bandSoft:#121a15;--hi:#d7f686;--hiInk:#142009;--amber:#ffce86}
+
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg) radial-gradient(at 90% 0%,#27372a,transparent 50%) no-repeat;background-attachment:fixed;color:var(--ink);font:15px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1000px;margin:0 auto;padding:0 16px}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:0 16px;font-weight:700}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;max-width:1000px;margin:0 auto;flex-wrap:wrap}
+h1{font-size:18px;margin:0;font-weight:900;letter-spacing:.02em}
+.tabs{display:flex;background:var(--field);border:1px solid var(--line);border-radius:14px;padding:3px}
+.tabs button{background:none;min-height:40px;padding:0 10px;color:var(--muted);font-size:14px}
+.tabs button[aria-selected=true]{background:var(--hi);color:var(--hiInk)}
+.band{background:var(--band);color:var(--bandInk);padding:18px 0 22px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.adv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:14px}
+@media(min-width:700px){.adv{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.adv label{display:flex;flex-direction:column;font-size:13px;gap:4px;color:var(--muted)}
+.adv select{background:var(--bandSoft);border:1px solid var(--edge);border-radius:10px;min-height:44px;padding:0 10px;font-size:16px;color:var(--ink)}
+.sw{flex-direction:row!important;align-items:center;gap:10px!important;font-size:14px!important;color:var(--ink)!important;align-self:end;min-height:44px}
+.sw input{width:22px;height:22px;accent-color:var(--hi)}
+.gen{width:100%;background:var(--hi);color:var(--hiInk);font-size:17px;min-height:52px;border-radius:14px;font-weight:900}
+.gen:active{transform:scale(.98)}
+.meta{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:baseline;margin:16px 0 10px}
+.meta .k{font-family:Rubik,"Noto Sans TC",sans-serif;font-size:24px;font-weight:700;line-height:1.05}
+.meta span{color:var(--muted)}
+.score{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:2px solid var(--line);border-bottom:2px solid var(--line);margin-top:4px}
+@media(min-width:700px){.score{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.bar{border-left:2px solid var(--line);padding:8px 8px 16px;min-height:96px}
+.bar:nth-child(2n){border-right:0}
+.score .bar:last-child{border-right:4px double var(--edge)}
+.ch{font-family:Rubik,sans-serif;font-weight:700;color:var(--hi);font-size:14px}
+.nt{display:flex;flex-wrap:wrap;align-items:flex-start;gap:2px 6px;margin-top:10px;font-family:Rubik,sans-serif;font-size:21px;line-height:1}
+.beam{display:inline-flex;gap:3px;border-bottom:2px solid currentColor;padding-bottom:3px}
+.n{position:relative;display:inline-flex;align-items:baseline;gap:5px;padding:4px 3px 6px;border-radius:7px;transition:background .08s}
+.n i{font-style:normal;font-size:12px;margin-right:-3px}
+.n.u::before,.n.l::after{content:"";position:absolute;left:50%;width:5px;height:5px;border-radius:50%;background:currentColor}
+.n.u::before{top:-4px;transform:translateX(calc(-50% + var(--ox,0px)))}
+.n.l::after{bottom:-3px;transform:translateX(calc(-50% + var(--ox,0px)))}
+.n s{text-decoration:none;opacity:.8}
+.n.on{background:var(--hi);color:var(--hiInk)}
+.beam .n{padding-bottom:2px}
+.ctrls{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center}
+.play{background:var(--hi);color:var(--hiInk);min-width:110px;font-size:15px}
+.tog{background:var(--bandSoft);color:var(--ink);border:1px solid var(--edge)}
+.tog[aria-pressed=true]{background:var(--hi);color:var(--hiInk);border-color:var(--hi)}
+.tempo{display:flex;align-items:center;gap:12px;margin-top:14px}
+.tempo input{flex:1;accent-color:var(--hi);height:44px}
+.tempo b{font-family:Rubik,sans-serif;font-size:16px;min-width:72px}
+.regen{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}
+.regen button{flex:1 1 140px;background:transparent;color:var(--ink);border:1px dashed var(--edge)}
+.tip{font-size:13px;color:var(--muted);margin:12px 0 0}
+section.s{padding:22px 0 4px}
+h2{font-size:16px;margin:0 0 12px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row input{flex:1 1 180px;min-height:48px;border:1px solid var(--edge);border-radius:12px;padding:0 12px;font-size:16px;background:var(--field)}
+.love{background:var(--ink);color:var(--bg)}
+.plain{background:var(--field);border:1px solid var(--edge)}
+.msg{min-height:22px;font-size:14px;color:var(--muted);margin:6px 0 0}
+ul.list{list-style:none;padding:0;margin:0;border-top:1px solid var(--line)}
+.list li{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.list .nm{flex:1;overflow-wrap:anywhere}
+.list .nm small{display:block;color:var(--muted);font-size:13px}
+.list li.cur .nm b{text-decoration:underline;text-underline-offset:3px}
+.list button{padding:0 12px}
+.del{background:none;color:var(--muted);border:1px solid var(--edge)}
+.del.sure{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+details{border:1px solid var(--line);border-radius:14px;padding:4px 14px;margin:18px 0 8px;background:var(--card)}
+summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}
+textarea{width:100%;min-height:96px;border:1px solid var(--edge);border-radius:10px;padding:10px;font-size:16px;background:var(--field);font-family:ui-monospace,monospace;word-break:break-all}
+.small{font-size:13px;color:var(--muted)}
+footer{padding:10px 0 40px}
+.scales{list-style:none;padding:0;margin:0;border-top:1px solid var(--line)}
+.scales li{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.scales .sn{flex:0 0 10em;font-weight:700;font-size:14px}
+.s select{min-height:44px;border:1px solid var(--edge);border-radius:10px;background:var(--field);padding:0 10px;font-size:16px}
+.rb select{background:var(--bandSoft);border:1px solid var(--edge);border-radius:10px;min-height:44px;padding:0 10px;font-size:16px;color:var(--ink)}
+.scales .sv{flex:1 1 200px;display:flex;flex-wrap:wrap;gap:2px 6px;font-family:Rubik,sans-serif;font-size:18px;line-height:1;padding-top:6px}
+.scales .n.on{background:var(--hi);color:var(--hiInk)}
+.rb{background:var(--band);color:var(--bandInk);padding:18px 0 22px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.lv{display:flex;gap:8px;flex-wrap:wrap}
+.lv button{flex:1 1 90px;background:var(--bandSoft);color:var(--ink);border:1px solid var(--edge)}
+.lv button[aria-pressed=true]{background:var(--hi);color:var(--hiInk);border-color:var(--hi)}
+.rshow{display:flex;align-items:flex-start;justify-content:center;flex-wrap:wrap;gap:4px 16px;margin:22px 0 8px;padding:18px 8px 34px;border-top:2px solid var(--line);border-bottom:2px solid var(--line);font-family:Rubik,sans-serif;font-size:30px;line-height:1;min-height:100px}
+.rshow .beam{gap:10px}
+.rshow .bl{align-self:stretch;width:2px;background:var(--edge);margin:0 4px}
+.rshow .n{padding:6px 6px 8px}
+.rshow .n.q{box-shadow:inset 0 -2px 0 currentColor}
+.mk{position:absolute;left:50%;top:calc(100% + 10px);transform:translateX(-50%);font:700 13px/1.1 "Noto Sans TC",sans-serif;white-space:nowrap;padding:2px 5px;border-radius:6px}
+.mk.good{background:var(--hi);color:var(--hiInk)}
+.mk.early,.mk.late{background:var(--amber);color:#2d2310}
+.mk.miss{background:var(--edge);color:var(--ink);text-decoration:line-through}
+.count{text-align:center;font-family:Rubik,sans-serif;font-size:20px;min-height:28px;color:var(--hi)}
+.pad{width:100%;min-height:150px;margin-top:14px;border-radius:22px;background:var(--field);color:var(--ink);border:2px dashed var(--edge);font-size:17px;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.pad.hit{background:var(--hi);color:var(--hiInk)}
+.pad:disabled{opacity:.55}
+.score-big{font-family:Rubik,sans-serif;font-size:30px;font-weight:700;line-height:1}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}.gen:active{transform:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>旋律產生器</h1>
+  <div class="tabs" role="tablist">
+    <button id="tabB" role="tab" aria-selected="true">基礎版</button>
+    <button id="tabA" role="tab" aria-selected="false">進階版</button>
+    <button id="tabR" role="tab" aria-selected="false">節奏練習</button>
+    <button id="tabS" role="tab" aria-selected="false">聽音階</button>
+  </div>
+</header>
+
+<div id="melodyView">
+<section class="band">
+  <div class="wrap">
+    <div id="adv" class="adv" hidden>
+      <label>調性<select id="selKey"></select></label>
+      <label>音階<select id="selScale"></select></label>
+      <label>風格<select id="selMood"></select></label>
+      <label>音色<select id="selTimbre">
+        <option value="piano">鋼琴</option><option value="box">音樂盒</option><option value="guitar">吉他</option><option value="synth">合成器</option>
+      </select></label>
+      <label class="sw"><input type="checkbox" id="chkAcc" checked>伴奏（和弦）</label>
+    </div>
+    <button id="gen" class="gen">一鍵生成旋律</button>
+    <div class="meta">
+      <div class="k" id="kKey">C 大調</div>
+      <span id="kInfo">4/4</span>
+    </div>
+    <div id="score" class="score" aria-label="簡譜"></div>
+    <div class="ctrls">
+      <button id="play" class="play">▶ 播放</button>
+      <button id="loop" class="tog" aria-pressed="false">循環播放</button>
+      <button id="mode" class="tog">換成小調</button>
+    </div>
+    <div class="tempo">
+      <label for="tempo" style="font-size:14px">速度</label>
+      <input type="range" id="tempo" min="60" max="140" step="1" value="92">
+      <b id="tempoV">♩=92</b>
+    </div>
+    <div id="regen" class="regen" hidden>
+      <button id="re1">只重生前半</button>
+      <button id="re2">只重生後半</button>
+    </div>
+    <p class="tip">沒有聲音的話，把 iPhone 側邊的靜音鍵關掉，再按一次播放。</p>
+  </div>
+</section>
+
+<main class="wrap">
+  <section class="s">
+    <h2>喜歡就存起來</h2>
+    <div class="row">
+      <input id="name" maxlength="40" placeholder="幫這段旋律取個名字" autocomplete="off">
+      <button id="save" class="love">♥ 儲存</button>
+      <button id="copy" class="plain">複製簡譜</button>
+    </div>
+    <p class="msg" id="msg" role="status"></p>
+    <textarea id="copyBox" readonly hidden></textarea>
+  </section>
+
+
+  <section class="s">
+    <h2>我存的旋律</h2>
+    <ul class="list" id="list"></ul>
+    <p class="small" id="storeNote">存的旋律只留在這台裝置、這個瀏覽器裡。要帶到別台，用下面的匯出、匯入。</p>
+  </section>
+
+  <details>
+    <summary>匯出、匯入（帶到別台裝置）</summary>
+    <p class="small">1. 在這台按「複製匯出文字」。2. 到另一台打開這頁，把文字貼到下面的框，按「匯入」。同樣的旋律不會重複加入。</p>
+    <div class="row" style="margin-bottom:10px"><button id="exp" class="plain">複製匯出文字</button></div>
+    <textarea id="expBox" readonly hidden aria-label="匯出文字"></textarea>
+    <label for="imp" class="small" style="display:block;margin-top:12px">貼上匯出文字</label>
+    <textarea id="imp" placeholder="MELODY1:..."></textarea>
+    <div class="row" style="margin:10px 0"><button id="impBtn" class="plain">匯入</button></div>
+    <p class="msg" id="impMsg" role="status"></p>
+  </details>
+</main>
+</div>
+
+<div id="rhythmView" hidden>
+<section class="rb">
+  <div class="wrap">
+    <div class="lv" id="lv">
+      <button data-lv="easy" aria-pressed="true">初級</button>
+      <button data-lv="mid" aria-pressed="false">中級</button>
+      <button data-lv="hard" aria-pressed="false">進階</button>
+    </div>
+    <div id="rshow" class="rshow" aria-label="節奏"></div>
+    <div class="count" id="rCount" aria-live="polite"></div>
+    <div class="ctrls">
+      <button id="rDemo" class="play">▶ 示範</button>
+      <button id="rGo" class="tog">開始練習</button>
+      <button id="rLoop" class="tog" aria-pressed="false">循環播放</button>
+      <button id="rNew" class="tog">換一題</button>
+    </div>
+    <div class="tempo">
+      <label for="rTempo" style="font-size:14px">速度</label>
+      <input type="range" id="rTempo" min="50" max="120" step="1" value="72">
+      <b id="rTempoV">♩=72</b>
+    </div>
+    <div class="tempo"><label for="rBeat" style="font-size:14px">背景拍</label><select id="rBeat"><option value="drum">低鼓</option><option value="wood">木魚</option></select></div>
+    <button id="pad" class="pad" disabled>按「開始練習」，倒數 4 拍後跟著拍這裡</button>
+    <p class="tip">每題兩小節。背景拍可選低鼓或木魚，第 1 拍比較重。示範時要你拍的節奏會用另一種聲音。X 是拍一下，0 是休息不拍，– 是拉長不用再拍。底線是半拍，兩條底線是四分之一拍。</p>
+  </div>
+</section>
+<main class="wrap">
+  <section class="s" id="rResult" hidden>
+    <h2>結果</h2>
+    <div class="row" style="align-items:baseline;gap:14px"><span class="score-big" id="rScore"></span><span id="rWord"></span></div>
+    <p class="small" id="rDetail"></p>
+  </section>
+</main>
+</div>
+<div id="scaleView" hidden>
+<main class="wrap">
+  <section class="s">
+    <h2 id="scTitle">聽音階</h2>
+    <div class="row" style="align-items:center;margin-bottom:12px"><label for="selTonic" class="small">主音</label><select id="selTonic"></select></div>
+    <ul class="scales" id="scales"></ul>
+    <p class="small">每種音階從 1 往上彈到高音 1，再彈回來，彈到哪個音就亮哪個。</p>
+  </section>
+</main>
+</div>
+<main class="wrap"><footer class="small">旋律由程式隨機產生，聲音是瀏覽器即時合成的。</footer></main>
+
+<script src="music.js"></script>
+<script>
+{
+const M = window.Music;
+const $ = (id) => document.getElementById(id);
+const STORE = 'melodyGen.v1', UI = 'melodyGen.ui.v1';
+const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+// ---------- 儲存 ----------
+let storeOk = true;
+function load(k) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch (e) { storeOk = false; return null; } }
+function put(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { storeOk = false; return false; } }
+const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+
+let saved = [];
+{
+  const s = load(STORE);
+  if (s && Array.isArray(s.items)) {
+    saved = s.items.map(x => ({ id: String(x.id || newId()), name: String(x.name || '旋律'), t: Number(x.t) || 0, m: M.validMelody(x.m) })).filter(x => x.m);
+  } else {
+    saved = M.EXAMPLES.map(x => ({ id: newId(), name: x.name, t: x.t, m: M.clone(x.m) }));
+    put(STORE, { items: saved });
+  }
+}
+const saveAll = () => put(STORE, { items: saved });
+const ui = Object.assign({ adv: false, tab: '', loop: false, acc: true, timbre: 'piano', key: '', mood: '', scale: '', rLevel: 'easy', rTempo: 72, rLoop: false, rBeat: 'drum', tonic: '' }, load(UI) || {});
+if (!ui.tab) ui.tab = ui.adv ? 'adv' : 'basic';
+if (!['piano', 'box', 'guitar', 'synth'].includes(ui.timbre)) ui.timbre = 'piano';
+if (!M.RHYTHMS[ui.rLevel]) ui.rLevel = 'easy';
+const saveUi = () => put(UI, ui);
+
+// ---------- 狀態 ----------
+let cur = M.clone(saved[0] ? saved[0].m : M.EXAMPLES[0].m);
+let curId = saved[0] ? saved[0].id : null;
+
+// ---------- 選單 ----------
+$('selKey').innerHTML = '<option value="">隨機</option>' + M.KEYS.map(([k, m]) => `<option value="${k}|${m}">${k} ${m === 'major' ? '大調' : '小調'}</option>`).join('');
+$('selScale').innerHTML = '<option value="">一般大小調</option>' + M.SCALE_IDS.map(id => `<option value="${id}">${M.SCALE_DEFS[id].name}</option>`).join('') + '<option value="any">隨機</option>';
+$('selMood').innerHTML = '<option value="">隨機</option>' + M.MOOD_IDS.map(id => `<option value="${id}">${M.MOODS[id].name}</option>`).join('');
+
+// ---------- 畫面：旋律 ----------
+let noteEls = [];
+function noteHtml(l, b, idx) {
+  const cls = 'n' + (l.oct > 0 ? ' u' : '') + (l.oct < 0 ? ' l' : '');
+  const ox = l.acc ? 'style="--ox:5px"' : '';
+  let tail = '';
+  if (b === 1.5) tail = '<s>·</s>';
+  if (b >= 2) tail = (l.rest ? '<s>0</s>' : '<s>–</s>').repeat(b - 1);
+  return `<span class="${cls}" ${ox} data-i="${idx}">${l.acc ? `<i>${l.acc}</i>` : ''}${l.num}${tail}</span>`;
+}
+function render() {
+  let idx = 0;
+  $('score').innerHTML = cur.bars.map(bar => {
+    let html = '', run = '';
+    bar.n.forEach(n => {
+      const h = noteHtml(M.labelN(cur, n, bar), n.b, idx++);
+      if (n.b === .5) run += h; else { if (run) { html += `<span class="beam">${run}</span>`; run = ''; } html += h; }
+    });
+    if (run) html += `<span class="beam">${run}</span>`;
+    return `<div class="bar"><div class="ch">${esc(M.chordName(cur, bar))}</div><div class="nt">${html}</div></div>`;
+  }).join('');
+  noteEls = [...$('score').querySelectorAll('.n')];
+  $('kKey').textContent = M.keyName(cur);
+  const mood = M.MOODS[cur.mood] ? M.MOODS[cur.mood].name + '　' : '';
+  $('kInfo').textContent = `${mood}4/4　${cur.bars.length} 小節　♩=${cur.tempo}`;
+  $('tempo').value = cur.tempo;
+  $('tempoV').textContent = '♩=' + cur.tempo;
+  const partner = cur.sc && M.SCALE_DEFS[cur.sc] ? M.SCALE_DEFS[M.SCALE_DEFS[cur.sc].partner].name : (cur.mode === 'major' ? '小調' : '大調');
+  $('mode').textContent = '換成' + partner;
+  const h = M.halfSize(cur), n = cur.bars.length;
+  $('re1').textContent = `只重生第 1～${Math.min(h, n)} 小節`;
+  $('re2').textContent = n > h ? `只重生第 ${h + 1}～${n} 小節` : '補上第 5～8 小節';
+  renderList(); renderScales();
+}
+function renderList() {
+  $('list').innerHTML = saved.length ? saved.map(x => `
+    <li data-id="${esc(x.id)}" class="${x.id === curId ? 'cur' : ''}">
+      <div class="nm"><b>${esc(x.name)}</b><small>${esc(M.keyName(x.m))}　♩=${x.m.tempo}　${x.m.bars.length} 小節</small></div>
+      <button class="plain" data-act="load">▶ 聽</button>
+      <button class="del" data-act="del">刪除</button>
+    </li>`).join('') : '<li class="small">還沒有存任何旋律。</li>';
+  $('storeNote').textContent = storeOk
+    ? '存的旋律只留在這台裝置、這個瀏覽器裡。要帶到別台，用下面的匯出、匯入。'
+    : '這個瀏覽器不讓網頁存資料，關掉頁面後存的旋律會不見。請用下面的匯出把文字留起來。';
+}
+let scaleTonic = '';
+const TONIC_LIST = ['C', 'G', 'D', 'A', 'E', 'B', 'F', 'B♭', 'E♭', 'A♭'];
+const scaleKey = () => (TONIC_LIST.includes(ui.tonic) ? ui.tonic : cur.key);
+function renderScales() {
+  const key = scaleKey();
+  if (scaleTonic === key) return;
+  scaleTonic = key;
+  $('scTitle').textContent = `聽音階（1=${key}）`;
+  $('scales').innerHTML = M.DEMO_SCALES.map(d => {
+    const x = M.scaleDemo(key, d.id);
+    return `<li data-sc="${d.id}"><span class="sn">${esc(d.name)}</span><span class="sv">${x.shown.map((s, i) => noteHtml(s.label, 1, i)).join('')}</span><button class="plain" data-act="sc">▶ 聽音階</button></li>`;
+  }).join('');
+}
+function setTab(t) {
+  ui.tab = t; ui.adv = t === 'adv'; saveUi();
+  $('tabB').setAttribute('aria-selected', t === 'basic');
+  $('tabA').setAttribute('aria-selected', t === 'adv');
+  $('tabR').setAttribute('aria-selected', t === 'rhythm');
+  $('tabS').setAttribute('aria-selected', t === 'scales');
+  $('melodyView').hidden = t === 'rhythm' || t === 'scales';
+  $('scaleView').hidden = t !== 'scales';
+  $('rhythmView').hidden = t !== 'rhythm';
+  $('adv').hidden = t !== 'adv'; $('regen').hidden = t !== 'adv';
+  stopAll();
+  if (t === 'rhythm' && !R.pattern) newRhythm();
+}
+function say(el, t) { $(el).textContent = t; }
+
+// ---------- 聲音 ----------
+let ctx = null, master = null, P = null;
+function ensureCtx() {
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+  if (!ctx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return false;
+    ctx = new AC();
+    const comp = ctx.createDynamicsCompressor();
+    comp.threshold.value = -14; comp.ratio.value = 4;
+    master = ctx.createGain(); master.gain.value = 0.8;
+    master.connect(comp); comp.connect(ctx.destination);
+  }
+  if (ctx.state !== 'running') ctx.resume().catch(() => {});
+  return true;
+}
+const freq = (m) => 440 * Math.pow(2, (m - 69) / 12);
+let noise = null;
+function noiseBuf() {
+  if (!noise) { noise = ctx.createBuffer(1, Math.floor(ctx.sampleRate * .4), ctx.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+  return noise;
+}
+function voice(out, midi, t, dur, kind, vel) {
+  const g = ctx.createGain(); g.connect(out);
+  const oscs = [];
+  const osc = (type, f, gain) => { const o = ctx.createOscillator(); o.type = type; o.frequency.value = f; const og = ctx.createGain(); og.gain.value = gain; o.connect(og); return { o, og }; };
+  let end;
+  if (kind === 'box') {
+    const f = freq(midi + 12);
+    const a = osc('sine', f, 1), b = osc('sine', f * 3.98, .12);
+    a.og.connect(g); b.og.connect(g); oscs.push(a.o, b.o);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vel, t + .004); g.gain.setTargetAtTime(0, t + .004, .32);
+    end = t + 1.8;
+  } else if (kind === 'guitar') {
+    const a = osc('sawtooth', freq(midi), .6), b = osc('triangle', freq(midi), .6);
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 1;
+    lp.frequency.setValueAtTime(3200, t); lp.frequency.setTargetAtTime(700, t, .12);
+    a.og.connect(lp); b.og.connect(lp); lp.connect(g); oscs.push(a.o, b.o);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vel, t + .004); g.gain.setTargetAtTime(0, t + .004, .45);
+    g.gain.setTargetAtTime(0, t + dur, .06);
+    end = t + dur + .5;
+  } else if (kind === 'synth') {
+    const a = osc('square', freq(midi), .35), b = osc('sawtooth', freq(midi) * 1.004, .35);
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1900; lp.Q.value = 3;
+    a.og.connect(lp); b.og.connect(lp); lp.connect(g); oscs.push(a.o, b.o);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vel * .7, t + .02); g.gain.setTargetAtTime(vel * .5, t + .02, .2);
+    g.gain.setTargetAtTime(0, t + dur, .08);
+    end = t + dur + .5;
+  } else if (kind === 'click') {
+    const a = osc('square', midi, 1);
+    const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 900;
+    a.og.connect(hp); hp.connect(g); oscs.push(a.o);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vel, t + .002); g.gain.setTargetAtTime(0, t + .002, .015);
+    end = t + .12;
+  } else if (kind === 'kick') {
+    const a = osc('sine', 150, 1);
+    a.o.frequency.setValueAtTime(150, t); a.o.frequency.exponentialRampToValueAtTime(45, t + .13);
+    a.og.connect(g); oscs.push(a.o);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vel, t + .003); g.gain.setTargetAtTime(0, t + .003, .09);
+    end = t + .45;
+  } else if (kind === 'tom') {
+    const a = osc('sine', 230, 1), b = osc('triangle', 230, .2);
+    a.o.frequency.setValueAtTime(230, t); a.o.frequency.exponentialRampToValueAtTime(150, t + .15);
+    a.og.connect(g); b.og.connect(g); oscs.push(a.o, b.o);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vel, t + .003); g.gain.setTargetAtTime(0, t + .003, .1);
+    end = t + .45;
+  } else if (kind === 'tss') {
+    const src = ctx.createBufferSource(); src.buffer = noiseBuf();
+    const bp = ctx.createBiquadFilter(); bp.type = 'highpass'; bp.frequency.value = 3500;
+    const body = osc('triangle', 220, .25);
+    src.connect(bp); bp.connect(g); body.og.connect(g);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vel, t + .002); g.gain.setTargetAtTime(0, t + .002, .06);
+    src.start(t); src.stop(t + .35); oscs.push(body.o);
+    end = t + .12;
+  } else if (kind === 'block') {
+    const a = osc('triangle', midi, 1), b = osc('sine', midi * 2, .08);
+    a.o.frequency.setValueAtTime(midi * 1.25, t); a.o.frequency.exponentialRampToValueAtTime(midi, t + .03);
+    a.og.connect(g); b.og.connect(g); oscs.push(a.o, b.o);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vel, t + .003); g.gain.setTargetAtTime(0, t + .003, .05);
+    end = t + .3;
+  } else {
+    const a = osc('triangle', freq(midi), 1), b = osc('sine', freq(midi) * 2, .25);
+    a.og.connect(g); b.og.connect(g); oscs.push(a.o, b.o);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vel, t + .006); g.gain.setTargetAtTime(vel * .25, t + .006, .3);
+    g.gain.setTargetAtTime(0, t + dur, .1);
+    end = t + dur + .7;
+  }
+  oscs.forEach(o => { o.start(t); o.stop(end); });
+}
+
+// 通用播放器：旋律、音階示範共用
+function schedulePass(start) {
+  const kind = ui.timbre, ev = P.ev, spb = P.spb;
+  ev.mel.forEach(n => voice(P.out, n.midi, start + n.t * spb, n.b * spb * .95, kind, .5));
+  ev.acc.forEach(n => voice(P.out, n.midi, start + n.t * spb, n.b * spb * .95, n.bass ? (kind === 'box' ? 'piano' : kind) : (kind === 'synth' ? 'piano' : kind), n.bass ? .28 : .13));
+  P.starts.push(start);
+}
+function playSeq(src) {
+  if (!ensureCtx()) { say('msg', '這個瀏覽器不能播放聲音。'); return; }
+  stopAll();
+  const spb = 60 / src.tempo;
+  const out = ctx.createGain(); out.connect(master);
+  P = { out, ev: src.ev, spb, total: src.ev.beats * spb, starts: [], els: src.els, loop: src.loop, btn: src.btn, idle: src.idle };
+  schedulePass(ctx.currentTime + 0.12);
+  P.timer = setInterval(tick, 100);
+  if (P.btn) P.btn.textContent = '■ 停止';
+  requestAnimationFrame(frame);
+}
+function play() { playSeq({ ev: M.events(cur, ui.acc), tempo: cur.tempo, els: noteEls, loop: true, btn: $('play'), idle: '▶ 播放' }); }
+function tick() {
+  if (!P) return;
+  const now = ctx.currentTime, last = P.starts[P.starts.length - 1];
+  if (P.loop && ui.loop) { if (now > last + P.total - 0.5) schedulePass(last + P.total); }
+  else if (now > last + P.total + 0.1) stopAll();
+}
+let litEl = null;
+function light(el) {
+  if (el === litEl) return;
+  if (litEl) litEl.classList.remove('on');
+  if (el) el.classList.add('on');
+  litEl = el;
+}
+function frame() {
+  if (!P) { light(null); return; }
+  const now = ctx.currentTime;
+  let start = null;
+  for (const s of P.starts) if (s <= now) start = s;
+  let el = null;
+  if (start !== null) {
+    const beat = (now - start) / P.spb;
+    const n = P.ev.mel.find(x => beat >= x.t && beat < x.t + x.b);
+    if (n) el = P.els[n.el !== undefined ? n.el : n.i] || null;
+  }
+  light(el);
+  requestAnimationFrame(frame);
+}
+function stopAll() {
+  stopRhythm();
+  if (!P) return;
+  clearInterval(P.timer);
+  const out = P.out;
+  try { out.gain.setTargetAtTime(0, ctx.currentTime, .03); } catch (e) {}
+  setTimeout(() => { try { out.disconnect(); } catch (e) {} }, 400);
+  if (P.btn) P.btn.textContent = P.idle;
+  P = null; light(null);
+}
+const restartIfPlaying = () => { if (P && P.btn === $('play')) play(); };
+
+// ---------- 動作：旋律 ----------
+function setCur(m, id, autoplay) {
+  cur = m; curId = id || null; render(); snapshot();
+  if (autoplay) play();
+}
+function basicScale() {
+  const r = Math.random();
+  return r < 0.4 ? null : M.SCALE_IDS[Math.floor((r - 0.4) / 0.6 * M.SCALE_IDS.length)];
+}
+$('gen').onclick = () => {
+  let opts;
+  if (ui.tab === 'adv') {
+    const scale = ui.scale === 'any' ? basicScale() : (ui.scale || null);
+    opts = { key: ui.key || null, mood: ui.mood || null, scale };
+  } else opts = { scale: basicScale() };
+  setCur(M.generate(opts), null, true);
+  say('msg', '');
+};
+$('play').onclick = () => { if (P && P.btn === $('play')) stopAll(); else play(); };
+$('loop').onclick = () => { ui.loop = !ui.loop; saveUi(); $('loop').setAttribute('aria-pressed', ui.loop); };
+$('mode').onclick = () => setCur(M.switchMode(cur), null, true);
+$('tempo').oninput = (e) => { cur.tempo = +e.target.value; $('tempoV').textContent = '♩=' + cur.tempo; };
+$('tempo').onchange = () => { render(); snapshot(); restartIfPlaying(); };
+$('re1').onclick = () => setCur(M.regenHalf(cur, 0), null, true);
+$('re2').onclick = () => setCur(M.regenHalf(cur, 1), null, true);
+$('tabA').onclick = () => setTab('adv');
+$('tabB').onclick = () => setTab('basic');
+$('tabR').onclick = () => setTab('rhythm');
+$('tabS').onclick = () => setTab('scales');
+$('selTonic').innerHTML = '<option value="">跟目前的旋律一樣</option>' + TONIC_LIST.map(k => `<option value="${k}">${k}</option>`).join('');
+$('selTonic').onchange = (e) => { ui.tonic = e.target.value; saveUi(); stopAll(); scaleTonic = ''; renderScales(); };
+$('rBeat').onchange = (e) => { ui.rBeat = e.target.value; saveUi(); };
+$('selKey').onchange = (e) => { ui.key = e.target.value; saveUi(); };
+$('selScale').onchange = (e) => { ui.scale = e.target.value; saveUi(); };
+$('selMood').onchange = (e) => { ui.mood = e.target.value; saveUi(); };
+$('selTimbre').onchange = (e) => { ui.timbre = e.target.value; saveUi(); restartIfPlaying(); };
+$('chkAcc').onchange = (e) => { ui.acc = e.target.checked; saveUi(); restartIfPlaying(); };
+$('scales').onclick = (e) => {
+  const btn = e.target.closest('button[data-act=sc]'); if (!btn) return;
+  if (P && P.btn === btn) { stopAll(); return; }
+  const li = btn.closest('li'), demo = M.scaleDemo(scaleKey(), li.dataset.sc);
+  playSeq({ ev: demo.ev, tempo: 100, els: [...li.querySelectorAll('.n')], loop: false, btn, idle: '▶ 聽音階' });
+};
+
+function defaultName() {
+  const d = new Date(), p = (x) => String(x).padStart(2, '0');
+  return `${M.keyName(cur)} 旋律 ${d.getMonth() + 1}/${d.getDate()} ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+$('save').onclick = () => {
+  const name = $('name').value.trim() || defaultName();
+  const item = { id: newId(), name, t: Date.now(), m: M.clone(cur) };
+  saved.unshift(item); curId = item.id;
+  const ok = saveAll();
+  $('name').value = ''; snapshot();
+  renderList();
+  say('msg', ok ? `存好了：${name}` : `已加進清單，但這個瀏覽器不讓網頁存資料，關掉就會不見。請用匯出留一份。`);
+};
+function copyText(text, box, msgEl, okMsg) {
+  const fallback = () => { $(box).hidden = false; $(box).value = text; $(box).focus(); $(box).select(); say(msgEl, '沒辦法自動複製，文字已經選好了，請長按複製。'); };
+  try {
+    navigator.clipboard.writeText(text).then(() => { $(box).hidden = true; say(msgEl, okMsg); }, fallback);
+  } catch (e) { fallback(); }
+}
+$('copy').onclick = () => {
+  const item = saved.find(x => x.id === curId);
+  copyText(M.toText(cur, item ? item.name : ''), 'copyBox', 'msg', '簡譜和和弦已複製，可以貼到筆記。');
+};
+$('list').onclick = (e) => {
+  const btn = e.target.closest('button'); if (!btn) return;
+  const li = btn.closest('li'), id = li.dataset.id, item = saved.find(x => x.id === id);
+  if (!item) return;
+  if (btn.dataset.act === 'load') { setCur(M.clone(item.m), item.id, true); try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e2) {} }
+  if (btn.dataset.act === 'del') {
+    if (!btn.classList.contains('sure')) {
+      btn.classList.add('sure'); btn.textContent = '確定刪除？';
+      setTimeout(() => { if (btn.isConnected) { btn.classList.remove('sure'); btn.textContent = '刪除'; } }, 4000);
+      return;
+    }
+    saved = saved.filter(x => x.id !== id);
+    if (curId === id) curId = null;
+    saveAll(); renderList();
+    say('msg', `已刪除：${item.name}`);
+  }
+};
+$('exp').onclick = () => {
+  if (!saved.length) { say('impMsg', '清單是空的，沒有東西可以匯出。'); return; }
+  copyText(M.exportList(saved), 'expBox', 'impMsg', `已複製 ${saved.length} 段旋律的匯出文字，到另一台貼上就好。`);
+};
+$('impBtn').onclick = () => {
+  const r = M.importText($('imp').value);
+  if (!r.ok) { say('impMsg', '匯入失敗：' + r.err + '。'); return; }
+  const sig = (x) => JSON.stringify([x.name, x.m]);
+  const have = new Set(saved.map(sig));
+  let added = 0;
+  r.items.forEach(x => { if (!have.has(sig(x))) { saved.push({ id: newId(), name: x.name, t: x.t, m: x.m }); have.add(sig(x)); added++; } });
+  saveAll(); renderList();
+  $('imp').value = ''; snapshot();
+  const dup = r.items.length - added;
+  say('impMsg', `匯入了 ${added} 段` + (dup ? `，${dup} 段本來就有` : '') + (r.skipped ? `，${r.skipped} 段格式不對沒加入` : '') + '。');
+};
+
+// ---------- 節奏練習 ----------
+const R = { pattern: null, timers: [], taps: null, barStart: 0, spb: 1, phase: '', raf: 0 };
+let rEls = [];
+function rhythmHtml(p) {
+  let html = '', run = '', t = 0, idx = 0;
+  const total = p.reduce((a, v) => a + Math.abs(v), 0);
+  const flush = () => { if (run) { html += `<span class="beam">${run}</span>`; run = ''; } };
+  p.forEach(v => {
+    const b = Math.abs(v), rest = v < 0;
+    let txt = rest ? '0' : 'X';
+    if (b === 1.5 || b === .75) txt += '<s>·</s>';
+    if (b >= 2) txt += (rest ? ' <s>0</s>' : ' <s>–</s>').repeat(b - 1);
+    const h = `<span class="n${b === .25 ? ' q' : ''}" data-i="${idx++}">${txt}<em class="mk" hidden></em></span>`;
+    if (b < 1) run += h; else { flush(); html += h; }
+    t += b;
+    if (Math.abs(t - Math.round(t)) < 1e-9) flush();
+    if (Math.abs(t % 4) < 1e-9 && t < total - 1e-9) html += '<span class="bl" aria-hidden="true"></span>';
+  });
+  flush();
+  return html;
+}
+function renderRhythm() {
+  $('rshow').innerHTML = rhythmHtml(R.pattern);
+  rEls = [...$('rshow').querySelectorAll('.n')];
+  $('rResult').hidden = true;
+}
+function newRhythm() {
+  stopAll();
+  R.pattern = M.pickRhythm(ui.rLevel, Math.random, R.pattern);
+  renderRhythm();
+  say('rCount', '');
+}
+function clearTimers() { R.timers.forEach(clearTimeout); R.timers = []; cancelAnimationFrame(R.raf); }
+function stopRhythm() {
+  if (!R.phase) return;
+  clearTimers();
+  if (R.out) { const o = R.out; try { o.gain.setTargetAtTime(0, ctx.currentTime, .02); } catch (e) {} setTimeout(() => { try { o.disconnect(); } catch (e) {} }, 300); R.out = null; }
+  R.phase = ''; R.taps = null;
+  rEls.forEach(el => el.classList.remove('on'));
+  $('pad').disabled = true; $('pad').textContent = '按「開始練習」，倒數 4 拍後跟著拍這裡';
+  $('rDemo').textContent = '▶ 示範'; $('rGo').textContent = '開始練習';
+  say('rCount', '');
+}
+// 倒數 4 拍，接著一小節；開「循環播放」就一直重複。示範時會打出節奏
+// 背景拍：低鼓或木魚，第 1 拍重一點
+function drumBeat(out, start, spb, vel) {
+  for (let k = 0; k < 4; k++) {
+    if (ui.rBeat === 'wood') voice(out, k === 0 ? 640 : 520, start + k * spb, .1, 'block', k === 0 ? vel * .55 : vel * .35);
+    else voice(out, 0, start + k * spb, .1, 'kick', k === 0 ? vel : vel * .6);
+  }
+}
+function runRhythm(withNotes) {
+  if (!ensureCtx()) { say('rCount', '這個瀏覽器不能播放聲音。'); return; }
+  stopAll();
+  const tempo = ui.rTempo, spb = 60 / tempo;
+  const out = ctx.createGain(); out.connect(master); R.out = out;
+  const t0 = ctx.currentTime + 0.15, barStart = t0 + 4 * spb;
+  drumBeat(out, t0, spb, .7);
+  const ons = M.onsets(R.pattern);
+  Object.assign(R, { spb, barStart, t0, ons, withNotes, bars: [], judged: 0, scores: [], phase: withNotes ? 'demo' : 'play', taps: withNotes ? null : [] });
+  const beats = R.pattern.reduce((a, v) => a + Math.abs(v), 0);
+  R.beats = beats;
+  const scheduleBar = (bs) => {
+    for (let k = 0; k < beats; k += 4) drumBeat(out, bs + k * spb, spb, .8);
+    if (withNotes) ons.forEach(o => ui.rBeat === 'wood' ? voice(out, 0, bs + o.t * spb, .1, 'tom', .6) : voice(out, 400, bs + o.t * spb, .1, 'block', .42));
+    R.bars.push(bs);
+  };
+  scheduleBar(barStart);
+  rEls.forEach(el => { const mk = el.querySelector('.mk'); mk.hidden = true; mk.className = 'mk'; });
+  $('rResult').hidden = true;
+  if (withNotes) $('rDemo').textContent = '■ 停止'; else { $('rGo').textContent = '■ 停止'; $('pad').disabled = false; $('pad').textContent = '跟著拍這裡'; }
+  const barLen = beats * spb;
+  const loop = () => {
+    const now = ctx.currentTime, last = R.bars[R.bars.length - 1];
+    if (ui.rLoop && now > last + barLen - 0.6) scheduleBar(last + barLen);
+    if (R.phase === 'play') while (R.judged < R.bars.length && now > R.bars[R.judged] + barLen + 0.2) judgeBar(R.judged++);
+    if (now < barStart) { const k = Math.floor((now - t0) / spb); say('rCount', k >= 0 ? ['1', '2', '3', '4'][Math.min(k, 3)] + (withNotes ? '' : '　準備') : ''); }
+    else {
+      let bs = barStart; for (const x of R.bars) if (x <= now) bs = x;
+      if (now < bs + barLen) {
+        const n = R.bars.indexOf(bs) + 1;
+        say('rCount', (withNotes ? '聽' : '拍！') + (ui.rLoop ? `　第 ${n} 遍` : ''));
+        const beat = (now - bs) / spb;
+        let on = -1, t = 0;
+        R.pattern.forEach((v, i) => { const b = Math.abs(v); if (beat >= t && beat < t + b) on = i; t += b; });
+        rEls.forEach((el, i) => el.classList.toggle('on', i === on));
+      }
+    }
+    if (now >= last + barLen + 0.35 && !(ui.rLoop && R.phase)) { finishRhythm(); return; }
+    R.raf = requestAnimationFrame(loop);
+  };
+  R.raf = requestAnimationFrame(loop);
+}
+// 每一遍單獨打分，畫面顯示最近一遍的結果
+function judgeBar(k) {
+  const bs = R.bars[k], barLen = R.beats * R.spb;
+  const taps = R.taps.filter(t => t >= bs - 0.15 && t < bs + barLen - 0.15);
+  const j = M.judge(R.ons.map(o => bs + o.t * R.spb), taps);
+  R.scores.push(j.score);
+  showResult(j, k + 1);
+}
+function showResult(j, n) {
+  const word = { good: '準', early: '早', late: '晚', miss: '漏' };
+  const ons = R.ons;
+  j.res.forEach((r, k) => {
+    const mk = rEls[ons[k].i].querySelector('.mk');
+    mk.hidden = false; mk.className = 'mk ' + r.kind;
+    mk.textContent = r.kind === 'early' || r.kind === 'late' ? `${word[r.kind]} ${Math.abs(r.ms)}ms` : word[r.kind];
+  });
+  const counts = { good: 0, early: 0, late: 0, miss: 0 };
+  j.res.forEach(r => counts[r.kind]++);
+  const avg = Math.round(R.scores.reduce((a, b) => a + b, 0) / R.scores.length);
+  $('rResult').hidden = false;
+  $('rScore').textContent = j.score + ' 分';
+  $('rWord').textContent = (R.scores.length > 1 ? `第 ${n} 遍，${R.scores.length} 遍平均 ${avg} 分。` : '') + (j.score >= 90 ? '很準！可以換下一題或加快速度。' : j.score >= 70 ? '不錯，再一次會更穩。' : '先按「示範」多聽一次，再試試看。');
+  $('rDetail').textContent = `準 ${counts.good}、偏早 ${counts.early}、偏晚 ${counts.late}、漏拍 ${counts.miss}` + (j.extra ? `、多拍 ${j.extra} 下` : '') + `（共 ${ons.length} 下）。差 70 毫秒以內算準。`;
+}
+function finishRhythm() {
+  if (R.phase === 'play') while (R.judged < R.bars.length) judgeBar(R.judged++);
+  stopRhythm();
+}
+function tapTime(e) {
+  try {
+    if (ctx.getOutputTimestamp && e && e.timeStamp) {
+      const ts = ctx.getOutputTimestamp();
+      if (ts.performanceTime > 0) return ts.contextTime + (e.timeStamp - ts.performanceTime) / 1000;
+    }
+  } catch (err) {}
+  return ctx.currentTime - (ctx.outputLatency || ctx.baseLatency || 0);
+}
+function tap(e) {
+  if (R.phase !== 'play' || !R.taps) return;
+  if (e && e.preventDefault) e.preventDefault();
+  R.taps.push(tapTime(e));
+  const pad = $('pad'); pad.classList.add('hit'); setTimeout(() => pad.classList.remove('hit'), 90);
+}
+$('pad').addEventListener('pointerdown', tap);
+document.addEventListener('keydown', (e) => { if (e.code === 'Space' && R.phase === 'play') tap(e); });
+$('rDemo').onclick = () => { if (R.phase === 'demo') stopRhythm(); else runRhythm(true); };
+$('rGo').onclick = () => { if (R.phase === 'play') { const now = ctx.currentTime; while (R.judged < R.bars.length && now > R.bars[R.judged] + R.beats * R.spb) judgeBar(R.judged++); stopRhythm(); } else runRhythm(false); };
+$('rLoop').onclick = () => { ui.rLoop = !ui.rLoop; saveUi(); $('rLoop').setAttribute('aria-pressed', ui.rLoop); };
+$('rNew').onclick = newRhythm;
+$('lv').onclick = (e) => {
+  const b = e.target.closest('button[data-lv]'); if (!b) return;
+  ui.rLevel = b.dataset.lv; saveUi();
+  $('lv').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  R.pattern = null; newRhythm();
+};
+$('rTempo').oninput = (e) => { ui.rTempo = +e.target.value; $('rTempoV').textContent = '♩=' + ui.rTempo; };
+$('rTempo').onchange = () => saveUi();
+
+// ---------- 重新整理後接回 ----------
+const hot = window.claude && window.claude.hot;
+function snapshot() {
+  if (hot && hot.snapshot) hot.snapshot(() => ({ cur, curId, name: $('name').value, imp: $('imp').value, rp: R.pattern }));
+}
+$('name').addEventListener('input', snapshot);
+$('imp').addEventListener('input', snapshot);
+function start(d) {
+  d = d || {};
+  const m = M.validMelody(d.cur);
+  if (m) { cur = m; curId = d.curId || null; }
+  if (typeof d.name === 'string') $('name').value = d.name;
+  if (typeof d.imp === 'string') $('imp').value = d.imp;
+  if (Array.isArray(d.rp) && d.rp.length) R.pattern = d.rp;
+  $('selKey').value = ui.key; $('selScale').value = ui.scale; $('selMood').value = ui.mood; $('selTimbre').value = ui.timbre;
+  $('chkAcc').checked = ui.acc; $('loop').setAttribute('aria-pressed', ui.loop);
+  $('rTempo').value = ui.rTempo; $('rLoop').setAttribute('aria-pressed', !!ui.rLoop); $('rTempoV').textContent = '♩=' + ui.rTempo;
+  $('lv').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x.dataset.lv === ui.rLevel));
+  render();
+  if (R.pattern) renderRhythm();
+  $('selTonic').value = ui.tonic || ''; $('rBeat').value = ui.rBeat === 'wood' ? 'wood' : 'drum';
+  setTab(['basic', 'adv', 'rhythm', 'scales'].includes(ui.tab) ? ui.tab : 'basic');
+  snapshot();
+}
+if (hot && hot.ready) hot.ready(start); else start(hot && hot.data);
+}
+</script>
+</body>
+</html>
