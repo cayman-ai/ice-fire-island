@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>曾阿牛的冰火島</title>
-<meta name="description" content="曾阿牛的冰火島：用 3D 小島認識債券、股票、黃金、房產、選擇權、虛擬貨幣、期貨，附風險說明與官方資料來源。教育導覽，非投資建議。">
+<meta name="description" content="曾阿牛的冰火島：用 3D 小島認識債券、股票、黃金、房產、選擇權、虛擬貨幣、期貨，再到綠竹島學音樂與課程，附風險說明與官方資料來源。教育導覽，非投資建議。">
 <meta name="theme-color" content="#8FD3E3">
 <meta property="og:type" content="website">
 <meta property="og:title" content="曾阿牛的冰火島">
-<meta property="og:description" content="曾阿牛的冰火島：用 3D 小島認識債券、股票、黃金、房產、選擇權、虛擬貨幣、期貨，附風險說明與官方資料來源。教育導覽，非投資建議。">
+<meta property="og:description" content="曾阿牛的冰火島：用 3D 小島認識債券、股票、黃金、房產、選擇權、虛擬貨幣、期貨，再到綠竹島學音樂與課程，附風險說明與官方資料來源。教育導覽，非投資建議。">
 <meta property="og:locale" content="zh_TW">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23F2B705' stroke='%232A2118' stroke-width='2'/%3E%3Cpath d='M16 7l7 5v9l-7 4-7-4v-9z' fill='%2345B7C4' stroke='%232A2118' stroke-width='1.5'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -92,9 +92,15 @@ a { color: inherit; }
 body.sheet-open .foot { opacity: 0; pointer-events: none; }
 
 /* 島名標籤與熱點 */
-.lab { position: absolute; left: 0; top: 0; pointer-events: auto; display: flex; align-items: center; gap: 7px; padding: 6px 14px 6px 11px; border: 0; border-radius: 999px;
+.lab { position: absolute; left: 0; top: 0; pointer-events: auto; display: flex; align-items: center; gap: 7px; padding: 6px 14px; border: 0; border-radius: 999px;
   background: var(--pill); box-shadow: 0 5px 16px rgba(40, 28, 8, .28); font-weight: 700; font-size: 14.5px; white-space: nowrap; will-change: transform; transition: opacity .25s, background .2s; }
 .lab b { font: 600 12px var(--font-mono); color: var(--gold-deep); }
+.cat i { font-style: normal; }
+.cat { display: inline; font-size: .74em; font-weight: 500; color: var(--ink-soft); opacity: .72; }
+.li b .cat { display: inline; font-size: .74em; }
+.lab { gap: 0; }
+.lab.on .cat { color: inherit; }
+@media (max-width: 560px) { .lab { flex-direction: column; padding: 4px 9px; font-size: 13px; line-height: 1.25; border-radius: 14px; } .lab .cat { font-size: 10.5px; } .lab .cat i { display: none; } }
 .lab:hover { background: var(--sheet-2); }
 .lab.dim { opacity: .5; }
 .lab.on { background: var(--btn); color: var(--btn-ink); }
@@ -195,7 +201,7 @@ td .n { display: block; color: var(--ink-soft); font-size: 12.5px; line-height: 
   <div id="labels"></div>
 
   <div class="ui">
-    <div class="brand"><span class="logo">曾阿牛的冰火島</span><span class="sub"><b>七島投資導覽</b><span>ICE · FIRE ISLAND</span></span></div>
+    <div class="brand"><span class="logo">曾阿牛的冰火島</span></div>
     <div class="tools" role="toolbar" aria-label="檢視工具">
       <button class="tool" id="bHome"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>全景</button>
       <button class="tool" id="bList"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg>清單</button>
@@ -213,7 +219,7 @@ td .n { display: block; color: var(--ink-soft); font-size: 12.5px; line-height: 
   </div>
 
   <div class="foot">教育導覽，非投資建議 · 拖曳旋轉、雙指縮放、點島登陸</div>
-  <div class="nogl" id="nogl">這台裝置無法顯示 3D 場景，請改用上方「清單」瀏覽七座島。</div>
+  <div class="nogl" id="nogl">這台裝置無法顯示 3D 場景，請改用上方「清單」瀏覽各座島。</div>
 
   <aside class="sheet" id="sheet" aria-live="polite">
     <div class="grab"></div>
@@ -221,9 +227,9 @@ td .n { display: block; color: var(--ink-soft); font-size: 12.5px; line-height: 
     <div class="scroll" id="sBody"></div>
   </aside>
 
-  <div class="modal" id="mList"><div class="mbox"><button class="xbtn" data-close aria-label="關閉">×</button><h2>七座島清單</h2><div class="list" id="listBox"></div>
+  <div class="modal" id="mList"><div class="mbox"><button class="xbtn" data-close aria-label="關閉">×</button><h2>島嶼清單</h2><div class="list" id="listBox"></div>
     <p class="note">本站為一般性教育導覽，不提供即時報價，也不構成任何投資建議或買賣邀約。投資有賺有賠，請依自身財務狀況判斷。頁面中的角色、船隻、島嶼與寶石皆為本站原創設計，與任何現有武俠作品角色及政治人物、政黨、競選團隊或其網站沒有關係。</p></div></div>
-  <div class="modal" id="mCmp"><div class="mbox"><button class="xbtn" data-close aria-label="關閉">×</button><h2>七座島比較</h2><div class="tw" id="cmpBox"></div></div></div>
+  <div class="modal" id="mCmp"><div class="mbox"><button class="xbtn" data-close aria-label="關閉">×</button><h2>投資七島比較</h2><div class="tw" id="cmpBox"></div></div></div>
   <div class="modal" id="mIntro"><div class="card" id="introCard"></div></div>
   <div class="loading" id="loading">正在擺好武林群島…</div>
 </div>
@@ -239,14 +245,14 @@ td .n { display: block; color: var(--ink-soft); font-size: 12.5px; line-height: 
 
   /* ================= 資料 ================= */
   var ASSETS = [
-    { id: 'bond', no: '01', name: '債券', title: '債券島', code: 'TPEx · CBC', pos: [-13, 2], R: 3.7, dock: 3.14, ta: '#DCEEFC', tb: '#8EC3EE',
+    { id: 'bond', name: '債券', title: '長息島', code: 'TPEx · CBC', pos: [-13, 2], R: 3.7, dock: 3.14, ta: '#DCEEFC', tb: '#8EC3EE',
       tag: '把錢借給政府或公司，領利息，到期拿回本金。',
       what: '債券有票面利率與到期日。持有到期且發行人沒有違約，現金流相對可預期，但中途賣出的價格會變動。',
       risk: '市場利率上升時，已發行債券的價格通常下跌；發行人可能違約；外幣計價債券還有匯率風險。',
       tw: ['可透過銀行、券商取得債券，或買債券 ETF 以較低金額進場。', '買之前要看發行人信用、到期日，以及打算持有到期還是中途賣出。'],
       ask: ['我會持有到期，還是中途就賣？', '發行人的信用狀況我看得懂嗎？'],
       src: [['證券櫃檯買賣中心', 'https://www.tpex.org.tw/'], ['中央銀行', 'https://www.cbc.gov.tw/']] },
-    { id: 'stock', no: '02', name: '股票', title: '股票島', code: 'TWSE · TPEx', pos: [-9, -8.5], R: 3.9, dock: -2.2, ta: '#D8F5E6', tb: '#8FDDB5',
+    { id: 'stock', name: '股票', title: '百業島', code: 'TWSE · TPEx', pos: [-9, -8.5], R: 3.9, dock: -2.2, ta: '#D8F5E6', tb: '#8FDDB5',
       tag: '買進公司的一部分，賺價差與股利。',
       what: '持有股票就是持有公司的一小部分股權。收益來自股價上漲與公司發放的股利，兩者都不保證。',
       risk: '股價每天波動，個股可能大幅下跌甚至下市；押單一公司時，集中風險最高。',
@@ -254,35 +260,35 @@ td .n { display: block; color: var(--ink-soft); font-size: 12.5px; line-height: 
       ask: ['這筆錢三年內會用到嗎？', '單一標的跌一半，我撐得住嗎？'],
       src: [['臺灣證券交易所', 'https://www.twse.com.tw/zh/'], ['公開資訊觀測站', 'https://mops.twse.com.tw/'], ['證券櫃檯買賣中心', 'https://www.tpex.org.tw/']],
       tools: [['料敵機先', 'eps.html'], ['彈指神通', 'quote/'], ['融資與大盤', 'https://script.google.com/macros/s/AKfycbz21CxtRtyIk-xdkFLhIP4LnjQC6Kll9DIpu6P8UxU5hivH3qQ_zgWCRGJQvYFhR5EvMQ/exec']] },
-    { id: 'gold', no: '03', name: '黃金', title: '黃金寶閣島', code: 'BOT 牌價', pos: [0, 0], R: 4.9, dock: 1.45, ta: '#FFF0BF', tb: '#F5C84A',
+    { id: 'gold', name: '黃金', title: '黃金島', code: 'BOT 牌價', pos: [0, 0], R: 4.9, dock: 1.45, ta: '#FFF0BF', tb: '#F5C84A',
       tag: '不生利息的實物型資產，常被當作避險選項討論。',
       what: '黃金不會配息，收益只來自價格變化。價格受國際供需、美元與利率環境等因素影響。',
       risk: '價格會波動，也可能長期沒有上漲；買進與賣出之間有價差；以美元計價的金價還會受匯率影響。',
       tw: ['常見方式有銀行黃金存摺、實體金條金幣，或黃金相關 ETF。', '不同管道的買賣價差、保管方式與手續費不同，下單前要比較。'],
       ask: ['我買黃金是為了避險，還是期待價差？', '買賣價差我算過了嗎？'],
       src: [['臺灣銀行黃金牌價', 'https://rate.bot.com.tw/gold?Lang=zh-TW']] },
-    { id: 'property', no: '04', name: '房產', title: '房產島', code: '實價登錄', pos: [-7, 10.5], R: 3.9, dock: 1.9, ta: '#FFE3D8', tb: '#F5A98E',
+    { id: 'property', name: '房產', title: '萬戶島', code: '實價登錄', pos: [-7, 10.5], R: 3.9, dock: 1.9, ta: '#FFE3D8', tb: '#F5A98E',
       tag: '金額最大、最難快速變現的一區。',
       what: '收益可能來自租金與房價變動，但持有期間有貸款利息、稅負、修繕與空置等成本。',
       risk: '流動性低，想賣時不一定能立刻以預期價格成交；有貸款時，利率上升與收入變動會直接增加壓力。',
       tw: ['用內政部實價登錄查詢同區成交資料，比看開價更接近真實行情。', '出售時需留意房地合一等稅制，貸款成數與利率要先算最壞情況。'],
       ask: ['每月還款占收入多少，失業三個月撐得住嗎？', '我算進持有成本了嗎？'],
       src: [['內政部實價登錄', 'https://lvr.land.moi.gov.tw/'], ['國家發展委員會', 'https://www.ndc.gov.tw/']] },
-    { id: 'options', no: '05', name: '選擇權', title: '選擇權島', code: 'TAIFEX', pos: [3, -13], R: 3.6, dock: -1.2, ta: '#EADFFB', tb: '#B9A1EE',
+    { id: 'options', name: '選擇權', title: '兩儀島', code: 'TAIFEX', pos: [3, -13], R: 3.6, dock: -1.2, ta: '#EADFFB', tb: '#B9A1EE',
       tag: '買賣「權利」的衍生性商品，有到期日。',
       what: '買方付出權利金，取得在未來以約定價格買進或賣出的權利；賣方收取權利金，承擔義務。',
       risk: '買方最大損失是權利金，但常常會全部虧掉；賣方可能虧損遠超過收到的權利金，並需要繳交保證金。',
       tw: ['需在期貨商開戶，並完成商品風險預告等程序。', '臺灣期貨交易所有以指數與個股為標的的選擇權契約，規格以期交所公告為準。'],
       ask: ['我能說清楚這張契約最壞會虧多少嗎？', '到期日前，我盯得住部位嗎？'],
       src: [['臺灣期貨交易所', 'https://www.taifex.com.tw/']] },
-    { id: 'crypto', no: '06', name: '虛擬貨幣', title: '虛擬貨幣島', code: 'FSC', pos: [9.5, 10], R: 3.5, dock: 0.5, ta: '#D5F6F7', tb: '#7ED2D8',
+    { id: 'crypto', name: '虛擬貨幣', title: '玄鐵島', code: 'FSC', pos: [9.5, 10], R: 3.5, dock: 0.5, ta: '#D5F6F7', tb: '#7ED2D8',
       tag: '價格波動極大，平台與詐騙風險另外要防。',
       what: '虛擬貨幣在多數平台可全天候交易，價格主要由市場供需與情緒帶動，沒有公司獲利或票息作為基礎。',
       risk: '價格可能短時間劇烈漲跌；交易平台可能倒閉或遭駭；假投資與詐騙很常見；相關規範仍在演進。',
       tw: ['先到金管會網站查詢業者是否完成相關登記與公告，再決定是否使用。', '私鑰、密碼與驗證碼不要交給任何人，別相信保證獲利。'],
       ask: ['這筆錢全部歸零我能接受嗎？', '這個平台出事時，我的資產怎麼辦？'],
       src: [['金融監督管理委員會', 'https://www.fsc.gov.tw/']] },
-    { id: 'futures', no: '07', name: '期貨', title: '期貨島', code: 'TAIFEX', pos: [13, -5.5], R: 3.7, dock: -0.4, ta: '#FFDDEA', tb: '#F59BBB',
+    { id: 'futures', name: '期貨', title: '雙刃島', code: 'TAIFEX', pos: [13, -5.5], R: 3.7, dock: -0.4, ta: '#FFDDEA', tb: '#F59BBB',
       tag: '用保證金做多空的槓桿工具，每天結算盈虧。',
       what: '期貨以契約約定未來交易，投資人只需繳保證金，部位的盈虧每天依結算價計算。',
       risk: '槓桿讓虧損快速放大，虧損可能超過原始保證金，需要補繳；部位到期前要平倉或轉倉。',
@@ -290,7 +296,15 @@ td .n { display: block; color: var(--ink-soft); font-size: 12.5px; line-height: 
       ask: ['被追繳保證金時，我有現金補嗎？', '我設好停損了嗎？'],
       src: [['臺灣期貨交易所', 'https://www.taifex.com.tw/']],
       tools: [['凌波微步', 'https://cayman-ai.github.io/futures-replay/']] }
+    ,{ id: 'bamboo', learn: true, name: '學堂', title: '綠竹島', pos: [18.4, 4.9], R: 4.2, dock: 0.95, labelY: 5.6, ta: '#E3F3C9', tb: '#8CC255',
+      tag: '竹林裡的學堂：學音樂、上課程。',
+      hot: ['學音樂', '學課程'],
+      learnSec: [
+        ['學音樂', '一鍵產生八小節旋律，也能練節奏與音階。', [['旋律產生器', 'melody/']]],
+        ['學課程', '國中英文單字、文法與會考題型練習（需要邀請碼）。', [['國中英文自學題庫', 'english/']]]
+      ] }
   ];
+  var INVEST = ASSETS.filter(function (a) { return !a.learn; }); // 投資七島（比較表只列這七座）
   var LINKS = [
     ['bond', 'stock', '利率變動會同時影響債券價格與股票估值。'],
     ['bond', 'property', '房貸利率與債券殖利率，都受整體利率環境牽動。'],
@@ -321,7 +335,8 @@ td .n { display: block; color: var(--ink-soft); font-size: 12.5px; line-height: 
     property: '<path d="M3 11l9-7 9 7M6 10v10h12V10M10 20v-6h4v6"/>',
     options: '<path d="M6 3h12M6 21h12M7 3c0 5 5 6 5 9s-5 4-5 9M17 3c0 5-5 6-5 9s5 4 5 9"/>',
     crypto: '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 8l4 4-4 4-4-4z"/>',
-    futures: '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>'
+    futures: '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
+    bamboo: '<path d="M8 21V4M14 21V8M6.5 10h3M6.5 15.5h3M12.5 14h3M8 6C6 5.500 4 6.500 3 8.500M14 9c2.500-1 5-.5 7 1.500M14 8c.5-2.500 2.500-4 5-4.500"/>'
   };
   var CAP = {
     bond: '領利息很穩，但利率一升，價格就會降。',
@@ -336,16 +351,26 @@ td .n { display: block; color: var(--ink-soft); font-size: 12.5px; line-height: 
   function icon(id) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONS[id] + '</svg>'; }
   function tile(a, cls) { return '<div class="tile ' + (cls || '') + '" style="--ta:' + a.ta + ';--tb:' + a.tb + '">' + icon(a.id) + '</div>'; }
   function gems(n) { var s = '<span class="gems" aria-hidden="true">'; for (var i = 1; i <= 3; i++) s += '<i class="' + (i <= n ? 'f' : '') + '"></i>'; return s + '</span>'; }
+  function full(a) { return a.title + (a.id === 'gold' ? '' : '<small class="cat"><i>・</i>' + a.name + '</small>'); } // 島名＋淡化的類別小字
   function relOf(id) { return LINKS.filter(function (l) { return l[0] === id || l[1] === id; }); }
 
   /* ================= 面板與彈窗 ================= */
   var sel = null;
+  function renderLearn(a, openIdx) {
+    $('#sBody').innerHTML = '<div class="sh-head">' + tile(a) + '<div><div class="kick">學堂</div><h2>' + a.title + '</h2></div></div><p class="lead">' + a.tag + '</p>' +
+      a.learnSec.map(function (c, i) {
+        return '<details class="sec' + (i === openIdx ? ' hl' : '') + '" id="sec' + i + '" open><summary><span class="num">' + (i + 1) + '</span>' + c[0] + '</summary><div class="body"><p>' + c[1] + '</p><div class="src" style="margin-top:8px">' +
+          c[2].map(function (l) { return '<a href="' + l[1] + '" target="_blank" rel="noopener">' + l[0] + ' ↗</a>'; }).join('') + '</div></div></details>';
+      }).join('');
+    $('#sBody').scrollTop = 0;
+  }
   function renderSheet(a, openIdx) {
+    if (a.learn) { renderLearn(a, openIdx); return; }
     var rels = relOf(a.id);
     var cr = COMPARE.rows[a.id];
     var relHtml = rels.map(function (l) {
       var o = byId[l[0] === a.id ? l[1] : l[0]];
-      return '<button data-go="' + o.id + '"><b>' + o.name + '</b>' + l[2] + '</button>';
+      return '<button data-go="' + o.id + '"><b>' + full(o) + '</b>' + l[2] + '</button>';
     }).join('');
     var bodies = [
       '<p>' + a.what + '</p>',
@@ -355,7 +380,7 @@ td .n { display: block; color: var(--ink-soft); font-size: 12.5px; line-height: 
       '<div class="rel">' + relHtml + '</div>',
       '<div class="src">' + a.src.map(function (s) { return '<a href="' + s[1] + '" target="_blank" rel="noopener">' + s[0] + ' ↗</a>'; }).join('') + '</div>'
     ];
-    var html = '<div class="sh-head">' + tile(a) + '<div><div class="kick">ISLAND ' + a.no + ' · ' + a.code + '</div><h2>' + a.title + '</h2></div></div>' +
+    var html = '<div class="sh-head">' + tile(a) + '<div><div class="kick">' + a.name + ' · ' + a.code + '</div><h2>' + a.title + '</h2></div></div>' +
       '<p class="lead">' + a.tag + '</p>' +
       '<blockquote class="q" style="margin-left:0">「' + CAP[a.id] + '」<small>—— 掌門一句話</small></blockquote>' +
       '<div class="chips"><span class="chip">流動性 ' + cr[1][1] + '</span><span class="chip">槓桿 ' + cr[2][1] + '</span><span class="chip">6 個要點</span><span class="chip">' + rels.length + ' 條水路</span></div>' +
@@ -395,22 +420,22 @@ td .n { display: block; color: var(--ink-soft); font-size: 12.5px; line-height: 
   function openModal(id) { $('#sheet').classList.remove('open'); document.body.classList.remove('sheet-open'); if (sel && world) { sel = null; world.home(); refreshLabels(); } closeModals(); $(id).classList.add('open'); }
 
   $('#listBox').innerHTML = ASSETS.map(function (a) {
-    return '<button class="li" data-go="' + a.id + '">' + tile(a) + '<span><b>' + a.no + '　' + a.title + '</b><small>' + a.tag + '</small></span></button>';
+    return '<button class="li" data-go="' + a.id + '">' + tile(a) + '<span><b>' + full(a) + '</b><small>' + a.tag + '</small></span></button>';
   }).join('');
   var th = '<thead><tr><th>島</th>' + COMPARE.cols.map(function (c) { return '<th>' + c + '</th>'; }).join('') + '</tr></thead>';
-  var tb = '<tbody>' + ASSETS.map(function (a) {
+  var tb = '<tbody>' + INVEST.map(function (a) {
     var cells = COMPARE.rows[a.id].map(function (c) {
       if (typeof c === 'string') return '<td>' + c + '</td>';
       return '<td><span class="lv">' + gems(c[0]) + c[1] + '</span>' + (c[2] ? '<span class="n">' + c[2] + '</span>' : '') + '</td>';
     }).join('');
-    return '<tr><th scope="row"><button data-go="' + a.id + '">' + a.name + '</button></th>' + cells + '</tr>';
+    return '<tr><th scope="row"><button data-go="' + a.id + '">' + full(a) + '</button></th>' + cells + '</tr>';
   }).join('') + '</tbody>';
   $('#cmpBox').innerHTML = '<table>' + th + tb + '</table><p class="note">標記越多代表程度越高（無＝沒有）。以上為定性示意，用來比較各島的性格，不是統計數據；實際條件依商品與業者而異。</p>';
 
   var STEPS = [
-    ['幸會，少俠 / 01', '每座島是一類資產', '債券、股票、黃金、房產、選擇權、虛擬貨幣、期貨，各占一座島。點一座島登陸，或用右上角的清單。'],
+    ['幸會，少俠 / 01', '七座投資島＋綠竹島', '債券、股票、黃金、房產、選擇權、虛擬貨幣、期貨，各占一座島；綠竹島是學音樂與課程的學堂。點一座島登陸，或用右上角的清單。'],
     ['幸會，少俠 / 02', '商船是它們的關係', '島與島之間往來的商船，代表資產之間的關聯。選到一座島，相關水路會亮成金色。'],
-    ['幸會，少俠 / 03', '先看破綻，再談功夫', '每座島都標示風險與官方資料來源。本站是教育導覽，不是投資建議；人物與場景皆為原創武俠設計，與任何現有小說、影視作品及其角色無關；也，與任何政治人物或競選團隊無關。']
+    ['幸會，少俠 / 03', '先看破綻，再談功夫', '每座投資島都標示風險與官方資料來源。本站是教育導覽，不是投資建議；人物與場景皆為原創武俠設計，與任何現有小說、影視作品及其角色無關；也，與任何政治人物或競選團隊無關。']
   ];
   var step = 0;
   function renderIntro() {
@@ -454,7 +479,7 @@ td .n { display: block; color: var(--ink-soft); font-size: 12.5px; line-height: 
   }
   ASSETS.forEach(function (a) {
     var b = document.createElement('button');
-    b.className = 'lab'; b.dataset.go = a.id; b.innerHTML = '<b>' + a.no + '</b>' + a.name;
+    b.className = 'lab'; b.dataset.go = a.id; b.innerHTML = full(a);
     b.style.visibility = 'hidden';
     $('#labels').appendChild(b); labelEls[a.id] = b;
   });
@@ -760,6 +785,77 @@ td .n { display: block; color: var(--ink-soft); font-size: 12.5px; line-height: 
       lamp(g, -1.4, -2.0);
     };
 
+    /* ---- 綠竹島：竹子（實例化繪製，隨風輕擺） ---- */
+    function grove(p, list) {
+      // list：[x, z, 高度, 粗細]；每叢自成一組，底部不動、整叢微微擺動
+      var g = new THREE.Group(); g.position.y = TOP; p.add(g);
+      var SEG = 0.62, culm = [], node = [], leaf = [], o = new THREE.Object3D(), up = new V3(0, 1, 0), dir = new V3(), pos = new V3();
+      list.forEach(function (b, i) {
+        var h = b[2], th = b[3] || 0.075, la = i * 2.4 + b[0], lean = 0.04 + (i % 4) * 0.022, n = Math.ceil(h / SEG);
+        function at(y, out) { var bend = lean * y + 0.012 * y * y; return out.set(b[0] + Math.cos(la) * bend, y, b[1] + Math.sin(la) * bend); }
+        var a0 = new V3(), a1 = new V3();
+        for (var k = 0; k < n; k++) {
+          var y0 = k * SEG, y1 = Math.min(h, y0 + SEG), t = th * (1 - 0.5 * y0 / h); at(y0, a0); at(y1, a1);
+          dir.copy(a1).sub(a0); var len = dir.length(); o.position.copy(a0).add(a1).multiplyScalar(0.5); o.quaternion.setFromUnitVectors(up, dir.normalize()); o.scale.set(t, len, t); o.updateMatrix(); culm.push([o.matrix.clone(), i % 3]);
+          o.position.copy(a1); o.scale.set(t * 1.25, 0.05, t * 1.25); o.updateMatrix(); node.push([o.matrix.clone(), 0]);
+          if (y1 > h * 0.42) for (var q = 0; q < 4; q++) {
+            var an = la + k * 1.9 + q * 1.57, s = 0.55 + ((i + k + q) % 3) * 0.14; at(y1, pos);
+            o.position.set(pos.x + Math.cos(an) * 0.3 * s, pos.y - 0.02, pos.z + Math.sin(an) * 0.3 * s);
+            dir.set(Math.cos(an), -0.38 + (q % 2) * 0.42, Math.sin(an)).normalize(); o.quaternion.setFromUnitVectors(up, dir); o.scale.set(s, s, s); o.updateMatrix(); leaf.push([o.matrix.clone(), (i + k + q) % 3]);
+          }
+        }
+        at(h, pos); o.position.copy(pos); o.position.y += 0.2; o.quaternion.set(0, 0, 0, 1); o.scale.set(0.8, 0.9, 0.8); o.updateMatrix(); leaf.push([o.matrix.clone(), i % 3]);
+      });
+      function inst(geo, arr, cols) {
+        cols.forEach(function (c, ci) {
+          var sub = arr.filter(function (e) { return cols.length === 1 || e[1] === ci; }); if (!sub.length) return;
+          var im = new THREE.InstancedMesh(geo, mat(c), sub.length); sub.forEach(function (e, i) { im.setMatrixAt(i, e[0]); });
+          im.castShadow = true; im.receiveShadow = true; im.frustumCulled = false; g.add(im);
+        });
+      }
+      var lg = new THREE.ConeGeometry(0.15, 0.95, 4); lg.scale(1, 1, 0.45);
+      inst(Cy(1, 1, 1, 7), culm, [0x7DB84E, 0x6AA845, 0x93C75C]);
+      inst(Cy(1, 1, 1, 7), node, [0xCFE39A]);
+      inst(lg, leaf, [0x4FA045, 0x66B450, 0x3C8A42]);
+      var ph = list[0][0] * 1.7 + list[0][1];
+      ticks.push(function (t) { g.rotation.z = Math.sin(t * 0.9 + ph) * 0.013; g.rotation.x = Math.cos(t * 0.7 + ph) * 0.011; });
+    }
+    // 沿島緣種一段弧形竹林（a0→a1 為弧度，避開橋頭與碼頭）
+    function arcGrove(p, R, a0, a1, n, hMin, hMax, rows) {
+      var l = []; for (var i = 0; i < n; i++) for (var r = 0; r < (rows || 1); r++) {
+        var a = a0 + (a1 - a0) * (i + 0.5 * (r % 2) + 0.25) / n, rr = R * 0.79 - r * 0.42 - ((i * 7) % 3) * 0.07;
+        l.push([Math.cos(a) * rr, Math.sin(a) * rr, hMin + (hMax - hMin) * (((i * 5 + r * 3) % 7) / 6), 0.07 + ((i + r) % 3) * 0.012]);
+      }
+      for (var c = 0; c < l.length; c += 8) grove(p, l.slice(c, c + 8));
+    }
+    function shoots(p, pts) { pts.forEach(function (q) { put(p, Co(0.12, 0.42, 6), mat(0xB58B52), q[0], TOP + 0.2, q[1]); put(p, Co(0.07, 0.26, 6), mat(0x86B04C), q[0], TOP + 0.42, q[1]); }); }
+    function guqin(p, x, y, z, ry) {
+      var q = new THREE.Group(); q.position.set(x, y, z); q.rotation.y = ry || 0; p.add(q);
+      put(q, Bx(1.5, 0.08, 0.46), mat(C.wood), 0, 0.42, 0); [-0.62, 0.62].forEach(function (s) { put(q, Bx(0.08, 0.42, 0.4), mat(C.woodD), s, 0.21, 0); });
+      put(q, Bx(1.3, 0.09, 0.26), mat(0x4A2418), 0, 0.51, 0); for (var i = 0; i < 5; i++) put(q, Bx(1.22, 0.012, 0.012), mat(0xF3EBD2), 0, 0.565, -0.09 + i * 0.045);
+      return q;
+    }
+    function note(p, x, y, z, k) { // 飄浮音符
+      var n = new THREE.Group(); n.position.set(x, y, z); p.add(n); var m = goldM;
+      put(n, Sp(0.15), m, 0, 0, 0).scale.set(1.25, 0.85, 0.7); put(n, Bx(0.05, 0.62, 0.05), m, 0.16, 0.32, 0); put(n, Bx(0.26, 0.09, 0.05), m, 0.28, 0.58, 0, 0, 0, -0.45);
+      ticks.push(function (t) { n.position.y = y + Math.sin(t * 1.3 + k * 1.7) * 0.18; n.rotation.y = Math.sin(t * 0.8 + k) * 0.6; });
+    }
+    function sitter(p, x, y, z, ry, o) { var s = person(o); s.position.set(x, y, z); s.rotation.y = ry; p.add(s); return s; }
+
+    /* 綠竹島・竹林琴亭：密竹環抱，中央一座竹亭，有人撫琴 */
+    BUILD.bamboo = function (g, a) {
+      var R = a.R;
+      arcGrove(g, R, 2.75, 5.15, 11, 3.3, 5.0, 3);
+      arcGrove(g, R, -0.35, 0.55, 4, 2.6, 3.6, 2);
+      var v = new THREE.Group(); v.position.set(0.15, TOP, 0.25); v.rotation.y = 0.42; g.add(v);
+      put(v, Cy(1.75, 1.85, 0.24, 6), mat(C.stone), 0, 0.12, 0, 0, Math.PI / 6); put(v, Cy(1.55, 1.55, 0.08, 6), mat(0xC9A86A), 0, 0.28, 0, 0, Math.PI / 6);
+      for (var i = 0; i < 6; i++) { var a = i * Math.PI / 3, x = Math.cos(a) * 1.36, z = Math.sin(a) * 1.36; put(v, Cy(0.085, 0.095, 2.4, 7), mat(0x7DB84E), x, 1.5, z); [0.75, 1.4, 2.05].forEach(function (y) { put(v, Cy(0.11, 0.11, 0.05, 7), mat(0xCFE39A), x, y, z); }); }
+      put(v, Co(2.0, 0.85, 6), mat(0x86A84B), 0, 3.05, 0, 0, Math.PI / 6); put(v, Co(1.1, 0.65, 6), mat(0xA9C466), 0, 3.5, 0, 0, Math.PI / 6); put(v, Sp(0.15), goldM, 0, 3.9, 0);
+      guqin(v, 0, 0.32, 0.85, 0); sitter(v, 0, 0.32, 0.35, 0, { coat: 0xF4F1E8, sash: 0x4E9C7A, hat: 'heroine', scale: 0.95 });
+      note(g, 1.5, TOP + 2.4, 2.0, 0); note(g, -1.4, TOP + 2.9, 2.2, 1); note(g, 2.4, TOP + 3.4, 0.9, 2);
+      shoots(g, [[-2.2, 1.7], [-1.9, 2.0], [2.5, 1.2]]); rock(g, -2.4, 1.2, 1.2); lamp(g, -1.2, 2.5); lamp(g, 1.5, 2.4);
+    };
+
     /* ---- 建島 ---- */
     var islands = {}, pickMeshes = [], foams = [], crews = [];
     var crewColors = [0xF4F1E8, 0xC9473B, 0x2F4F7F, 0xE0A030, 0x4E9C7A, 0x6B7280];
@@ -779,17 +875,17 @@ td .n { display: block; color: var(--ink-soft); font-size: 12.5px; line-height: 
       var bt = dinghy(1.1); bt.position.set(dx * (R + 2.7), 0.04, dz * (R + 2.7)); bt.rotation.y = -da + Math.PI / 2 + Math.PI / 2; g.add(bt);
       ticks.push((function (b, k) { return function (t) { b.position.y = 0.04 + Math.sin(t * 1.4 + k) * 0.06; }; })(bt, idx));
       var rl = new THREE.Mesh(Cy(R * 1.15, R * 1.15, 5, 10), new THREE.MeshBasicMaterial({ visible: false })); rl.position.y = 2; rl.userData.id = a.id; rl.visible = false; g.add(rl); pickMeshes.push(rl);
-      var n = a.id === 'gold' ? 4 : 3;
+      var n = a.id === 'gold' ? 4 : a.learn ? 1 : 3;
       for (var k = 0; k < n; k++) {
         var hats = ['swordsman', 'heroine', 'bamboohat', 'scholar', 'monk', 'taoist'];
         var p = person({ coat: crewColors[(idx + k * 2) % crewColors.length], hat: hats[(idx + k * 2) % 6], skin: [0xF2C9A0, 0xE0AC7E, 0xC98E63, 0xF6D5B5][(idx + k) % 4] });
         g.add(p);
-        crews.push({ g: p, cx: 0, cz: 0, r: R * (0.62 + (k % 2) * 0.08), ang: k * 2.1 + idx, sp: (0.16 + k * 0.03) * (k % 2 ? -1 : 1), host: g });
+        crews.push({ g: p, cx: 0, cz: 0, r: R * (a.learn ? 0.68 : 0.62 + (k % 2) * 0.08), ang: a.learn ? 2.5 : k * 2.1 + idx, sp: (0.16 + k * 0.03) * (k % 2 ? -1 : 1), host: g });
       }
       if (a.id === 'gold') { var cp = person({ coat: 0x5B6B8A, hat: 'master', scale: 1.15 }); cp.position.set(-1.6, TOP, 2.9); cp.rotation.y = 0.5; g.add(cp); ticks.push(function (t) { cp.position.y = TOP + Math.abs(Math.sin(t * 2)) * 0.05; cp.rotation.y = 0.5 + Math.sin(t * 0.6) * 0.35; }); }
       var anchors = [];
-      for (var h = 0; h < 6; h++) { var an = h * Math.PI / 3 + 0.35; anchors.push(new V3(Math.cos(an) * R * 0.52, TOP + 1.7 + (h % 2) * 0.9 + (a.id === 'gold' ? 0.5 : 0), Math.sin(an) * R * 0.52)); }
-      islands[a.id] = { g: g, a: a, anchors: anchors, label: new V3(a.pos[0], TOP + (a.id === 'gold' ? 4.2 : 3.6), a.pos[1]) };
+      for (var h = 0; h < (a.hot ? a.hot.length : 6); h++) { var an = h * Math.PI / 3 + 0.35; anchors.push(new V3(Math.cos(an) * R * 0.52, TOP + 1.7 + (h % 2) * 0.9 + (a.id === 'gold' ? 0.5 : 0), Math.sin(an) * R * 0.52)); }
+      islands[a.id] = { g: g, a: a, anchors: anchors, label: new V3(a.pos[0], TOP + (a.labelY || (a.id === 'gold' ? 4.2 : 3.6)), a.pos[1]) };
     });
 
     /* ---- 航線與帆船 ---- */
@@ -815,21 +911,28 @@ td .n { display: block; color: var(--ink-soft); font-size: 12.5px; line-height: 
       var drift = ship(1.25); scene.add(drift);
       var st = { x: -20, z: 20, h: 0, tx: -20, tz: 20, sp: 0 };
       function free(x, z, m) { for (var i = 0; i < ASSETS.length; i++) { var a = ASSETS[i], dx = x - a.pos[0], dz = z - a.pos[1]; if (Math.sqrt(dx * dx + dz * dz) < a.R * 1.5 + (m || 2.2)) return false; } return true; }
-      function pick() { for (var n = 0; n < 40; n++) { var x = -30 + Math.random() * 60, z = -24 + Math.random() * 52; if (free(x, z, 3)) { st.tx = x; st.tz = z; return; } } }
+      // 環島航線：沿群島外圍一圈，含綠竹島外海；每個航點帶一點隨機偏移，偶爾掉頭
+      var LOOP = [[-15, 19], [-20, 4], [-17, -13], [-5, -19], [6, -21], [15, -15], [22.5, -5], [28, 3], [25.5, 10], [17, 16], [8, 19], [-3, 21]];
+      var li = 0, ld = 1;
+      function pick() {
+        if (Math.random() < 0.06) ld = -ld;
+        li = (li + ld + LOOP.length) % LOOP.length;
+        var w = LOOP[li]; st.tx = w[0] + (Math.random() - 0.5) * 1.6; st.tz = w[1] + (Math.random() - 0.5) * 1.6;
+      }
       var tag = document.createElement('div'); tag.className = 'lab'; tag.style.cssText = 'pointer-events:none;font-size:12px;padding:3px 9px'; tag.textContent = '洋流號'; $('#labels').appendChild(tag);
       var tp = new V3(); ticks.push(function () { tp.set(st.x, 2.6, st.z); place(tag, tp, mode !== 'home'); });
       pick(); drift.position.set(st.x, 0.05, st.z);
       ticks.push(function (t, dt) {
         dt = Math.min(dt || 0.016, 0.05);
         var dx = st.tx - st.x, dz = st.tz - st.z, d = Math.sqrt(dx * dx + dz * dz);
-        if (d < 1.5) { pick(); dx = st.tx - st.x; dz = st.tz - st.z; d = Math.sqrt(dx * dx + dz * dz) || 1; }
+        if (d < 3) { pick(); dx = st.tx - st.x; dz = st.tz - st.z; d = Math.sqrt(dx * dx + dz * dz) || 1; }
         var want = Math.atan2(dz, dx), diff = want - st.h;
         while (diff > Math.PI) diff -= Math.PI * 2; while (diff < -Math.PI) diff += Math.PI * 2;
         st.h += Math.max(-0.5 * dt, Math.min(0.5 * dt, diff));
         var sp = reduce ? 0 : 2.0, vx = Math.cos(st.h) * sp, vz = Math.sin(st.h) * sp;
         for (var i = 0; i < ASSETS.length; i++) { var a = ASSETS[i], ox = st.x - a.pos[0], oz = st.z - a.pos[1], od = Math.sqrt(ox * ox + oz * oz), lim = a.R * 1.5 + 1.2; if (od < lim && od > 0.01) { vx += ox / od * 2.2 * (lim - od); vz += oz / od * 2.2 * (lim - od); } }
+        var gx = st.x - 30, gz = st.z - 26, gd = Math.hypot(gx, gz); if (gd < 16) { vx += gx / gd * 2.2 * (16 - gd); vz += gz / gd * 2.2 * (16 - gd); } // 右下角岸邊
         st.x += vx * dt; st.z += vz * dt;
-        if (!free(st.x, st.z, 0.4)) pick();
         drift.position.set(st.x, 0.05 + Math.sin(t * 1.3) * 0.07, st.z);
         drift.rotation.y = Math.atan2(-vz, vx); drift.rotation.z = Math.sin(t * 1.1) * 0.05;
       });
@@ -907,25 +1010,25 @@ td .n { display: block; color: var(--ink-soft); font-size: 12.5px; line-height: 
 
     /* ---- 島與島之間的橋（黃金島為樞紐用石板橋，外圍用木橋） ---- */
     (function () {
-      var BR = [['gold', 'bond'], ['gold', 'stock'], ['gold', 'options'], ['gold', 'futures'], ['gold', 'crypto'], ['gold', 'property'], ['bond', 'stock'], ['bond', 'property'], ['options', 'futures']];
+      var BR = [['gold', 'bond'], ['gold', 'stock'], ['gold', 'options'], ['gold', 'futures'], ['gold', 'crypto'], ['gold', 'property'], ['bond', 'stock'], ['bond', 'property'], ['options', 'futures'], ['futures', 'bamboo'], ['crypto', 'bamboo']];
       var stoneM = mat(0xD3CDBD), stoneD = mat(0xA9A392), redM = mat(0xB8332A), pl1 = mat(0x9A6B3C), pl2 = mat(0x84582F);
       var lanM = mat(0xE0443A, { emissive: 0xFF7A3A, emissiveIntensity: 0 }); if (lampMats.indexOf(lanM) < 0) lampMats.push(lanM);
       BR.forEach(function (pr) {
         var A = islands[pr[0]].a, B = islands[pr[1]].a, ax = A.pos[0], az = A.pos[1], dx = B.pos[0] - ax, dz = B.pos[1] - az, len = Math.sqrt(dx * dx + dz * dz), ux = dx / len, uz = dz / len;
-        var s0 = A.R * 0.92, e0 = len - B.R * 0.92, L = e0 - s0, stone = pr[0] === 'gold';
+        var s0 = A.R * 0.92, e0 = len - B.R * 0.92, L = e0 - s0, stone = pr[0] === 'gold', bam = pr[1] === 'bamboo', railM = bam ? mat(0x6AA845) : redM, pa = bam ? mat(0xA9C466) : pl1, pb = bam ? mat(0x8FB552) : pl2;
         var N = Math.max(8, Math.round(L / 0.55)), segL = L / N, wd = stone ? 1.25 : 1.0, hm = stone ? 1.05 : 0.55;
         var grp = new THREE.Group(); grp.position.set(ax + ux * s0, 0, az + uz * s0); grp.rotation.y = Math.atan2(-uz, ux); scene.add(grp);
         function yAt(x) { var u = x / L; return 0.8 + hm * 4 * u * (1 - u); }
         function slope(x) { var u = x / L; return Math.atan(hm * 4 * (1 - 2 * u) / L); }
         for (var i = 0; i < N; i++) {
           var x = (i + 0.5) * segL, y = yAt(x), sl = slope(x);
-          put(grp, Bx(segL * 1.1, stone ? 0.2 : 0.12, wd), stone ? (i % 2 ? stoneM : stoneD) : (i % 2 ? pl1 : pl2), x, y, 0, 0, 0, sl);
+          put(grp, Bx(segL * 1.1, stone ? 0.2 : 0.12, wd), stone ? (i % 2 ? stoneM : stoneD) : (i % 2 ? pa : pb), x, y, 0, 0, 0, sl);
           [-1, 1].forEach(function (sd) {
             var zz = sd * wd / 2;
             if (stone) put(grp, Bx(segL * 1.1, 0.3, 0.12), stoneM, x, y + 0.24, zz, 0, 0, sl);
             else {
-              put(grp, Bx(segL * 1.1, 0.05, 0.05), redM, x, y + 0.5, zz, 0, 0, sl);
-              if (i % 2 === 0) put(grp, Cy(0.045, 0.045, 0.55, 6), redM, x, y + 0.26, zz);
+              put(grp, Bx(segL * 1.1, bam ? 0.08 : 0.05, bam ? 0.08 : 0.05), railM, x, y + 0.5, zz, 0, 0, sl);
+              if (i % 2 === 0) put(grp, Cy(bam ? 0.06 : 0.045, bam ? 0.06 : 0.045, 0.55, 6), railM, x, y + 0.26, zz);
             }
           });
         }
@@ -1025,6 +1128,7 @@ td .n { display: block; color: var(--ink-soft); font-size: 12.5px; line-height: 
     SMAP[0x5DAA55] = [0x6FBE62, 0x5DAA55, 0x8CA84C, 0x7A9A5E];
     SMAP[0x6FAE5B] = [0x80C068, 0x6FAE5B, 0x94AC52, 0x849E66];
     SMAP[0x84BE6A] = [0x94CE78, 0x84BE6A, 0xA4B85A, 0x92AA74];
+    [[0x4FA045, 0x5FB04E, 0x6B9E44, 0x4C9148], [0x66B450, 0x74C25A, 0x86AE4E, 0x62A352], [0x3C8A42, 0x479A4A, 0x558A3E, 0x3A7D44]].forEach(function (c) { SMAP[c[0]] = [c[1], c[0], c[2], c[3]]; });
     var HILLB = [0xA9B8B0, 0x9DB0A8, 0xB4C2B6, 0x8FA39A, 0xC0CCC0];
     var SEA_TINT = [[0xB9D0B0, 0.35], [0x8FB09A, 0.25], [0xC9B58E, 0.4], [0xDDE4EA, 0.45]];
     var SEA_WATER = [0x4FA3A0, 0x3FA0A8, 0x4B9696, 0x4F8E96];
@@ -1175,10 +1279,11 @@ td .n { display: block; color: var(--ink-soft); font-size: 12.5px; line-height: 
 
     /* ---- 鏡頭 ---- */
     var stage = $('#stage'), W = 1, H = 1, portrait = false;
-    var cam = { az: 0.42, el: 0.9, r: 36, fx: 0, fz: 0, fs: 0, ls: 0 };
-    var goal = { az: 0.42, el: 0.9, r: 36, fx: 0, fz: 0, fs: 0, ls: 0 };
+    var HX = 1.6, HZ = -0.7;
+    var cam = { az: 0.42, el: 0.9, r: 36, fx: HX, fz: HZ, fs: 0, ls: 0 };
+    var goal = { az: 0.42, el: 0.9, r: 36, fx: HX, fz: HZ, fs: 0, ls: 0 };
     var mode = 'home';
-    function homeR() { var asp = W / H; return asp < 0.8 ? 78 : asp < 1.25 ? 58 : 46; }
+    function homeR() { var asp = W / H; return asp < 0.8 ? 88 : asp < 1.25 ? 64 : 49; }
     function resize() {
       W = Math.max(1, stage.clientWidth); H = Math.max(1, stage.clientHeight);
       portrait = W < 900;
@@ -1194,7 +1299,7 @@ td .n { display: block; color: var(--ink-soft); font-size: 12.5px; line-height: 
       goal.fs = portrait ? 4.4 : 0; goal.ls = portrait ? 0 : 3.9;
       setHotspots(a);
     }
-    function home() { mode = 'home'; goal.fx = 0; goal.fz = 0; goal.fs = portrait ? 2 : 3.5; goal.ls = 0; goal.r = homeR(); goal.el = 0.9; clearHotspots(); }
+    function home() { mode = 'home'; goal.fx = HX; goal.fz = HZ; goal.fs = portrait ? 2 : 3.5; goal.ls = 0; goal.r = homeR(); goal.el = 0.9; clearHotspots(); }
 
     /* ---- 熱點與標籤 ---- */
     var hotEls = [], hotId = null;
@@ -1202,7 +1307,7 @@ td .n { display: block; color: var(--ink-soft); font-size: 12.5px; line-height: 
     function setHotspots(a) {
       clearHotspots(); hotId = a.id;
       islands[a.id].anchors.forEach(function (p, i) {
-        var b = document.createElement('button'); b.className = 'hs' + (i === 0 ? ' on' : ''); b.innerHTML = '<span class="n">' + (i + 1) + '</span><span class="t">' + HOTL[i] + '</span>';
+        var b = document.createElement('button'); b.className = 'hs' + (i === 0 ? ' on' : ''); b.innerHTML = '<span class="n">' + (i + 1) + '</span><span class="t">' + (a.hot || HOTL)[i] + '</span>';
         b.style.visibility = 'hidden';
         b.addEventListener('click', function (e) { e.stopPropagation(); openSection(i); });
         $('#labels').appendChild(b); hotEls.push({ el: b, p: p, host: islands[a.id].g });
