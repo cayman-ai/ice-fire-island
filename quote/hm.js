@@ -72,8 +72,16 @@
 #hm .dt li{display:flex;justify-content:space-between;gap:5px;font-size:11.5px;padding:2.5px 0;border-bottom:1px solid var(--line)}
 #hm .dt li:last-child{border-bottom:0}
 #hm .dt .who{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#hm .lk:focus:not(:focus-visible){outline:none}
 #hm .u{color:#ff5a5f}#hm .d{color:#30c27a}#hm .f{color:var(--mut)}
-@media(min-width:760px){#hm .wt{display:block}#hm .sh .avg{display:inline}#hm .cells{gap:3px}}
+@media(min-width:760px){
+#hm .bands{height:clamp(620px,78vh,860px)}
+#hm .wt{display:block}#hm .sh .avg{display:inline}#hm .cells{gap:3px}
+#hm .big .nm{font-size:20px}#hm .big .pc{font-size:18px}
+#hm .dt{grid-template-columns:repeat(2,minmax(0,360px));gap:4px 32px}
+#hm .dt li{display:grid;grid-template-columns:1fr 72px 64px;text-align:right}
+#hm .dt li .who{text-align:left}
+}
 `;
 
   let q = {}, built = false, open = false;
