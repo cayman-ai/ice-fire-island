@@ -130,8 +130,20 @@ def set_output(k, v):
     if p: open(p, 'a').write(f'{k}={v}\n')
 
 
+def week_plan(today):
+    """回傳 (今天休市?, 本週今天之後還開市的日子)。"""
+    rest = [today + dt.timedelta(days=k) for k in range(1, 5 - today.weekday())]
+    closed = holidays(today.year) or set()
+    if any(d.year != today.year for d in rest):
+        closed |= holidays(today.year + 1) or set()
+    return today in closed, [d for d in rest if d not in closed]
+
+
 def check_all(today):
     """全歷史核對，不改檔。"""
+    shut, later = week_plan(today)
+    log(f'排程判斷：今天 {today} {"休市" if shut else "開市"}；本週之後還開市的日子 {[d.isoformat() for d in later] or "沒有"}'
+        + ('→ 今天是本週最後交易日' if not shut and not later and today.weekday() < 5 else ''))
     bad = []; n = 0
     px = {r['ym']: r for r in load_csv('fmsrfk.csv')}
     for y in range(2003, today.year + 1):
@@ -185,14 +197,11 @@ def main():
             log('週末，不更新'); set_output('updated', 'false'); return
         if meta['last_date'] == today.isoformat():
             log('今天已更新過'); set_output('updated', 'false'); return
-        rest = [today + dt.timedelta(days=k) for k in range(1, 5 - today.weekday())]
-        closed = holidays(today.year) or set()
-        if any(d.year != today.year for d in rest):
-            closed |= holidays(today.year + 1) or set()
-        if today in closed:
+        shut, later = week_plan(today)
+        if shut:
             log('今天休市'); set_output('updated', 'false'); return
-        if any(d not in closed for d in rest):
-            log('本週之後還有交易日：', [d.isoformat() for d in rest if d not in closed]); set_output('updated', 'false'); return
+        if later:
+            log('本週之後還有交易日：', [d.isoformat() for d in later]); set_output('updated', 'false'); return
         log('今天是本週最後一個交易日，開始更新')
 
     # 1) 月資料：今年和去年用 FMSRFK 重抓，缺的月份（含當月）用日資料算
