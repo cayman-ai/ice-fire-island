@@ -1,7 +1,10 @@
-2026-12-24T02:01:10+08:00 OK
-cache 251 missing 0
+2026-12-24T23:42:52+08:00 OK
+cache 250 missing 1
+day 20261224 codes 2325 ri 88099.85 pi 38040.02
 cache now 251 of 251
-ex events 2930 codes 1725
-beta codes 2348 dropped jumps 31 vm 0.0004588333663672545
-check 0050 [1.032, 0.962, 19.41, 250] 00632R [-1.07, 0.968, 17.6, 250] 00631L [2.305, 0.425, 3325.75, 246] 2330 [0.971, 0.83, 88.6, 250]
-OK 20261223 codes 2348 overseas 228
+  err: pex.org.tw/web/stock/exright/dailyquo/exDailyQ_result.php?l=zh-tw&d=115/01/01&ed=115/12/24 TimeoutError('The read operation timed out')
+  err: pex.org.tw/web/stock/exright/dailyquo/exDailyQ_result.php?l=zh-tw&d=115/01/01&ed=115/12/24 URLError(ConnectionResetError(104, 'Connection reset by peer'))
+ex events 2927 codes 1724
+beta codes 2347 dropped jumps 32 vm 0.0004595999362470916
+check 0050 [1.033, 0.962, 19.46, 250] 00632R [-1.071, 0.968, 17.67, 250] 00631L [2.308, 0.426, 3325.71, 246] 2330 [0.971, 0.83, 88.45, 250]
+OK 20261224 codes 2347 overseas 228
