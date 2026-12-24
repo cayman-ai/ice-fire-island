@@ -1,6 +1,7 @@
 // 國中英文自學題庫：邀請碼加密工具（邀請碼不寫進 repo，用環境變數帶入）
 // 加密：INVITE=邀請碼 node scripts/english-lock.mjs lock 原始檔.html english/index.html
 // 解密：INVITE=邀請碼 node scripts/english-lock.mjs unlock english/index.html 原始檔.html
+// 國文站：加密時多帶 GATE=./chinese-gate.html，輸出到 chinese/index.html
 // 換邀請碼：先用舊碼 unlock，再用新碼 lock。
 import { readFileSync, writeFileSync } from 'node:fs';
 import { gzipSync, gunzipSync } from 'node:zlib';
@@ -24,7 +25,7 @@ if (mode === 'lock') {
   const iv = c.getRandomValues(new Uint8Array(12));
   const data = await c.subtle.encrypt({ name: 'AES-GCM', iv }, await key(salt, ITER), gzipSync(readFileSync(src), { level: 9 }));
   const box = JSON.stringify({ iter: ITER, salt: b64(salt), iv: b64(iv), data: b64(data) });
-  const gate = readFileSync(new URL('./english-gate.html', import.meta.url), 'utf8');
+  const gate = readFileSync(new URL(process.env.GATE || './english-gate.html', import.meta.url), 'utf8');
   writeFileSync(dst, gate.replace('/*BOX*/null', () => box));
 } else {
   const box = JSON.parse(readFileSync(src, 'utf8').match(/const BOX = (\{.*\});/)[1]);
