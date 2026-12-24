@@ -42,7 +42,7 @@ h1{font-size:18px;margin:0;font-weight:900;letter-spacing:.02em}
 .bar:nth-child(2n){border-right:0}
 .score .bar:last-child{border-right:4px double var(--edge)}
 .ch{font-family:Rubik,sans-serif;font-weight:700;color:var(--hi);font-size:14px}
-.nt{display:flex;flex-wrap:wrap;align-items:flex-start;gap:2px 6px;margin-top:10px;font-family:Rubik,sans-serif;font-size:21px;line-height:1}
+.nt{display:flex;flex-wrap:wrap;align-items:flex-start;gap:16px 6px;margin-top:22px;font-family:Rubik,sans-serif;font-size:21px;line-height:1}
 .beam{display:inline-flex;gap:3px;border-bottom:2px solid currentColor;padding-bottom:3px}
 .n{position:relative;display:inline-flex;align-items:baseline;gap:5px;padding:4px 3px 6px;border-radius:7px;transition:background .08s}
 .n i{font-style:normal;font-size:12px;margin-right:-3px}
@@ -50,6 +50,10 @@ h1{font-size:18px;margin:0;font-weight:900;letter-spacing:.02em}
 .n.u::before{top:-4px;transform:translateX(calc(-50% + var(--ox,0px)))}
 .n.l::after{bottom:-3px;transform:translateX(calc(-50% + var(--ox,0px)))}
 .n s{text-decoration:none;opacity:.8}
+.n .tq{position:absolute;bottom:calc(100% + 7px);left:50%;transform:translateX(-50%);font:700 11px/1 Rubik,"Noto Sans TC",sans-serif;color:var(--hi);white-space:nowrap;pointer-events:none}
+.n .tq.lg{left:-.32em}
+.n .arc{position:absolute;bottom:calc(100% + 1px);left:-.78em;width:1.08em;height:6px;border:1.5px solid var(--hi);border-bottom:0;border-radius:50% 50% 0 0/100% 100% 0 0;pointer-events:none}
+.n.u .tq{bottom:calc(100% + 10px)}.n.u .arc{bottom:calc(100% + 4px)}
 .n.on{background:var(--hi);color:var(--hiInk)}
 .beam .n{padding-bottom:2px}
 .ctrls{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center}
@@ -144,7 +148,9 @@ footer{padding:10px 0 40px}
       <button id="play" class="play">▶ 播放</button>
       <button id="loop" class="tog" aria-pressed="false">循環播放</button>
       <button id="mode" class="tog">換成小調</button>
+      <button id="tech" class="tog" aria-pressed="true">吉他技巧</button>
     </div>
+    <p class="tip" id="techTip">H 搥弦、P 勾弦：彈完前一個音，這個音不再撥弦。B½／B全：先按低半音／全音的格子，推弦推到寫的這個音。</p>
     <div class="tempo">
       <label for="tempo" style="font-size:14px">速度</label>
       <input type="range" id="tempo" min="60" max="140" step="1" value="92">
@@ -261,7 +267,7 @@ let saved = [];
   }
 }
 const saveAll = () => put(STORE, { items: saved });
-const ui = Object.assign({ adv: false, tab: '', loop: false, acc: true, timbre: 'piano', key: '', mood: '', scale: '', rLevel: 'easy', rTempo: 72, rLoop: false, rBeat: 'drum', tonic: '' }, load(UI) || {});
+const ui = Object.assign({ adv: false, tab: '', loop: false, acc: true, timbre: 'piano', key: '', mood: '', scale: '', rLevel: 'easy', rTempo: 72, rLoop: false, rBeat: 'drum', tonic: '', tech: true }, load(UI) || {});
 if (!ui.tab) ui.tab = ui.adv ? 'adv' : 'basic';
 if (!['piano', 'box', 'guitar', 'synth'].includes(ui.timbre)) ui.timbre = 'piano';
 if (!M.RHYTHMS[ui.rLevel]) ui.rLevel = 'easy';
@@ -278,20 +284,27 @@ $('selMood').innerHTML = '<option value="">隨機</option>' + M.MOOD_IDS.map(id 
 
 // ---------- 畫面：旋律 ----------
 let noteEls = [];
-function noteHtml(l, b, idx) {
+const TQ_TITLE = { h: '搥弦', p: '勾弦', b: '推弦' };
+function tqHtml(tq, bf) {
+  if (tq === 'h' || tq === 'p') return `<span class="arc"></span><b class="tq lg">${tq.toUpperCase()}</b>`;
+  if (tq === 'b') return `<b class="tq">B${bf === 2 ? '全' : '½'}</b>`;
+  return '';
+}
+function noteHtml(l, b, idx, tq, bf) {
   const cls = 'n' + (l.oct > 0 ? ' u' : '') + (l.oct < 0 ? ' l' : '');
   const ox = l.acc ? 'style="--ox:5px"' : '';
   let tail = '';
   if (b === 1.5) tail = '<s>·</s>';
   if (b >= 2) tail = (l.rest ? '<s>0</s>' : '<s>–</s>').repeat(b - 1);
-  return `<span class="${cls}" ${ox} data-i="${idx}">${l.acc ? `<i>${l.acc}</i>` : ''}${l.num}${tail}</span>`;
+  const tt = tq ? ` title="${TQ_TITLE[tq]}"` : '';
+  return `<span class="${cls}" ${ox} data-i="${idx}"${tt}>${tqHtml(tq, bf)}${l.acc ? `<i>${l.acc}</i>` : ''}${l.num}${tail}</span>`;
 }
 function render() {
   let idx = 0;
   $('score').innerHTML = cur.bars.map(bar => {
     let html = '', run = '';
     bar.n.forEach(n => {
-      const h = noteHtml(M.labelN(cur, n, bar), n.b, idx++);
+      const h = noteHtml(M.labelN(cur, n, bar), n.b, idx++, n.tq, n.bf);
       if (n.b === .5) run += h; else { if (run) { html += `<span class="beam">${run}</span>`; run = ''; } html += h; }
     });
     if (run) html += `<span class="beam">${run}</span>`;
@@ -305,6 +318,8 @@ function render() {
   $('tempoV').textContent = '♩=' + cur.tempo;
   const partner = cur.sc && M.SCALE_DEFS[cur.sc] ? M.SCALE_DEFS[M.SCALE_DEFS[cur.sc].partner].name : (cur.mode === 'major' ? '小調' : '大調');
   $('mode').textContent = '換成' + partner;
+  $('tech').setAttribute('aria-pressed', ui.tech);
+  $('techTip').hidden = !M.hasTechniques(cur);
   const h = M.halfSize(cur), n = cur.bars.length;
   $('re1').textContent = `只重生第 1～${Math.min(h, n)} 小節`;
   $('re2').textContent = n > h ? `只重生第 ${h + 1}～${n} 小節` : '補上第 5～8 小節';
@@ -371,7 +386,7 @@ function noiseBuf() {
   if (!noise) { noise = ctx.createBuffer(1, Math.floor(ctx.sampleRate * .4), ctx.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
   return noise;
 }
-function voice(out, midi, t, dur, kind, vel) {
+function voice(out, midi, t, dur, kind, vel, pb) {
   const g = ctx.createGain(); g.connect(out);
   const oscs = [];
   const osc = (type, f, gain) => { const o = ctx.createOscillator(); o.type = type; o.frequency.value = f; const og = ctx.createGain(); og.gain.value = gain; o.connect(og); return { o, og }; };
@@ -436,13 +451,39 @@ function voice(out, midi, t, dur, kind, vel) {
     g.gain.setTargetAtTime(0, t + dur, .1);
     end = t + dur + .7;
   }
+  if (pb && pb.length) {
+    // 搥弦、勾弦：同一個聲音直接換音高（不重新撥弦）；推弦：音高滑上去
+    const SUS = { guitar: [0, .45], box: [0, .32], synth: [.5, .2] }[kind] || [.25, .3];
+    oscs.forEach(o => {
+      let c = 0; o.detune.setValueAtTime(0, t);
+      pb.forEach(x => {
+        if (x.glide) { o.detune.setValueAtTime(c, x.at); o.detune.linearRampToValueAtTime(x.cents, x.at + x.glide); }
+        else o.detune.setValueAtTime(x.cents, x.at);
+        c = x.cents;
+      });
+    });
+    pb.forEach(x => {
+      if (!x.art || x.at >= t + dur) return;
+      const lift = x.art === 'h' ? vel * .55 : vel * .4;
+      g.gain.setTargetAtTime(lift, x.at, .008);
+      g.gain.setTargetAtTime(vel * SUS[0], x.at + .03, SUS[1]);
+    });
+  }
   oscs.forEach(o => { o.start(t); o.stop(end); });
 }
 
 // 通用播放器：旋律、音階示範共用
 function schedulePass(start) {
   const kind = ui.timbre, ev = P.ev, spb = P.spb;
-  ev.mel.forEach(n => voice(P.out, n.midi, start + n.t * spb, n.b * spb * .95, kind, .5));
+  const groups = [];
+  ev.mel.forEach(n => {
+    const g = groups[groups.length - 1];
+    if (n.leg && g && Math.abs(g.end - n.t) < 1e-9) { g.pb.push({ at: start + n.t * spb, cents: (n.midi - g.base) * 100, art: n.leg }); g.end = n.t + n.b; return; }
+    const base = n.bend ? n.midi - n.bend : n.midi, pb = [];
+    if (n.bend) pb.push({ at: start + n.t * spb + .04, cents: n.bend * 100, glide: Math.min(.22, n.b * spb * .35) });
+    groups.push({ t: n.t, end: n.t + n.b, base, pb });
+  });
+  groups.forEach(g => voice(P.out, g.base, start + g.t * spb, (g.end - g.t) * spb * .95, kind, .5, g.pb));
   ev.acc.forEach(n => voice(P.out, n.midi, start + n.t * spb, n.b * spb * .95, n.bass ? (kind === 'box' ? 'piano' : kind) : (kind === 'synth' ? 'piano' : kind), n.bass ? .28 : .13));
   P.starts.push(start);
 }
@@ -512,7 +553,9 @@ $('gen').onclick = () => {
     const scale = ui.scale === 'any' ? basicScale() : (ui.scale || null);
     opts = { key: ui.key || null, mood: ui.mood || null, scale };
   } else opts = { scale: basicScale() };
-  setCur(M.generate(opts), null, true);
+  let m = M.generate(opts);
+  if (ui.tech) m = M.addTechniques(m);
+  setCur(m, null, true);
   say('msg', '');
 };
 $('play').onclick = () => { if (P && P.btn === $('play')) stopAll(); else play(); };
@@ -520,8 +563,21 @@ $('loop').onclick = () => { ui.loop = !ui.loop; saveUi(); $('loop').setAttribute
 $('mode').onclick = () => setCur(M.switchMode(cur), null, true);
 $('tempo').oninput = (e) => { cur.tempo = +e.target.value; $('tempoV').textContent = '♩=' + cur.tempo; };
 $('tempo').onchange = () => { render(); snapshot(); restartIfPlaying(); };
-$('re1').onclick = () => setCur(M.regenHalf(cur, 0), null, true);
-$('re2').onclick = () => setCur(M.regenHalf(cur, 1), null, true);
+function regen(half) {
+  const h = M.halfSize(cur);
+  let m = M.regenHalf(cur, half);
+  if (ui.tech) { const idx = []; for (let i = half === 0 ? 0 : h; i < (half === 0 ? h : m.bars.length); i++) idx.push(i); m = M.addTechniques(m, null, idx); }
+  setCur(m, null, true);
+}
+$('re1').onclick = () => regen(0);
+$('re2').onclick = () => regen(1);
+$('tech').onclick = () => {
+  ui.tech = !ui.tech; saveUi();
+  const m = ui.tech ? (M.hasTechniques(cur) ? cur : M.addTechniques(cur)) : M.stripTechniques(cur);
+  const changed = JSON.stringify(m) !== JSON.stringify(cur);
+  setCur(m, changed ? null : curId, false);
+  restartIfPlaying();
+};
 $('tabA').onclick = () => setTab('adv');
 $('tabB').onclick = () => setTab('basic');
 $('tabR').onclick = () => setTab('rhythm');

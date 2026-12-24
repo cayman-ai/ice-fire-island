@@ -309,7 +309,7 @@
   const PENT_CHORD = { toMinor: { 4: 6, 1: 3 }, toMajor: { 6: 4, 5: 5 } };
   function switchMode(m) {
     const o = clone(m);
-    if (!m.sc || !SCALE_DEFS[m.sc]) { o.mode = m.mode === 'major' ? 'minor' : 'major'; return o; }
+    if (!m.sc || !SCALE_DEFS[m.sc]) { o.mode = m.mode === 'major' ? 'minor' : 'major'; return cleanTechniques(o); }
     const to = SCALE_DEFS[m.sc].partner, def = SCALE_DEFS[to];
     o.sc = to; o.mode = def.mode;
     const pool = scalePool(o);
@@ -322,11 +322,74 @@
         const s = nSemi(m, n, bar);
         let best = pool[0];
         for (const p of pool) if (Math.abs(p.s - s) < Math.abs(best.s - s) || (Math.abs(p.s - s) === Math.abs(best.s - s) && p.s < best.s)) best = p;
-        return Object.assign(poolNote(best), { b: n.b });
+        const r = Object.assign(poolNote(best), { b: n.b });
+        if (n.tq) { r.tq = n.tq; if (n.bf) r.bf = n.bf; }
+        return r;
       });
       return nb;
     });
+    return cleanTechniques(o);
+  }
+
+
+  // ---- 吉他技巧：搥弦(h)、勾弦(p)、推弦(b) ----
+  // 搥弦、勾弦標在「第二個音」上：前一個音撥弦，這個音不再撥弦。推弦標在推到的音上，bf 是推多少（1＝半音、2＝全音）。
+  const TECHS = { h: '搥弦', p: '勾弦', b: '推弦' };
+  function scalePcs(m) {
+    if (m.sc && SCALE_DEFS[m.sc]) return scalePool(m).map(p => mod(p.s, 12));
+    return SCALES[m.mode].map(x => x);
+  }
+  function legOk(m, bar, i) {
+    const n = bar.n[i], pv = bar.n[i - 1];
+    if (!n || !pv || n.r || pv.r || pv.b > 1) return 0;
+    const diff = nSemi(m, n, bar) - nSemi(m, pv, bar);
+    if (diff >= 1 && diff <= 3) return 'h';
+    if (diff <= -1 && diff >= -3) return 'p';
+    return 0;
+  }
+  function stripTechniques(m) {
+    const o = clone(m);
+    o.bars.forEach(bar => bar.n.forEach(n => { delete n.tq; delete n.bf; }));
     return o;
+  }
+  function cleanTechniques(m) {
+    m.bars.forEach(bar => bar.n.forEach((n, i) => {
+      if (n.r) { delete n.tq; delete n.bf; return; }
+      if (n.tq === 'h' || n.tq === 'p') {
+        const pv = bar.n[i - 1];
+        if (legOk(m, bar, i) !== n.tq || (pv && pv.tq)) delete n.tq;
+        delete n.bf;
+      } else if (n.tq === 'b') { if (n.bf !== 1 && n.bf !== 2) n.bf = 1; }
+      else { delete n.tq; delete n.bf; }
+    }));
+    return m;
+  }
+  function hasTechniques(m) { return m.bars.some(bar => bar.n.some(n => n.tq)); }
+  // which：要加技巧的小節編號；不給就是全部（會先清掉原有的）
+  function addTechniques(m, rng, which) {
+    rng = rng || Math.random;
+    const o = which ? clone(m) : stripTechniques(m);
+    const idx = which || o.bars.map((_, i) => i);
+    const pcs = scalePcs(o), blues = !!(o.sc && SCALE_DEFS[o.sc] && SCALE_DEFS[o.sc].blues);
+    const lastBar = o.bars.length - 1;
+    idx.forEach(bi => {
+      const bar = o.bars[bi]; if (!bar) return;
+      let legs = 0, bends = 0;
+      bar.n.forEach(n => { delete n.tq; delete n.bf; });
+      bar.n.forEach((n, i) => {
+        if (n.r) return;
+        const pv = bar.n[i - 1];
+        const lg = legOk(o, bar, i);
+        if (lg && !(pv && pv.tq) && legs < 2 && rng() < 0.35) { n.tq = lg; legs++; return; }
+        const isLast = bi === lastBar && i === bar.n.length - 1;
+        if (n.b >= 1 && !isLast && bends < 1 && rng() < (blues ? 0.3 : 0.15)) {
+          const s = nSemi(o, n, bar);
+          const whole = pcs.indexOf(mod(s - 2, 12)) >= 0 && pcs.indexOf(mod(s, 12)) >= 0;
+          n.tq = 'b'; n.bf = whole && rng() < 0.7 ? 2 : 1; bends++;
+        }
+      });
+    });
+    return cleanTechniques(o);
   }
 
   // ---- 音階示範 ----
@@ -355,7 +418,13 @@
     let t = 0, i = 0;
     m.bars.forEach((bar, bi) => {
       bar.n.forEach(n => {
-        if (!n.r) mel.push({ i, bar: bi, t, b: n.b, midi: base + nSemi(m, n, bar) });
+        if (!n.r) {
+          const e = { i, bar: bi, t, b: n.b, midi: base + nSemi(m, n, bar) };
+          const pv = mel[mel.length - 1];
+          if ((n.tq === 'h' || n.tq === 'p') && pv && pv.bar === bi && Math.abs(pv.t + pv.b - t) < 1e-9) e.leg = n.tq;
+          if (n.tq === 'b') e.bend = n.bf === 2 ? 2 : 1;
+          mel.push(e);
+        }
         i++; t += n.b;
       });
     });
@@ -387,7 +456,7 @@
   // ---- 簡譜文字 ----
   function noteText(m, n, bar) {
     const l = labelN(m, n, bar);
-    let s = l.acc + l.num;
+    let s = (n.tq === 'h' ? 'H' : n.tq === 'p' ? 'P' : n.tq === 'b' ? (n.bf === 2 ? 'B全' : 'B½') : '') + l.acc + l.num;
     if (l.oct > 0) s += '\u0307'.repeat(l.oct);
     if (l.oct < 0) s += '\u0323'.repeat(-l.oct);
     if (n.b === .5) s += '_';
@@ -414,6 +483,7 @@
       lines.push('| ' + part.map(b => barText(m, b)).join(' | ') + ' |');
     }
     lines.push('和弦：' + m.bars.map(b => chordName(m, b)).join(' '));
+    if (hasTechniques(m)) lines.push('H＝搥弦　P＝勾弦　B½／B全＝推弦推半音／全音（寫的是推到的音）');
     return lines.join('\n');
   }
 
@@ -477,6 +547,8 @@
         if (!Number.isInteger(x.d) || x.d < -14 || x.d > 21) return null;
         if (x.a !== undefined && [-1, 0, 1].indexOf(x.a) < 0) return null;
         const o = { d: x.d, b: x.b }; if (x.a) o.a = x.a;
+        if (x.tq === 'h' || x.tq === 'p') o.tq = x.tq;
+        else if (x.tq === 'b') { o.tq = 'b'; o.bf = x.bf === 2 ? 2 : 1; }
         n.push(o); sum += x.b;
       }
       if (sum !== 4) return null;
@@ -487,7 +559,7 @@
     const out = { v: 1, key: m.key, mode: m.mode, tempo, bars };
     if (m.sc) out.sc = m.sc;
     if (MOODS[m.mood]) out.mood = m.mood;
-    return out;
+    return cleanTechniques(out);
   }
   function b64e(s) {
     const bytes = new TextEncoder().encode(s); let bin = '';
@@ -538,6 +610,7 @@
     semi, nSemi, labelN, barTones, chordName, keyName, tonicMidi, scalePool, halfSize,
     generate, regenHalf, switchMode, scaleDemo, events, toText, barText,
     pickRhythm, onsets, judge,
+    TECHS, addTechniques, stripTechniques, cleanTechniques, hasTechniques,
     validMelody, exportList, importText, clone
   };
   root.Music = api;
