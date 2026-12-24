@@ -63,13 +63,16 @@
 #hm .chs{flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;min-width:0}
 #hm .ch{font-size:11px;font-weight:700;border-radius:8px;padding:3px 4px;text-align:center;white-space:nowrap;color:#fff;overflow:hidden}
 #hm .ch small{display:block;font-size:10px;opacity:.85;font-weight:600}
+#hm .ch i{font-style:normal}#hm .ch .sp{display:none}#hm .ch .pt{display:block}
 #hm .tools{display:flex;align-items:center;gap:8px;padding-top:4px}
 #hm .tools .nt{flex:1;font-size:10px;color:var(--mut);line-height:1.4}
 #hm .lk{background:none;border:0;color:var(--gold);font-size:12px;font-weight:700;padding:4px 2px;min-height:32px;white-space:nowrap;font-family:inherit;cursor:pointer}
 #hm .dt{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;padding-top:6px}
 #hm .dt h3{font-size:12px;margin:0 0 3px}
 #hm .dt ol{list-style:none;margin:0;padding:0}
-#hm .dt li{display:flex;justify-content:space-between;gap:5px;font-size:11.5px;padding:2.5px 0;border-bottom:1px solid var(--line)}
+#hm .dt li{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:6px;text-align:right;font-size:11px;padding:2.5px 0;border-bottom:1px solid var(--line)}
+#hm .dt li .who{text-align:left}
+#hm .dt .hd{color:var(--mut);font-size:10px;border-bottom:1px solid var(--line)}
 #hm .dt li:last-child{border-bottom:0}
 #hm .dt .who{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #hm .lk:focus:not(:focus-visible){outline:none}
@@ -77,14 +80,19 @@
 @media(min-width:760px){
 #hm .bands{height:clamp(620px,78vh,860px)}
 #hm .wt{display:block}#hm .sh .avg{display:inline}#hm .cells{gap:3px}
+#hm .ch .sp{display:inline}#hm .ch .pt{display:inline}
 #hm .big .nm{font-size:20px}#hm .big .pc{font-size:18px}
 #hm .dt{grid-template-columns:repeat(2,minmax(0,360px));gap:4px 32px}
-#hm .dt li{display:grid;grid-template-columns:1fr 72px 64px;text-align:right}
-#hm .dt li .who{text-align:left}
+#hm .dt li{grid-template-columns:minmax(0,1fr) 64px 64px 60px;font-size:11.5px}
 }
 `;
 
-  let q = {}, built = false, open = false;
+  let q = {}, built = false, open = false, prev = null;
+  let TW = null, TWD = ''; // 占大盤比重（期交所，taiex-w.json，GitHub Actions 每天檢查更新）
+  function loadTW() {
+    const d = new Date(); const k = d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+    fetch('taiex-w.json?d=' + k).then((r) => r.json()).then((j) => { TW = j.w || null; TWD = j.date || ''; if (built) { const n = document.getElementById('hmTwd'); if (n) n.textContent = TWD; paint(); } }).catch(() => {});
+  }
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const fp = (p) => (p > 0 ? '+' : '') + p.toFixed(2) + '%';
   const dc = (p) => p > 0.005 ? 'u' : p < -0.005 ? 'd' : 'f';
@@ -121,8 +129,8 @@
     h += `</div><section class="mv">
       <div class="mr"><span class="mt u">誰在拉</span><div class="chs" id="hmPull"></div></div>
       <div class="mr"><span class="mt d">誰在跌</span><div class="chs" id="hmDrag"></div></div>
-      <div class="dt" id="hmDt" hidden><div><h3 class="u">拉抬前 10 名</h3><ol id="hmPullL"></ol></div><div><h3 class="d">拖累前 10 名</h3><ol id="hmDragL"></ol></div></div>
-      <div class="tools"><p class="nt">紅漲綠跌 · 貢獻＝權重×漲跌幅（百分點）· 成分股權重 ${WDATE}（元大投信）· 點格子開料敵機先</p><button type="button" class="lk" id="hmExp">展開前 10 名</button></div>
+      <div class="dt" id="hmDt" hidden><div><h3 class="u">拉抬大盤前 10 名</h3><ol id="hmPullL"></ol></div><div><h3 class="d">拖累大盤前 10 名</h3><ol id="hmDragL"></ol></div></div>
+      <div class="tools"><p class="nt">「誰在拉／誰在跌」和前 10 名看的是對大盤（加權指數）的貢獻，顯示成「台積電 +2.42%｜大盤 +1.07%・+397 點」：大盤％＝占大盤市值比重 × 漲跌幅，點數＝昨收指數 × 大盤％。占大盤比重來自<a href="https://www.taifex.com.tw/cht/9/futuresQADetail" target="_blank" rel="noopener" style="color:var(--mut)">期交所</a>（資料日 <span id="hmTwd">${TWD || '—'}</span>，每月月底更新），之後股價變動會讓實際比重略有不同，點數為接近值。格子大小與產業分區用 0050 權重（元大投信 ${WDATE}）。紅漲綠跌・點格子開料敵機先。</p><button type="button" class="lk" id="hmExp">展開前 10 名</button></div>
     </section>`;
     el.innerHTML = h;
     document.getElementById('hmExp').onclick = () => {
@@ -147,12 +155,18 @@
       const el = document.querySelector(`#hm [data-avg="${s.name}"]`);
       if (el && ws) { const a = acc / ws; el.textContent = fp(a); el.className = 'avg ' + dc(a); }
     }));
-    const rows = STOCKS.map((s) => { const v = q[s.c]; return { c: s.c, n: s.n, pct: v ? v.pct : null, k: v && v.pct != null ? s.w * v.pct / 100 : null }; })
-      .filter((r) => r.k != null).sort((a, b) => b.k - a.k);
-    const pull = rows.slice(0, 10), drag = rows.slice(-10).reverse();
-    const kk = (v) => (v > 0 ? '+' : '') + v.toFixed(3);
-    const chips = (l) => l.slice(0, 3).map((r) => `<span class="ch" style="background:${heat(r.pct)}">${esc(r.n)} ${fp(r.pct)}<small>貢獻 ${kk(r.k)}</small></span>`).join('');
-    const items = (l) => l.map((r) => `<li><span class="who">${esc(r.n)}</span><span class="${dc(r.pct)}">${fp(r.pct)}</span><span>${kk(r.k)}</span></li>`).join('');
+    /* 對大盤的貢獻：k＝占大盤比重×漲跌幅（%），pt＝昨收指數×k（點） */
+    const rows = STOCKS.map((s) => {
+      const v = q[s.c], w = TW && TW[s.c];
+      const k = v && v.pct != null && w != null ? w * v.pct / 100 : null;
+      return { c: s.c, n: s.n, pct: v ? v.pct : null, k: k, pt: k != null && prev ? prev * k / 100 : null };
+    }).filter((r) => r.k != null).sort((a, b) => b.k - a.k);
+    const pull = rows.slice(0, 10).filter((r) => r.k > 0), drag = rows.slice(-10).reverse().filter((r) => r.k < 0);
+    const kk = (v) => (v > 0 ? '+' : '') + (Math.abs(v) >= 0.1 ? v.toFixed(2) : v.toFixed(3)) + '%';
+    const pp = (v) => v == null ? '—' : (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(Math.abs(v) >= 10 ? 0 : 1) + ' 點';
+    const chips = (l) => l.slice(0, 3).map((r) => `<span class="ch" style="background:${heat(r.pct)}">${esc(r.n)} ${fp(r.pct)}<small>大盤 ${kk(r.k)}<i class="sp">・</i><i class="pt">${pp(r.pt)}</i></small></span>`).join('') || `<span class="nt" style="font-size:10.5px;color:var(--mut)">${TW ? '目前沒有' : '大盤比重載入中…'}</span>`;
+    const head = '<li class="hd"><span class="who">股票</span><span>漲跌</span><span>大盤</span><span>點數</span></li>';
+    const items = (l) => head + l.map((r) => `<li><span class="who">${esc(r.n)}</span><span class="${dc(r.pct)}">${fp(r.pct)}</span><span>${kk(r.k)}</span><span>${pp(r.pt)}</span></li>`).join('');
     document.getElementById('hmPull').innerHTML = chips(pull);
     document.getElementById('hmDrag').innerHTML = chips(drag);
     document.getElementById('hmPullL').innerHTML = items(pull);
@@ -162,8 +176,10 @@
   window.HM = {
     /* GAS 自選一次最多 40 檔：拆兩批 */
     codes() { const c = STOCKS.map((s) => s.c); const h = Math.ceil(c.length / 2); return [c.slice(0, h).join(','), c.slice(h).join(',')]; },
-    show() { if (!built) build(); },
+    show() { if (!TW) loadTW(); if (!built) build(); },
     quotes(list) {
+      const i = list[0] && list[0].idx;
+      if (i && i.p != null && i.chg != null) prev = i.p - i.chg;
       list.forEach((d) => (d && d.groups || []).forEach((g) => (g.items || []).forEach((x) => {
         if (x.pct != null || !q[x.c]) q[x.c] = { pct: x.pct, p: x.p };
       })));
