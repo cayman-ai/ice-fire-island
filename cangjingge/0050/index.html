@@ -60,10 +60,13 @@ table{width:100%;border-collapse:collapse}
 .cmp th,.cmp td{padding:7px 4px;text-align:right;border-bottom:1px solid var(--line);font-size:14px}
 .cmp thead th{font-size:12px;color:var(--muted);font-weight:500;vertical-align:bottom;line-height:1.3}
 .cmp th:first-child,.cmp td:first-child{text-align:left;padding-left:0}
-.cmp tr.g td{padding-top:12px;border-bottom:0;font:700 14px/1.4 "Noto Serif TC",serif;color:var(--gold);text-align:left}
+.cmp tr.solo td{padding-top:12px}.cmp tr.g td{padding-top:12px;border-bottom:0;font:700 14px/1.4 "Noto Serif TC",serif;color:var(--gold);text-align:left}
 .cmp tr.g td .shi{display:inline-block;font:700 11.5px/1 "Noto Sans TC",sans-serif;color:var(--sealInk);background:var(--seal);border-radius:3px;padding:3px 5px;margin-right:6px;vertical-align:2px}
 .cmp tr.g td em{font-style:normal;font:400 12px "Noto Sans TC",sans-serif;color:var(--muted)}
-.cmp td.v{color:var(--ink);font-size:13.5px}
+.cmp td{white-space:nowrap}.cmp td.v{color:var(--ink);font-size:13.5px;white-space:normal}
+.cmp td.v.one{font:700 14px/1.4 "Noto Serif TC",serif;color:var(--gold)}
+.cmp td.v.one .shi{display:inline-block;font:700 11.5px/1 "Noto Sans TC",sans-serif;color:var(--sealInk);background:var(--seal);border-radius:3px;padding:3px 5px;margin-right:6px;vertical-align:2px}
+.cmp td.v.one em{display:block;font-style:normal;font:400 12px "Noto Sans TC",sans-serif;color:var(--muted)}
 .cmp td.v .sw{display:inline-block;width:16px;height:0;border-top:2px solid;margin-right:6px;vertical-align:4px}
 .cmp .neg{color:#f0a49a}
 .cmp .mark{display:inline-block;font:700 10.5px/1 "Noto Serif TC",serif;background:var(--gold);color:#1f1309;border-radius:3px;padding:2px 3px;margin-left:3px;vertical-align:1px}
@@ -144,7 +147,7 @@ footer .warn{font:700 15px "LXGW WenKai TC",serif;color:var(--ink);letter-spacin
       </tr></thead>
       <tbody></tbody>
     </table>
-    <p class="note"><span class="mark" style="font-size:10.5px">魁</span> 年化最高　<span class="mark">穩</span> 最大回撤最小。各欄意思收在卷末「心法」。</p>
+    <p class="note"><span class="mark">魁</span> 年化最高　<span class="mark">穩</span> 最大回撤最小。各欄意思收在卷末「心法」。</p>
   </section>
 
   <section class="scroll" aria-labelledby="c2">
@@ -245,7 +248,7 @@ const GROUPS = [
 // 依招式分色（暗色底已驗證的 8 色），同一式不同參數用實線／虛線／點線區分
 const COLOR = { '1': '#338ced', '2': '#e76624', '3': '#00a888', '4': '#d28e05', '5': '#e24d8b', '7': '#0aac23', '8': '#9887ef', 'L': '#eb6263' };
 const DASH = [[], [7, 4], [2, 3]];
-const DEFAULT_ON = ['1', '2-50', '3-50', '4c', '5b', '7', '8-55'];
+const DEFAULT_ON = ['1', '2-50', '4c', '7', '8-55'];
 const EVENTS = [['2008-11', '金融海嘯'], ['2020-03', '疫情'], ['2022-10', '升息']];
 
 const $ = (s) => document.querySelector(s);
@@ -253,7 +256,7 @@ const fmtInt = (n) => n.toLocaleString('zh-TW');
 const fmtPct = (n, d = 1) => (n > 0 ? '+' : '') + n.toFixed(d) + '%';
 const wan = (n, d = 0) => (n / 1e4).toLocaleString('zh-TW', { minimumFractionDigits: d, maximumFractionDigits: d }) + '萬';
 let D, BY = {}, STYLE = {}, on = new Set(DEFAULT_ON), mode = 'val';
-try { const s = JSON.parse(localStorage.getItem('cjg0050.on') || 'null'); if (Array.isArray(s) && s.length) on = new Set(s); } catch (e) {}
+try { const s = JSON.parse(localStorage.getItem('cjg0050.on2') || 'null'); if (Array.isArray(s) && s.length) on = new Set(s); } catch (e) {}
 
 fetch('data.json', { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(init).catch((e) => {
   $('#upd').textContent = ''; $('#verdict').textContent = '秘笈讀取失敗，請重新整理。';
@@ -289,7 +292,7 @@ function table() {
   const ms = D.methods.filter((m) => m.id !== 'lump');
   const top = Math.max(...ms.map((m) => m.irr)), calm = Math.max(...ms.map((m) => m.mdd));
   const neg = (v, d) => `<span class="${v < 0 ? 'neg' : ''}">${v.toFixed(d)}%</span>`;
-  const row = (m, label) => `<tr data-id="${m.id}"><td class="v"><span class="sw" style="color:${STYLE[m.id].color};border-top-style:${['solid', 'dashed', 'dotted'][DASH.indexOf(STYLE[m.id].dash)]}"></span>${label}</td>
+  const row = (m, label, one) => `<tr data-id="${m.id}"${one ? ' class="solo"' : ''}><td class="v${one ? ' one' : ''}"><span class="sw" style="color:${STYLE[m.id].color};border-top-style:${['solid', 'dashed', 'dotted'][DASH.indexOf(STYLE[m.id].dash)]}"></span>${label}</td>
     <td class="risk">${m.irr.toFixed(2)}%${m.irr === top && m.id !== 'lump' ? '<span class="mark">魁</span>' : ''}</td>
     <td class="risk">${neg(m.mdd, 1)}${m.mdd === calm && m.id !== 'lump' ? '<span class="mark">穩</span>' : ''}</td>
     <td class="risk">${neg(m.worst, 1)}</td>
@@ -297,8 +300,9 @@ function table() {
   let h = '';
   GROUPS.forEach((G) => {
     const one = G.vars.length === 1;
+    if (one) { h += row(BY[G.vars[0][0]], `<span class="shi">${G.shi}</span>${G.title}${G.note ? '<em>' + G.note + '</em>' : ''}`, true); return; }
     h += `<tr class="g"><td colspan="7"><span class="shi">${G.shi}</span>${G.title}${G.note ? ' <em>' + G.note + '</em>' : ''}</td></tr>`;
-    G.vars.forEach(([id, sub]) => (h += row(BY[id], one ? '　' : sub)));
+    G.vars.forEach(([id, sub]) => (h += row(BY[id], sub)));
   });
   $('#cmp tbody').innerHTML = h;
   document.querySelectorAll('.seg.mobile button').forEach((b) => b.addEventListener('click', () => {
@@ -327,7 +331,7 @@ function chips() {
     b.addEventListener('click', () => {
       on.has(id) ? on.delete(id) : on.add(id);
       b.setAttribute('aria-pressed', on.has(id));
-      try { localStorage.setItem('cjg0050.on', JSON.stringify([...on])); } catch (e) {}
+      try { localStorage.setItem('cjg0050.on2', JSON.stringify([...on])); } catch (e) {}
       drawAll();
     });
     box.appendChild(b);
@@ -396,7 +400,9 @@ function draw(C) {
     g.font = '11px "LXGW WenKai TC","Noto Sans TC",sans-serif'; g.fillStyle = '#d8c08a'; g.textBaseline = 'top';
     EVENTS.forEach(([m, txt]) => {
       const i = D.months.indexOf(m); if (i < 0) return;
-      let mn = 0; S.forEach((s) => { if (s.y[i] != null) mn = Math.min(mn, s.y[i]); });
+      // 標在主要線條的低點（年線停損那條另外走，不拿來定位）
+      const pool = S.filter((s) => s.id !== '7' && s.y[i] != null).length ? S.filter((s) => s.id !== '7') : S;
+      let mn = 0; pool.forEach((s) => { if (s.y[i] != null) mn = Math.min(mn, s.y[i]); });
       const y = Math.min(Y(mn) + 4, H - b - 14);
       g.fillText(txt, Math.min(Math.max(X(i), l + 22), W - r - 22), y);
     });

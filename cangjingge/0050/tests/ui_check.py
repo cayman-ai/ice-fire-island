@@ -52,14 +52,17 @@ with sync_playwright() as p:
             if must not in pg.content(): bad.append(f'{w}px 缺少說明「{must}」')
         pg.screenshot(path=f'{OUT}/{w}-full.png', full_page=True)
         # 圖表提示框
+        pg.locator('#eq').scroll_into_view_if_needed(); pg.wait_for_timeout(100)
         box = pg.locator('#eq').bounding_box()
         pg.mouse.move(box['x'] + box['width'] * 0.25, box['y'] + box['height'] / 2)
         pg.wait_for_timeout(200)
         if not pg.is_visible('#eqTip'): bad.append(f'{w}px 資產圖提示框沒出現')
         pg.locator('#eqWrap').screenshot(path=f'{OUT}/{w}-eq.png')
+        pg.locator('#dd').scroll_into_view_if_needed(); pg.wait_for_timeout(100)
         box = pg.locator('#dd').bounding_box()
         pg.mouse.move(box['x'] + box['width'] * 0.55, box['y'] + box['height'] / 2)
         pg.wait_for_timeout(200)
+        if not pg.is_visible('#ddTip'): bad.append(f'{w}px 回撤圖提示框沒出現')
         pg.locator('#ddWrap').screenshot(path=f'{OUT}/{w}-dd.png')
         if w < 640:
             pg.click('.seg.mobile button[data-view=amt]')
