@@ -65,7 +65,8 @@
 #hm .ch small{display:block;font-size:10px;opacity:.85;font-weight:600}
 #hm .ch i{font-style:normal}#hm .ch .sp{display:none}#hm .ch .pt{display:block}
 #hm .tools{display:flex;align-items:center;gap:8px;padding-top:4px}
-#hm .tools .nt{flex:1;font-size:10px;color:var(--mut);line-height:1.4}
+#hm .tools{align-items:flex-start}
+#hm .tools .nt{flex:1;font-size:10.5px;color:var(--mut);line-height:1.5;margin:0;padding-left:16px}
 #hm .lk{background:none;border:0;color:var(--gold);font-size:12px;font-weight:700;padding:4px 2px;min-height:32px;white-space:nowrap;font-family:inherit;cursor:pointer}
 #hm .dt{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;padding-top:6px}
 #hm .dt h3{font-size:12px;margin:0 0 3px}
@@ -130,7 +131,13 @@
       <div class="mr"><span class="mt u">誰在拉</span><div class="chs" id="hmPull"></div></div>
       <div class="mr"><span class="mt d">誰在跌</span><div class="chs" id="hmDrag"></div></div>
       <div class="dt" id="hmDt" hidden><div><h3 class="u">拉抬大盤前 10 名</h3><ol id="hmPullL"></ol></div><div><h3 class="d">拖累大盤前 10 名</h3><ol id="hmDragL"></ol></div></div>
-      <div class="tools"><p class="nt">「誰在拉／誰在跌」和前 10 名看的是對大盤（加權指數）的貢獻，顯示成「台積電 +2.42%｜大盤 +1.07%・+397 點」：大盤％＝占大盤市值比重 × 漲跌幅，點數＝昨收指數 × 大盤％。占大盤比重來自<a href="https://www.taifex.com.tw/cht/9/futuresQADetail" target="_blank" rel="noopener" style="color:var(--mut)">期交所</a>（資料日 <span id="hmTwd">${TWD || '—'}</span>，每月月底更新），之後股價變動會讓實際比重略有不同，點數為接近值。格子大小與產業分區用 0050 權重（元大投信 ${WDATE}）。紅漲綠跌・點格子開料敵機先。</p><button type="button" class="lk" id="hmExp">展開前 10 名</button></div>
+      <div class="tools"><ol class="nt">
+        <li>「誰在拉／誰在跌」和前 10 名：看對大盤（加權指數）的貢獻。</li>
+        <li>大盤％＝占大盤比重 × 漲跌幅；點數＝昨收指數 × 大盤％。</li>
+        <li>占大盤比重：<a href="https://www.taifex.com.tw/cht/9/futuresQADetail" target="_blank" rel="noopener" style="color:var(--mut)">期交所</a>（資料日 <span id="hmTwd">${TWD || '—'}</span>，每月底更新），點數為接近值。</li>
+        <li>格子大小、產業分區：0050 權重（元大投信 ${WDATE}）。</li>
+        <li>紅漲綠跌，點格子開料敵機先。</li>
+      </ol><button type="button" class="lk" id="hmExp">展開前 10 名</button></div>
     </section>`;
     el.innerHTML = h;
     document.getElementById('hmExp').onclick = () => {
