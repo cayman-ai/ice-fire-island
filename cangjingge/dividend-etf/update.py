@@ -20,6 +20,7 @@ ETFS = ['0056', '00713', '00878', '00919']
 ALL = ['0050'] + ETFS
 LIST = {'0050': '2003-06', '0056': '2007-12', '00713': '2017-09', '00878': '2020-07', '00919': '2022-10'}
 SPLIT_DATE = '2025-06-18'   # 0050 一拆四
+DAILY_FROM = '2010-01'       # 證交所「個股日成交資訊」從 2010 年 1 月起才有
 
 
 def log(*a): print(*a, flush=True)
@@ -207,6 +208,7 @@ def ensure_daily(today):
             if ym == cur and ym >= LIST[code]: fetch(code, ym)
             else: ensure(code, ym)
         for ex in div_dates(code):
+            if ex[:7] <= DAILY_FROM: continue  # 2010/1 以前沒有每日資料（2010/1 除息也缺除息前一天）
             ym = ex[:7]
             while ym <= cur:
                 ensure(code, ym)

@@ -153,6 +153,7 @@ fill = list(csv.DictReader(open(os.path.join(HERE, 'results', '填息_全歷史.
 for c in ALL:
     days = sorted(cl.get(c, {})); _, div = load(c); res = []
     for ex, _v in div:
+        if ex[:7] <= '2010-01': continue
         before = [d for d in days if d < ex]; base = cl[c][before[-1]]; cnt = 0; hit = ''
         for d in days:
             if d < ex: continue

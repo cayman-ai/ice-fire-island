@@ -263,7 +263,7 @@ footer .sib{margin:12px 0 0}
       <ul>
         <li>價格：臺灣證券交易所「個股月成交資訊」（FMSRFK），當月用「個股日成交資訊」（STOCK_DAY）。<a href="https://www.twse.com.tw/zh/trading/historical/fmsrfk.html" target="_blank" rel="noopener">證交所網頁</a></li>
         <li>配息：證交所「除權除息計算結果表」（TWT49U）與 ETF e添富配息資料。<a href="https://www.twse.com.tw/zh/announcement/ex-right/twt49u.html" target="_blank" rel="noopener">證交所網頁</a></li>
-        <li>填息：證交所「個股日成交資訊」每日收盤，上市以來每一次除息都算。</li>
+        <li>填息：證交所「個股日成交資訊」每日收盤（2010 年起才有，更早的除息沒算）。</li>
         <li>配息來源：證交所 ETF e添富配息資料裡的「預估收益分配組成占比」；正式數字以各投信公告為準。</li>
         <li>每週最後一個交易日收盤後自動重抓證交所資料、重跑全部回測，並用原始回測程式再算一次核對，數字不一致就不發布。</li>
         <li id="updLine"></li>
@@ -355,7 +355,9 @@ function fillTable() {
     return `<tr data-c="${r.code}"><td>${name(r.code)}</td><td>${f.n}<small>${f.first.slice(0, 4)} 起</small></td><td>${f.median == null ? '—' : f.median + ' 天'}</td><td>${f.within21}/${f.filled}</td><td>${f.max == null ? '—' : f.max + ' 天'}<small>${ym(f.max_ex.slice(0, 7))} 那次</small></td></tr>`;
   }).join('');
   const op = D.own.flatMap((r) => r.fill.open.map((o) => `${r.code}（${o.ex.slice(5).replace('-', '/')} 除息，已過 ${o.days} 個交易日）`));
-  $('#fillNote').textContent = '天數都是交易日；「一個月內」＝21 個交易日以內，分母是已填息的次數。' + (op.length ? `還沒填息：${op.join('、')}。` : '目前每一次除息都填息了。');
+  const sk = D.own.filter((r) => r.fill.skipped).map((r) => `${r.code} 前 ${r.fill.skipped} 次`);
+  $('#fillNote').textContent = '天數都是交易日；「一個月內」＝21 個交易日以內，分母是已填息的次數。' + (op.length ? `還沒填息：${op.join('、')}。` : '目前每一次除息都填息了。') +
+    (sk.length ? `證交所每日資料 2010 年起才有，${sk.join('、')}除息沒算。` : '');
 }
 
 function compTable() {

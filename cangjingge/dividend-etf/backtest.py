@@ -21,6 +21,7 @@ NAME = {'0050': '0050 元大台灣50', '0056': '0056 元大高股息', '00713': 
 SHORT = {'0050': '元大台灣50', '0056': '元大高股息', '00713': '元大高息低波', '00878': '國泰永續高股息', '00919': '群益精選高息'}
 CODES = list(LIST)
 SPLIT_DATE = '2025-06-18'
+DAILY_FROM = '2010-01'   # 證交所每日資料從 2010 年 1 月起才有，之前的除息算不了填息
 
 
 def nxt(ym):
@@ -238,6 +239,7 @@ fill_rows = []
 for c in CODES:
     ser = closes.get(c, [])
     for ex, amt in DIVLIST[c]:
+        if ex[:7] <= DAILY_FROM: continue
         pre = [x for x in ser if x[0] < ex]
         after = [x for x in ser if x[0] >= ex]
         assert pre and after, f'{c} {ex} 缺除息前後的每日收盤'
@@ -257,7 +259,7 @@ for c in CODES:
     FILL[c] = dict(n=len(rs), filled=len(ds), median=st.median(ds) if ds else None,
                    within21=sum(1 for d in ds if d <= 21), max=max(ds) if ds else None, max_ex=longest['exdate'],
                    open=[dict(ex=r['exdate'], days=int(r['status'].split('已過')[1].split('個')[0])) for r in rs if r['trading_days'] == ''],
-                   first=rs[0]['exdate'] if rs else None)
+                   first=rs[0]['exdate'] if rs else None, skipped=sum(1 for ex, _ in DIVLIST[c] if ex[:7] <= DAILY_FROM))
 
 # ---------- 網頁資料 ----------
 def r1(x): return round(x * 100, 1)
