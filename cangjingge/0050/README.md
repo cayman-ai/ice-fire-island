@@ -11,7 +11,7 @@
 | `backtest.py` | 回測引擎，輸出 `data.json`（網頁）與 `results/` |
 | `verify.py` | 用 `original/` 原始腳本重跑，逐格比對；不一致就失敗 |
 | `update.py` | 向證交所抓最新資料；`--check` 全歷史核對 |
-| `original/` | 最早的四支回測腳本，保留不動 |
+| `original/` | 最早的五支回測腳本（含入場時機），保留不動 |
 
 自動更新：`.github/workflows/cangjingge-0050.yml`，週一到五 16:00／19:00 檢查，只有本週最後一個交易日（依證交所休市表）才更新；失敗會開 issue。
 

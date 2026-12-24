@@ -49,7 +49,18 @@ button{font:inherit;color:inherit;cursor:pointer}
 .verdict{position:relative;margin:4px 4px 0;padding:16px 16px 14px 16px;background:var(--paper);color:var(--paperInk);border-radius:4px;
  background-image:radial-gradient(circle at 20% 30%,#0000000a,transparent 60%),radial-gradient(circle at 80% 80%,#0000000d,transparent 50%);box-shadow:0 4px 14px #0008}
 .verdict .lbl{font:900 13px/1 "Noto Serif TC",serif;letter-spacing:.3em;color:var(--paperMuted)}
-.verdict p{margin:8px 0 0;font:700 17px/1.65 "LXGW WenKai TC","Noto Serif TC",serif;padding-right:46px}
+.verdict ol{margin:8px 0 0;padding:0 46px 0 0;list-style:none;counter-reset:k}
+.verdict li{counter-increment:k;position:relative;padding-left:30px;margin:7px 0;font:700 16px/1.55 "LXGW WenKai TC","Noto Serif TC",serif}
+.verdict li::before{content:counter(k,cjk-ideographic);position:absolute;left:0;top:1px;width:22px;height:22px;border-radius:3px;background:var(--seal);color:var(--sealInk);font:900 13px/22px "Noto Serif TC",serif;text-align:center}
+.verdict li b{color:#8a2a1e}
+.verdict .foot{margin:8px 0 0;font-size:12px;color:var(--paperMuted)}
+.sub2{margin:18px 0 6px;font:900 16px/1.4 "Noto Serif TC",serif;color:var(--gold)}
+.lead{margin:0 0 8px;font-size:14px;color:var(--ink)}
+.et th,.et td{padding:7px 3px;text-align:right;border-bottom:1px solid var(--line);font-size:13.5px;white-space:nowrap}
+.et thead th{font-size:12px;color:var(--muted);font-weight:500;line-height:1.3;vertical-align:bottom}
+.et td:first-child,.et th:first-child{text-align:left;padding-left:0}
+.et small{display:block;font-size:11px;color:var(--muted);line-height:1.2}
+.et .neg{color:#f0a49a}.et .pos{color:#9fe0b0}
 .verdict .stamp{position:absolute;right:12px;top:12px;width:44px;height:44px;border:2px solid var(--seal);color:var(--seal);border-radius:4px;display:grid;place-items:center;font:900 15px/1.05 "Noto Serif TC",serif;text-align:center;transform:rotate(8deg);opacity:.85}
 
 /* 比較表 */
@@ -125,13 +136,14 @@ footer .warn{font:700 15px "LXGW WenKai TC",serif;color:var(--ink);letter-spacin
   <div class="updated" id="upd">資料載入中…</div>
 
   <div class="verdict" aria-live="polite">
-    <div class="lbl">卷首・總綱</div>
-    <p id="verdict">…</p>
+    <div class="lbl">卷首・五句口訣</div>
+    <ol id="verdict"><li>秘笈讀取中…</li></ol>
+    <p class="foot">口訣由下面的回測數字自動產生，每週更新。</p>
     <div class="stamp" aria-hidden="true">藏經<br>閣印</div>
   </div>
 
   <section class="scroll" aria-labelledby="c1">
-    <div class="ch"><span class="seal" aria-hidden="true">壹</span><h2 id="c1">群招比試<small>每月 1 萬，2003/7 起，買在當月最高、賣在當月最低</small></h2></div>
+    <div class="ch"><span class="seal" aria-hidden="true">壹</span><h2 id="c1">群招比試<small>每月存 1 萬，從 2003/7 存到今天。買用當月最高價、賣用當月最低價，算最壞情況。</small></h2></div>
     <div class="seg mobile" role="group" aria-label="切換欄位">
       <button type="button" data-view="risk" aria-pressed="true">報酬與跌幅</button>
       <button type="button" data-view="amt" aria-pressed="false">金額</button>
@@ -148,11 +160,11 @@ footer .warn{font:700 15px "LXGW WenKai TC",serif;color:var(--ink);letter-spacin
       </tr></thead>
       <tbody></tbody>
     </table>
-    <p class="note"><span class="mark">魁</span> 年化最高　<span class="mark">穩</span> 最大回撤最小。各欄意思收在卷末「心法」。</p>
+    <p class="note"><span class="mark">魁</span> 年化最高　<span class="mark">穩</span> 最大回撤最小。各欄意思收在卷末「註解」。</p>
   </section>
 
   <section class="scroll" aria-labelledby="c2">
-    <div class="ch"><span class="seal" aria-hidden="true">貳</span><h2 id="c2">功力消長<small>帳戶資產每月走勢，點選招式開關線條</small></h2></div>
+    <div class="ch"><span class="seal" aria-hidden="true">貳</span><h2 id="c2">功力消長<small>帳戶裡有多少錢，每月一點。點下面的招式可以開關線條。</small></h2></div>
     <div class="seg" role="group" aria-label="資產圖單位">
       <button type="button" data-mode="val" aria-pressed="true">帳戶市值</button>
       <button type="button" data-mode="ret" aria-pressed="false">累積報酬率</button>
@@ -163,13 +175,32 @@ footer .warn{font:700 15px "LXGW WenKai TC",serif;color:var(--ink);letter-spacin
   </section>
 
   <section class="scroll" aria-labelledby="c3">
-    <div class="ch"><span class="seal" aria-hidden="true">參</span><h2 id="c3">內傷深淺<small>從前高跌了多少（時間加權淨值），2008、2020、2022 三場大劫</small></h2></div>
+    <div class="ch"><span class="seal" aria-hidden="true">參</span><h2 id="c3">內傷深淺<small>從前一個高點跌了幾成。2008、2020、2022 是三次大跌。</small></h2></div>
     <div class="chart" id="ddWrap"><canvas id="dd" role="img" aria-label="各招式從高點回落幅度圖"></canvas><div class="tip" id="ddTip"></div></div>
     <p class="note">線條開關和上一張圖同步。</p>
   </section>
 
   <section class="scroll" aria-labelledby="c4">
-    <div class="ch"><span class="seal" aria-hidden="true">肆</span><h2 id="c4">第六式・換起跑點<small>從不同年月開始，方法一到五的年化報酬（%），金底為該起點最佳</small></h2></div>
+    <div class="ch"><span class="seal" aria-hidden="true">肆</span><h2 id="c4">入場時機<small>上面的年化是「一上市就開始存」的結果。一般人是中途才開始，這裡看中途進場的真實情況。</small></h2></div>
+    <div class="seg" role="group" aria-label="進場方式">
+      <button type="button" data-kind="dca" aria-pressed="true">每月存 1 萬</button>
+      <button type="button" data-kind="lump" aria-pressed="false">一次投 100 萬</button>
+    </div>
+    <h3 class="sub2">一、放多久才穩？</h3>
+    <p class="lead" id="rollLead"></p>
+    <table class="et num" id="roll">
+      <thead><tr><th scope="col">放幾年</th><th scope="col">最差<br>年化</th><th scope="col">中間值<br>年化</th><th scope="col">最好<br>年化</th><th scope="col">賠錢<br>機率</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <p class="note" id="rollNote"></p>
+    <h3 class="sub2">二、剛好買在高點會怎樣？</h3>
+    <p class="lead">高點＝之後跌超過 2 成的那個月最高價。</p>
+    <table class="et num" id="peaks">
+      <thead><tr><th scope="col">高點<br>進場</th><th scope="col">放 5 年<br>年化</th><th scope="col">放 10 年<br>年化</th><th scope="col">多久<br>回本</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <p class="note" id="peakNote"></p>
+    <h3 class="sub2">三、第六式・換起跑點：方法一到五誰贏</h3>
     <table class="m6 num" id="m6">
       <thead><tr><th scope="col">起點</th><th scope="col">一</th><th scope="col">二<br><small>50%</small></th><th scope="col">三<br><small>50%</small></th><th scope="col">四c</th><th scope="col">五b</th></tr></thead>
       <tbody></tbody>
@@ -178,7 +209,7 @@ footer .warn{font:700 15px "LXGW WenKai TC",serif;color:var(--ink);letter-spacin
   </section>
 
   <section class="scroll" aria-labelledby="c5">
-    <div class="ch"><span class="seal" aria-hidden="true">伍</span><h2 id="c5">卷末・心法<small>假設、名詞、資料來源</small></h2></div>
+    <div class="ch"><span class="seal" aria-hidden="true">伍</span><h2 id="c5">卷末・註解<small>假設、名詞、資料來源</small></h2></div>
     <details>
       <summary>招式詳解</summary>
       <dl>
@@ -190,6 +221,7 @@ footer .warn{font:700 15px "LXGW WenKai TC",serif;color:var(--ink);letter-spacin
         <dt>方法六　換起跑點</dt><dd>同一套方法改從不同年月開始，看結論會不會翻盤。</dd>
         <dt>方法七　年線停損</dt><dd>上月均價跌破年線就全部賣掉放定存（之後的每月 1 萬也放定存），站回年線再全部買回。</dd>
         <dt>方法八　股債配比</dt><dd>每月 1 萬照 7:3、5:5、3:7 分配到 0050 和一年期定存，每年一月調回原比例。</dd>
+        <dt>入場時機</dt><dd>「放幾年」：2003/7 起每一個月都當一次起點，各放 5、10、15 年，看最差、中間、最好的年化，以及最後賠錢的比例。「高點進場」：從每次大跌前的高點開始，放 5 年、10 年，還沒滿的算到今天。期末都用當月最低價賣出。</dd>
         <dt>對照　一次投入</dt><dd>上市首月（2003/6）把方法一 23 年半的總本金一次買進，只供參考。</dd>
       </dl>
     </details>
@@ -200,6 +232,7 @@ footer .warn{font:700 15px "LXGW WenKai TC",serif;color:var(--ink);letter-spacin
         <dt>最大回撤</dt><dd>用時間加權淨值算「從前高最多跌掉幾成」，和投入多少錢無關。</dd>
         <dt>最差年度</dt><dd>日曆年（年底對年底）的時間加權報酬，取最差的一年。</dd>
         <dt>最大帳面虧損</dt><dd>某個月低點的帳戶市值，比累計投入本金少最多的幅度。</dd>
+        <dt>回本</dt><dd>帳戶市值（月低點）第一次回到投入本金的月數。回本之後還可能再跌回去。</dd>
         <dt>期末價值</dt><dd>最新收盤價全部賣出、扣掉手續費和證交稅後的金額。</dd>
       </dl>
     </details>
@@ -271,7 +304,7 @@ function init(d) {
   $('#upd').innerHTML = `資料更新至 <b class="num">${u}</b>　收盤 <span class="num">${d.last_close}</span> 元`;
   $('#updLine').textContent = `目前資料更新至 ${u}（收盤 ${d.last_close} 元）。`;
   if (+d.updated.slice(0, 4) > d.rate_last_year) $('#rateNote').textContent = `${d.rate_last_year} 年之後暫用 ${d.rate_last_year} 年利率。`;
-  verdict(); table(); m6(); chips();
+  verdict(); table(); m6(); entryTables(); chips();
   charts.eq = makeChart($('#eq'), $('#eqTip'), 'eq'); charts.dd = makeChart($('#dd'), $('#ddTip'), 'dd');
   drawAll();
   new ResizeObserver(drawAll).observe($('#eqWrap'));
@@ -279,14 +312,26 @@ function init(d) {
 
 function verdict() {
   const ms = D.methods.filter((m) => m.id !== 'lump');
-  const best = ms.reduce((a, b) => (b.irr > a.irr ? b : a));
-  const safe = ms.reduce((a, b) => (b.mdd > a.mdd ? b : a));
-  const s1 = BY['1'];
-  const nm = (m) => STYLE[m.id].label.replace('　', ' ');
-  let t = best.id === '1' ? `只買不賣年化 ${s1.irr.toFixed(2)}%，八式之中最高；` :
-    `年化最高是${nm(best)}（${best.irr.toFixed(2)}%），只買不賣 ${s1.irr.toFixed(2)}%，${best.irr - s1.irr < 1 ? '差距不到 1 個百分點' : '差 ' + (best.irr - s1.irr).toFixed(2) + ' 個百分點'}；`;
-  t += `想把跌幅壓到最小，要用${nm(safe)}（最大回撤 ${safe.mdd.toFixed(1)}%），但年化只剩 ${safe.irr.toFixed(2)}%。`;
-  $('#verdict').textContent = t;
+  const p2 = (v) => v.toFixed(2) + '%', p1 = (v) => v.toFixed(1) + '%';
+  const s1 = BY['1'], best = ms.reduce((a, b) => (b.irr > a.irr ? b : a));
+  const f4 = ['4a', '4b', '4c'].map((k) => BY[k]).reduce((a, b) => (b.irr > a.irr ? b : a));
+  const sell = ['2-20', '2-30', '2-50', '3-20', '3-30', '3-50'].map((k) => BY[k].irr);
+  const worst = ms.reduce((a, b) => (b.irr < a.irr ? b : a)), safe = ms.reduce((a, b) => (b.mdd > a.mdd ? b : a));
+  const R = (y, k) => D.entry.roll.find((r) => r.years === y && r.kind === k);
+  const L = [];
+  if (['1', '4a', '4b', '4c'].includes(best.id))
+    L.push(`<b>只買不賣</b>（年化 ${p2(s1.irr)}）和<b>越跌越加碼</b>（最高 ${p2(f4.irr)}）最好，兩個差不到 ${Math.ceil(Math.abs(f4.irr - s1.irr))}%。`);
+  else L.push(`年化最高是${STYLE[best.id].label.replace('　', ' ')}（${p2(best.irr)}），只買不賣 ${p2(s1.irr)}。`);
+  let t = Math.max(...sell) < s1.irr ? `<b>賺到就贖回反而少賺</b>（方法二、三只有 ${p2(Math.min(...sell))}～${p2(Math.max(...sell))}）` : `方法二、三年化 ${p2(Math.min(...sell))}～${p2(Math.max(...sell))}`;
+  t += worst.id === '7' ? `；<b>年線停損最差</b>，年化只剩 ${p2(BY['7'].irr)}，最大跌幅反而更深（${p1(BY['7'].mdd)}）。` : `；年線停損年化 ${p2(BY['7'].irr)}。`;
+  L.push(t);
+  L.push(safe.group === '8' ? `<b>想少跌只能配定存</b>：${STYLE[safe.id].chip.replace('八·', '股票:定存 ')}，最大跌幅 ${p1(safe.mdd)}，但年化只剩 ${p2(safe.irr)}。` :
+    `最大跌幅最小的是${STYLE[safe.id].label.replace('　', ' ')}（${p1(safe.mdd)}），年化 ${p2(safe.irr)}。`);
+  const a = R(10, 'dca'), b = R(15, 'dca'), c = R(5, 'dca');
+  L.push(`<b>中途才開始存，實際年化約 ${Math.min(a.median, b.median).toFixed(0)}～${Math.max(a.median, b.median).toFixed(0)}%</b>（放 10～15 年的中間值），不是上面的 ${Math.round(s1.irr)}%。`);
+  const safeYr = [5, 10, 15].find((y) => R(y, 'dca').loss === 0);
+  L.push(safeYr ? `<b>要放滿 ${safeYr} 年才穩</b>：只放 5 年，約 ${c.loss}% 的機會是賠的；放 ${safeYr} 年以上從來沒賠過。` : `放 5 年約 ${c.loss}% 會賠錢，放越久越少。`);
+  $('#verdict').innerHTML = L.map((x) => `<li>${x}</li>`).join('');
 }
 
 function table() {
@@ -319,7 +364,36 @@ function m6() {
     return `<tr><td>${r.start.replace('-', '/')}</td>${r.irr.map((v, i) => `<td class="${i + 1 === r.best ? 'best' : ''}">${v.toFixed(2)}</td>`).join('')}</tr>`;
   }).join('');
   const names = ['方法一', '方法二', '方法三', '方法四', '方法五'];
-  $('#m6note').textContent = `${D.m6.length} 個起點裡：` + wins.map((w, i) => (w ? `${names[i]}勝 ${w} 次` : '')).filter(Boolean).join('、') + '。' + (wins[1] + wins[2] === 0 ? '方法二、三一次都沒贏。' : '');
+  $('#m6note').textContent = `${D.m6.length} 個起點裡：` + wins.map((w, i) => (w ? `${names[i]}勝 ${w} 次` : '')).filter(Boolean).join('、') + '。' + (wins[1] + wins[2] === 0 ? '方法二、三一次都沒贏。' : '') + '起點越晚、放越短，年化越受最後幾年大漲影響，不代表晚進場比較好；比較公平的是上面「放多久才穩」。';
+}
+
+let ekind = 'dca';
+function entryTables() {
+  const E = D.entry, pc = (v, d) => `<span class="${v < 0 ? 'neg' : ''}">${v.toFixed(d)}%</span>`;
+  const draw = () => {
+    const rs = E.roll.filter((r) => r.kind === ekind);
+    $('#roll tbody').innerHTML = rs.map((r) => `<tr data-y="${r.years}"><td>${r.years} 年<small>${r.n} 個起點</small></td><td>${pc(r.worst, 2)}<small>${r.worst_at.replace('-', '/')}</small></td><td>${pc(r.median, 2)}</td><td>${pc(r.best, 2)}<small>${r.best_at.replace('-', '/')}</small></td><td>${r.loss}%</td></tr>`).join('');
+    const r10 = rs.find((r) => r.years === 10), r5 = rs.find((r) => r.years === 5);
+    $('#rollLead').textContent = `${ekind === 'dca' ? '每月存 1 萬' : '一次投 100 萬'}，從 2003/7 起每個月都當一次起點。放 5 年有 ${r5.loss}% 的機會賠錢；放 10 年最差也有 ${r10.worst.toFixed(2)}%。`;
+    $('#rollNote').textContent = '最差、最好下面的小字是那次的起點月份。';
+    const cell = (c) => {
+      if (!c) return '<td>—</td>';
+      if (c.full) return `<td>${pc(c.irr, 2)}</td>`;
+      if (c.months < 12) return `<td>${pc(c.total, 1)}<small>到今天 ${c.months} 個月（總報酬）</small></td>`;
+      return `<td>${pc(c.irr, 2)}<small>到今天 ${Math.floor(c.months / 12)} 年${c.months % 12 ? c.months % 12 + ' 個月' : ''}</small></td>`;
+    };
+    $('#peaks tbody').innerHTML = E.peaks.map((p) => {
+      const cs = p[ekind], c5 = cs[0], c10 = cs[1] && !(cs[1].months === cs[0].months) ? cs[1] : null;
+      const last = cs[cs.length - 1], rec = cs.find((c) => c.rec != null);
+      const recTxt = rec ? `${rec.rec} 個月${last.total < 0 ? '<small>之後又跌回去</small>' : ''}` : '還沒回本';
+      return `<tr data-s="${p.start}"><td>${p.start.replace('-', '/')}</td>${cell(c5)}${c5.full ? cell(c10) : '<td>—</td>'}<td>${recTxt}</td></tr>`;
+    }).join('');
+    $('#peakNote').textContent = '「回本」是第一次回到本金，之後還可能再跌回去。不到 1 年的不算年化，改看總報酬。';
+  };
+  document.querySelectorAll('[data-kind]').forEach((b) => b.addEventListener('click', () => {
+    ekind = b.dataset.kind; document.querySelectorAll('[data-kind]').forEach((x) => x.setAttribute('aria-pressed', x === b)); draw();
+  }));
+  draw();
 }
 
 function chips() {

@@ -13,8 +13,11 @@ close = data['last_close']
 tmp = tempfile.mkdtemp()
 for a, b in (('fmsrfk.csv', 'fmsrfk.csv'), ('div.csv', 'div.csv'), ('rate.csv', 'rate.csv')):
     shutil.copy(os.path.join(HERE, 'data', a), os.path.join(tmp, b))
-for name in ('sim.py', 'sim_回落加碼.py', 'sim_方法6.py', 'sim_方法7-8.py'):
+for name in ('sim.py', 'sim_回落加碼.py', 'sim_方法6.py', 'sim_方法7-8.py', 'sim_進場時機.py'):
     src = open(os.path.join(HERE, 'original', name), encoding='utf-8').read()
+    if name == 'sim_進場時機.py':  # 這支沒有期末收盤價常數（以當月最低價計）
+        p = os.path.join(tmp, name); open(p, 'w', encoding='utf-8').write(src)
+        subprocess.run([sys.executable, '-I', p, tmp], check=True, stdout=subprocess.DEVNULL); continue
     assert re.search(r'FINAL(_CLOSE)? ?= ?89\.25', src), f'{name}: 找不到期末收盤價常數'
     src2 = re.sub(r'FINAL_CLOSE = 89\.25', f'FINAL_CLOSE = {close!r}', src)
     src2 = re.sub(r'FINAL=89\.25', f'FINAL={close!r}', src2)
@@ -59,6 +62,29 @@ for r, d in zip(m6, data['m6']):
     for j, c in enumerate(['方法1', '方法2(50%)', '方法3(50%)', '方法4(回落20%加倍)', '方法5(回落20%單筆)']):
         cmp(f"方法六 {d['start']} {c}", d['irr'][j], r[c])
     if r['最佳'] != f"方法{d['best']}": bad.append(f"方法六 {d['start']} 最佳 {d['best']} ≠ {r['最佳']}")
+
+# 入場時機
+E = data['entry']; ent = rows('results_entry.csv')
+seq = [(r['start'], k, c) for r in E['peaks'] for k in ('dca', 'lump') for c in r[k]]
+hi_rows = [r for r in ent if r['區塊'] == '高點進場']
+if len(seq) != len(hi_rows): bad.append(f'高點進場 筆數 {len(seq)} ≠ {len(hi_rows)}')
+for (st, k, c), r in zip(seq, hi_rows):
+    if (st, k) != (r['起點'], r['做法']): bad.append(f'高點進場 順序 {st},{k} ≠ {r["起點"]},{r["做法"]}'); continue
+    lab = f'{c["months"] // 12}年' if c['full'] else f'到今天({c["months"] // 12}年{c["months"] % 12}月)'
+    if lab != r['持有']: bad.append(f'高點進場 {st} {k} 持有 {lab} ≠ {r["持有"]}')
+    cmp(f'高點進場 {st} {k} {lab} 年化', c['irr'], r['年化%']); cmp(f'高點進場 {st} {k} {lab} 總報酬', c['total'], r['總報酬%'])
+    want = r['回本月數']
+    if str(c['rec'] if c['rec'] is not None else '未回本') != want: bad.append(f'高點進場 {st} {k} 回本 {c["rec"]} ≠ {want}')
+roll_rows = [r for r in ent if r['區塊'] == '固定持有']
+for d, r in zip(E['roll'], roll_rows):
+    mm = re.match(r'最差(-?[\d.]+)\((\S+?)\)/中位(-?[\d.]+)/最好(-?[\d.]+)\((\S+?)\)', r['年化%'])
+    lab = f"{d['years']}年 {d['kind']}"
+    if (f"{d['years']}年", d['kind']) != (r['持有'], r['做法']): bad.append(f'固定持有 順序 {lab}'); continue
+    cmp(f'固定持有 {lab} 最差', d['worst'], mm.group(1)); cmp(f'固定持有 {lab} 中位', d['median'], mm.group(3)); cmp(f'固定持有 {lab} 最好', d['best'], mm.group(4))
+    if (d['worst_at'], d['best_at']) != (mm.group(2), mm.group(5)): bad.append(f'固定持有 {lab} 起點月份')
+    cmp(f'固定持有 {lab} 起點數', d['n'], r['起點'].replace('個起點', ''))
+    cmp(f'固定持有 {lab} 虧錢比例', d['loss'], r['回本月數'].replace('虧錢比例', '').replace('%', ''))
+if len(roll_rows) != len(E['roll']): bad.append('固定持有 筆數不同')
 
 # 網頁上的 results/比較表.csv 也要和 data.json 一致
 for r in csv.DictReader(open(os.path.join(HERE, 'results', '比較表.csv'), encoding='utf-8')):

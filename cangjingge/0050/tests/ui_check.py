@@ -12,6 +12,8 @@ bad = []
 cmp = {r['代號']: r for r in csv.DictReader(open(os.path.join(ROOT, 'results', '比較表.csv'), encoding='utf-8'))}
 m6 = list(csv.DictReader(open(os.path.join(ROOT, 'results', '方法六_不同起點.csv'), encoding='utf-8')))
 meta = json.load(open(os.path.join(ROOT, 'data', 'meta.json')))
+roll = list(csv.DictReader(open(os.path.join(ROOT, 'results', '入場時機_固定持有.csv'), encoding='utf-8')))
+peaks = list(csv.DictReader(open(os.path.join(ROOT, 'results', '入場時機_高點進場.csv'), encoding='utf-8')))
 
 
 def pct(x, d): return f'{float(x):.{d}f}%'
@@ -45,6 +47,31 @@ with sync_playwright() as p:
             if got != want: bad.append(f'{w}px 方法六 {got} ≠ {want}')
         best = pg.evaluate('''() => [...document.querySelectorAll('#m6 tbody tr')].map(tr => [...tr.querySelectorAll('td')].findIndex(td => td.classList.contains('best')))''')
         if [f'方法{i}' for i in best] != [r['最佳'] for r in m6]: bad.append(f'{w}px 方法六最佳標示 {best}')
+        # 入場時機兩張表（兩種做法都點一次）
+        for kind in ('dca', 'lump'):
+            pg.click(f'[data-kind={kind}]'); pg.wait_for_timeout(100)
+            got = pg.evaluate('''() => [...document.querySelectorAll('#roll tbody tr')].map(tr => [...tr.querySelectorAll('td')].map(td => td.firstChild.textContent.trim() || td.textContent.trim()))''')
+            want = []
+            for r in roll:
+                if r['做法'] != kind: continue
+                want.append([f"{r['持有年數']} 年", f"{float(r['最差年化%']):.2f}%", f"{float(r['中位數年化%']):.2f}%", f"{float(r['最好年化%']):.2f}%", f"{r['虧錢比例%']}%"])
+            if got != want: bad.append(f'{w}px 放多久才穩 {kind} 網頁 {got} ≠ 結果檔 {want}')
+            got = pg.evaluate('''() => [...document.querySelectorAll('#peaks tbody tr')].map(tr => [tr.dataset.s, ...[...tr.querySelectorAll('td')].slice(1).map(td => td.firstChild.textContent.trim())])''')
+            want = []
+            for st in dict.fromkeys(r['起點'] for r in peaks):
+                cs = [r for r in peaks if r['起點'] == st and r['做法'] == kind]
+                def cell(c):
+                    if c is None: return '—'
+                    if c['是否滿期'] == 'N' and int(c['持有月數']) < 12: return f"{float(c['總報酬%']):.1f}%"
+                    return f"{float(c['年化%']):.2f}%"
+                c5 = cs[0]; c10 = cs[1] if len(cs) > 1 and cs[1]['持有月數'] != cs[0]['持有月數'] else None
+                rec = next((c['第一次回本月數'] for c in cs if c['第一次回本月數'] != ''), None)
+                want.append([st, cell(c5), cell(c10) if c5['是否滿期'] == 'Y' else '—', f'{rec} 個月' if rec else '還沒回本'])
+            if got != want: bad.append(f'{w}px 高點進場 {kind} 網頁 {got} ≠ 結果檔 {want}')
+        pg.click('[data-kind=dca]')
+        vt = pg.inner_text('#verdict')
+        for v in (cmp['1']['年化(IRR)%'], cmp['7']['年化(IRR)%']):
+            if f'{float(v):.2f}%' not in vt: bad.append(f'{w}px 口訣缺數字 {v}')
         upd = pg.inner_text('#upd')
         if meta['last_date'].replace('-', '/') not in upd: bad.append(f'{w}px 更新日期 {upd}')
         txt = pg.inner_text('body')

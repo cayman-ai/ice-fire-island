@@ -216,6 +216,61 @@ METHODS = [
     ('8-37', '8', '方法八　股債配比 3:7', lambda: run78('mix', w=0.3)),
     ('lump', 'L', '對照　一次投入（上市首月）', lambda: run('lump')),
 ]
+# ---- 入場時機（沿用 sim_進場時機.py） ----
+def entry_sim(i0, n, kind, lump=1_000_000):
+    M = MONTHLY
+    sh = 0; pend = 0; flows = []; prin = 0; rec = None
+    for k in range(n):
+        m = months[i0 + k]; h, l, a = px[m]
+        inv = M if kind == 'dca' else (lump if k == 0 else 0)
+        prin += inv; flows.append(-inv)
+        b = inv + pend; pend = 0
+        if b > 0: sh += b / (h * (1 + FEE))
+        if m in div: pend += sh * div[m]
+        v = sh * l + pend
+        if rec is None and k > 0 and v >= prin: rec = k
+    v = sh * px[months[i0 + n - 1]][1] * (1 - FEE - TAX) + pend
+    flows[-1] += v
+    return irr(flows), v / prin - 1, rec
+
+
+def entry():
+    import statistics as st
+    start = months.index('2003-07')
+    peaks = []; pk_i = start
+    for j in range(start, len(months)):
+        if px[months[j]][0] > px[months[pk_i]][0]: pk_i = j
+        if px[months[j]][1] <= px[months[pk_i]][0] * 0.8 and (not peaks or peaks[-1] != pk_i):
+            peaks.append(pk_i)
+    peaks = sorted(set(peaks))
+    hi = []
+    for p in peaks:
+        row = dict(start=months[p], peak=round(px[months[p]][0], 4))
+        for kind in ('dca', 'lump'):
+            cells = []
+            for yrs in (5, 10):
+                n = yrs * 12; full = p + n <= len(months)
+                if not full: n = len(months) - p
+                r, t, rec = entry_sim(p, n, kind)
+                cells.append(dict(full=full, months=n, irr=round(r * 100, 2), total=round(t * 100, 1), rec=rec))
+                if not full: break
+            row[kind] = cells
+        hi.append(row)
+    roll = []
+    for yrs in (5, 10, 15):
+        n = yrs * 12
+        for kind in ('dca', 'lump'):
+            res = []; neg = 0
+            for i0 in range(start, len(months) - n + 1):
+                r, t, _ = entry_sim(i0, n, kind); res.append((r, months[i0]))
+                if t < 0: neg += 1
+            rs = [x[0] for x in res]; res.sort()
+            roll.append(dict(years=yrs, kind=kind, n=len(rs), worst=round(res[0][0] * 100, 2), worst_at=res[0][1],
+                             median=round(st.median(rs) * 100, 2), best=round(res[-1][0] * 100, 2), best_at=res[-1][1],
+                             loss=round(neg / len(rs) * 100)))
+    return dict(peaks=hi, roll=roll, lump=1_000_000)
+
+
 M6_STARTS = ['2003-07', '2007-10', '2008-12', '2011-01', '2015-04', '2018-01', '2020-01', '2022-01']
 
 
@@ -243,6 +298,20 @@ def main():
         for row in m6:
             w.writerow([row['start']] + row['irr'] + ['方法' + str(row['best'])])
 
+    E = entry()
+    with open(os.path.join(HERE, 'results', '入場時機_高點進場.csv'), 'w', newline='', encoding='utf-8') as f:
+        w = csv.writer(f)
+        w.writerow(['起點', '做法', '持有月數', '是否滿期', '年化%', '總報酬%', '第一次回本月數'])
+        for r in E['peaks']:
+            for k in ('dca', 'lump'):
+                for c in r[k]:
+                    w.writerow([r['start'], k, c['months'], 'Y' if c['full'] else 'N', c['irr'], c['total'], '' if c['rec'] is None else c['rec']])
+    with open(os.path.join(HERE, 'results', '入場時機_固定持有.csv'), 'w', newline='', encoding='utf-8') as f:
+        w = csv.writer(f)
+        w.writerow(['持有年數', '做法', '起點數', '最差年化%', '最差起點', '中位數年化%', '最好年化%', '最好起點', '虧錢比例%'])
+        for r in E['roll']:
+            w.writerow([r['years'], r['kind'], r['n'], r['worst'], r['worst_at'], r['median'], r['best'], r['best_at'], r['loss']])
+
     axis = months  # 2003-06 起
     methods = []
     for mid, (grp, name, r) in res.items():
@@ -258,12 +327,14 @@ def main():
             val=pad + val, prin=pad + [round(p) for p in r['prin']], dd=pad + [round(d * 100, 1) for d in r['dd']]))
     out = dict(updated=LAST_DATE, last_close=FINAL_CLOSE, first_month='2003-07', months=axis,
                monthly=MONTHLY, lump=LUMP, fee=FEE, tax=TAX, methods=methods, m6=m6,
-               rate_last_year=max(rate))
+               rate_last_year=max(rate), entry=E)
     with open(os.path.join(HERE, 'data.json'), 'w', encoding='utf-8') as f:
         json.dump(out, f, ensure_ascii=False, separators=(',', ':'))
     for m in methods:
         print(f"{m['id']:5s} 本金{m['principal']:>9,} 期末{m['final']:>11,} IRR{m['irr']:6.2f} MDD{m['mdd']:6.1f} 帳面{m['under']:6.1f} 最差年{m['worst']:6.1f}")
     for row in m6: print(row)
+    for r in out['entry']['peaks']: print(r)
+    for r in out['entry']['roll']: print(r)
 
 
 if __name__ == '__main__':
