@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>藏經閣・0050 定時定額回測</title>
+<meta name="description" content="0050 定時定額八式回測：只買不賣、獲利贖回、越跌越加碼、單筆加碼、換起跑點、年線停損、股債配比。證交所資料，每週更新。">
+<meta name="theme-color" content="#0a110e">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;900&family=LXGW+WenKai+TC:wght@400;700&display=swap">
+<style>
+:root{color-scheme:dark;
+--bg:#0a110e;--ink:#ece6d4;--muted:#a3b5a8;--line:#26372f;--card:#121d18;--field:#0d1612;--edge:#43594d;
+--gold:#e6c477;--amber:#e6b866;--seal:#b3322a;--sealInk:#fbe9dc;--paper:#ede2c6;--paperInk:#2a1d10;--paperMuted:#6b5536;
+--wood1:#5a3c22;--wood2:#2c1b0e}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:radial-gradient(circle at 86% 7%,#f3ecd6 0 34px,#f3ecd633 36px,transparent 120px) no-repeat,var(--bg);background-attachment:fixed;color:var(--ink);font:15px/1.6 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--gold)}
+.wrap{max-width:820px;margin:0 auto;padding:0 14px 40px}
+.num{font-variant-numeric:tabular-nums}
+.kai{font-family:"LXGW WenKai TC","Noto Serif TC",serif}
+.serif{font-family:"Noto Serif TC",serif}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+/* 頁首：匾額 */
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 0 0;font-size:13px;color:var(--muted)}
+.top a{text-decoration:none;color:var(--muted)}
+.plaque{margin:14px auto 6px;max-width:440px;text-align:center;padding:12px 18px 10px;border-radius:6px;
+ background:linear-gradient(180deg,#3a2614,#1f1309);border:2px solid #8a6a32;box-shadow:inset 0 0 0 4px #1f1309,inset 0 0 0 5px #b8913f,0 6px 18px #0009}
+.plaque h1{margin:0;font:900 clamp(34px,10vw,48px)/1.1 "Noto Serif TC",serif;letter-spacing:.32em;text-indent:.32em;color:var(--gold);text-shadow:0 1px 0 #7a5a22,0 0 14px #e6c47733}
+.plaque .sub{margin-top:4px;font-size:14px;color:#d8c08a;letter-spacing:.12em}
+.updated{text-align:center;color:var(--muted);font-size:13px;margin:6px 0 14px}
+
+/* 卷軸 */
+.scroll{position:relative;margin:26px 4px 0;padding:16px 14px 14px;background:linear-gradient(180deg,#14211b,#101a15);border:1px solid var(--edge);border-left-width:0;border-right-width:0;
+ background-image:repeating-linear-gradient(0deg,#ffffff03 0 2px,transparent 2px 5px),linear-gradient(180deg,#14211b,#101a15)}
+.scroll::before,.scroll::after{content:"";position:absolute;left:-6px;right:-6px;height:9px;border-radius:5px;background:linear-gradient(180deg,var(--wood1),var(--wood2));box-shadow:0 2px 4px #0008}
+.scroll::before{top:-6px}.scroll::after{bottom:-6px}
+.ch{display:flex;align-items:center;gap:10px;margin:0 0 10px}
+.ch h2{margin:0;font:900 19px/1.3 "Noto Serif TC",serif;letter-spacing:.06em}
+.ch h2 small{display:block;font:400 12.5px/1.4 "Noto Sans TC",sans-serif;color:var(--muted);letter-spacing:0}
+.seal{flex:none;display:inline-grid;place-items:center;width:34px;height:34px;background:var(--seal);color:var(--sealInk);border-radius:4px;font:900 17px/1 "Noto Serif TC",serif;transform:rotate(-4deg);box-shadow:inset 0 0 0 2px #e8a08e66}
+.note{color:var(--muted);font-size:12.5px;margin:8px 0 0}
+
+/* 卷首總綱（羊皮紙） */
+.verdict{position:relative;margin:4px 4px 0;padding:16px 16px 14px 16px;background:var(--paper);color:var(--paperInk);border-radius:4px;
+ background-image:radial-gradient(circle at 20% 30%,#0000000a,transparent 60%),radial-gradient(circle at 80% 80%,#0000000d,transparent 50%);box-shadow:0 4px 14px #0008}
+.verdict .lbl{font:900 13px/1 "Noto Serif TC",serif;letter-spacing:.3em;color:var(--paperMuted)}
+.verdict p{margin:8px 0 0;font:700 17px/1.65 "LXGW WenKai TC","Noto Serif TC",serif;padding-right:46px}
+.verdict .stamp{position:absolute;right:12px;top:12px;width:44px;height:44px;border:2px solid var(--seal);color:var(--seal);border-radius:4px;display:grid;place-items:center;font:900 15px/1.05 "Noto Serif TC",serif;text-align:center;transform:rotate(8deg);opacity:.85}
+
+/* 比較表 */
+.seg{display:inline-flex;background:var(--field);border:1px solid var(--line);border-radius:10px;padding:3px;margin:0 0 8px}
+.seg button{border:0;background:none;min-height:36px;padding:0 12px;border-radius:7px;color:var(--muted);font-size:13.5px}
+.seg button[aria-pressed=true]{background:var(--gold);color:#1f1309;font-weight:700}
+table{width:100%;border-collapse:collapse}
+.cmp th,.cmp td{padding:7px 4px;text-align:right;border-bottom:1px solid var(--line);font-size:14px}
+.cmp thead th{font-size:12px;color:var(--muted);font-weight:500;vertical-align:bottom;line-height:1.3}
+.cmp th:first-child,.cmp td:first-child{text-align:left;padding-left:0}
+.cmp tr.g td{padding-top:12px;border-bottom:0;font:700 14px/1.4 "Noto Serif TC",serif;color:var(--gold);text-align:left}
+.cmp tr.g td .shi{display:inline-block;font:700 11.5px/1 "Noto Sans TC",sans-serif;color:var(--sealInk);background:var(--seal);border-radius:3px;padding:3px 5px;margin-right:6px;vertical-align:2px}
+.cmp tr.g td em{font-style:normal;font:400 12px "Noto Sans TC",sans-serif;color:var(--muted)}
+.cmp td.v{color:var(--ink);font-size:13.5px}
+.cmp td.v .sw{display:inline-block;width:16px;height:0;border-top:2px solid;margin-right:6px;vertical-align:4px}
+.cmp .neg{color:#f0a49a}
+.cmp .mark{display:inline-block;font:700 10.5px/1 "Noto Serif TC",serif;background:var(--gold);color:#1f1309;border-radius:3px;padding:2px 3px;margin-left:3px;vertical-align:1px}
+@media(max-width:639px){.cmp[data-view=risk] .amt,.cmp[data-view=amt] .risk{display:none}}
+@media(min-width:640px){.seg.mobile{display:none}}
+
+/* 圖 */
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--edge);background:var(--field);border-radius:999px;min-height:32px;padding:0 10px;font-size:13px;color:var(--muted)}
+.chip i{display:inline-block;width:16px;border-top:2.5px solid currentColor}
+.chip[aria-pressed=true]{color:var(--ink);border-color:var(--gold);background:#1c2a22}
+.chip[aria-pressed=false] i{opacity:.35}
+.chart{position:relative;height:270px;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.chart canvas{display:block;width:100%;height:100%}
+.tip{position:absolute;top:4px;pointer-events:none;background:#0a110eee;border:1px solid var(--edge);border-radius:8px;padding:6px 8px;font-size:12px;line-height:1.5;min-width:130px;max-width:210px;display:none;z-index:2}
+.tip b{font-weight:700;color:var(--gold)}
+.tip div{display:flex;justify-content:space-between;gap:10px;white-space:nowrap}
+.tip div span:first-child{overflow:hidden;text-overflow:ellipsis}
+.tip i{display:inline-block;width:10px;border-top:2.5px solid;margin-right:4px;vertical-align:3px}
+
+/* 方法六 */
+.m6 th,.m6 td{padding:7px 2px;text-align:center;border-bottom:1px solid var(--line);font-size:13.5px}
+.m6 thead th{font-size:12px;color:var(--muted);font-weight:500}
+.m6 td:first-child,.m6 th:first-child{text-align:left}
+.m6 td.best{color:#1f1309;background:var(--gold);font-weight:700;border-radius:4px}
+
+/* 收合 */
+details{margin-top:10px;border-top:1px dashed var(--edge);padding-top:8px}
+summary{cursor:pointer;font:700 15px "Noto Serif TC",serif;color:var(--gold);min-height:36px;display:flex;align-items:center}
+details ul{margin:6px 0 0;padding-left:18px;font-size:13.5px;color:var(--ink)}
+details li{margin:4px 0}
+details dl{margin:6px 0 0;font-size:13.5px}
+details dt{font-weight:700;color:var(--gold);margin-top:8px}
+details dd{margin:2px 0 0;color:var(--ink)}
+footer{text-align:center;margin:30px 0 0;color:var(--muted);font-size:13px}
+footer .warn{font:700 15px "LXGW WenKai TC",serif;color:var(--ink);letter-spacing:.08em}
+.err{color:#f0a49a;text-align:center;padding:30px 0}
+
+#scene{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+#scene .bam{position:absolute;bottom:0;height:100%;width:min(30vw,260px);opacity:.95}
+#scene .bam.l{left:0}#scene .bam.r{right:0}
+@media(max-width:600px){#scene .bam{width:34vw;opacity:.8}}
+#scene .eye{opacity:0;animation:eyes 8s infinite}
+#scene .eye ellipse{transform-box:fill-box;transform-origin:center;animation:blink 3.7s infinite}
+@keyframes eyes{0%,8%{opacity:0}14%,62%{opacity:1}70%,100%{opacity:0}}
+@keyframes blink{0%,44%,52%,100%{transform:scaleY(1)}48%{transform:scaleY(.08)}}
+@media(prefers-reduced-motion:reduce){#scene .eye{animation:none;opacity:.8}#scene .eye ellipse{animation:none}}
+</style>
+</head>
+<body>
+<div id='scene' aria-hidden='true'><svg class='bam l' viewBox='0 0 240 900' preserveAspectRatio='xMidYMax slice' xmlns='http://www.w3.org/2000/svg'><defs><radialGradient id='gl'><stop offset='0' stop-color='#fff4b0' stop-opacity='.55'/><stop offset='1' stop-color='#fff4b0' stop-opacity='0'/></radialGradient></defs><g><rect x='22' y='53' width='9' height='847' fill='#16241f'/><rect x='28' y='53' width='2' height='847' fill='#22362f' opacity='.7'/><rect x='21' y='130' width='11' height='3' fill='#0f1a16'/><ellipse cx='12.0' cy='130' rx='14.5' ry='4' fill='#16241f' transform='rotate(-20 26.5 130)'/><ellipse cx='12.0' cy='136' rx='14.5' ry='4' fill='#16241f' transform='rotate(-38 26.5 136)'/><rect x='21' y='227' width='11' height='3' fill='#0f1a16'/><ellipse cx='11.5' cy='227' rx='15.0' ry='4' fill='#16241f' transform='rotate(-20 26.5 227)'/><ellipse cx='11.5' cy='233' rx='15.0' ry='4' fill='#16241f' transform='rotate(-38 26.5 233)'/><ellipse cx='11.5' cy='239' rx='15.0' ry='4' fill='#16241f' transform='rotate(-56 26.5 239)'/><rect x='21' y='300' width='11' height='3' fill='#0f1a16'/><rect x='21' y='377' width='11' height='3' fill='#0f1a16'/><rect x='21' y='487' width='11' height='3' fill='#0f1a16'/><rect x='21' y='560' width='11' height='3' fill='#0f1a16'/><rect x='21' y='655' width='11' height='3' fill='#0f1a16'/><ellipse cx='12.0' cy='655' rx='14.5' ry='4' fill='#16241f' transform='rotate(-20 26.5 655)'/><ellipse cx='12.0' cy='661' rx='14.5' ry='4' fill='#16241f' transform='rotate(-38 26.5 661)'/><rect x='21' y='743' width='11' height='3' fill='#0f1a16'/><ellipse cx='3.5' cy='743' rx='23.0' ry='4' fill='#16241f' transform='rotate(-20 26.5 743)'/><ellipse cx='3.5' cy='749' rx='23.0' ry='4' fill='#16241f' transform='rotate(-38 26.5 749)'/><ellipse cx='3.5' cy='755' rx='23.0' ry='4' fill='#16241f' transform='rotate(-56 26.5 755)'/><rect x='21' y='848' width='11' height='3' fill='#0f1a16'/><rect x='28' y='108' width='9' height='792' fill='#1d2f28'/><rect x='34' y='108' width='2' height='792' fill='#2f4a40' opacity='.7'/><rect x='27' y='184' width='11' height='3' fill='#0f1a16'/><rect x='27' y='277' width='11' height='3' fill='#0f1a16'/><ellipse cx='9.5' cy='277' rx='23.0' ry='4' fill='#1d2f28' transform='rotate(-20 32.5 277)'/><ellipse cx='9.5' cy='283' rx='23.0' ry='4' fill='#1d2f28' transform='rotate(-38 32.5 283)'/><rect x='27' y='386' width='11' height='3' fill='#0f1a16'/><ellipse cx='51.5' cy='386' rx='19.0' ry='4' fill='#1d2f28' transform='rotate(20 32.5 386)'/><ellipse cx='51.5' cy='392' rx='19.0' ry='4' fill='#1d2f28' transform='rotate(38 32.5 392)'/><ellipse cx='51.5' cy='398' rx='19.0' ry='4' fill='#1d2f28' transform='rotate(56 32.5 398)'/><rect x='27' y='493' width='11' height='3' fill='#0f1a16'/><rect x='27' y='586' width='11' height='3' fill='#0f1a16'/><ellipse cx='15.0' cy='586' rx='17.5' ry='4' fill='#1d2f28' transform='rotate(-20 32.5 586)'/><ellipse cx='15.0' cy='592' rx='17.5' ry='4' fill='#1d2f28' transform='rotate(-38 32.5 592)'/><rect x='27' y='692' width='11' height='3' fill='#0f1a16'/><ellipse cx='51.5' cy='692' rx='19.0' ry='4' fill='#1d2f28' transform='rotate(20 32.5 692)'/><ellipse cx='51.5' cy='698' rx='19.0' ry='4' fill='#1d2f28' transform='rotate(38 32.5 698)'/><ellipse cx='51.5' cy='704' rx='19.0' ry='4' fill='#1d2f28' transform='rotate(56 32.5 704)'/><rect x='27' y='780' width='11' height='3' fill='#0f1a16'/><rect x='27' y='854' width='11' height='3' fill='#0f1a16'/><ellipse cx='49.0' cy='854' rx='16.5' ry='4' fill='#1d2f28' transform='rotate(20 32.5 854)'/><ellipse cx='49.0' cy='860' rx='16.5' ry='4' fill='#1d2f28' transform='rotate(38 32.5 860)'/><ellipse cx='49.0' cy='866' rx='16.5' ry='4' fill='#1d2f28' transform='rotate(56 32.5 866)'/><rect x='48' y='67' width='15' height='833' fill='#1d2f28'/><rect x='60' y='67' width='2' height='833' fill='#2f4a40' opacity='.7'/><rect x='47' y='109' width='17' height='3' fill='#0f1a16'/><rect x='47' y='183' width='17' height='3' fill='#0f1a16'/><rect x='47' y='289' width='17' height='3' fill='#0f1a16'/><rect x='47' y='379' width='17' height='3' fill='#0f1a16'/><ellipse cx='77.0' cy='379' rx='21.5' ry='4' fill='#1d2f28' transform='rotate(20 55.5 379)'/><ellipse cx='77.0' cy='385' rx='21.5' ry='4' fill='#1d2f28' transform='rotate(38 55.5 385)'/><ellipse cx='77.0' cy='391' rx='21.5' ry='4' fill='#1d2f28' transform='rotate(56 55.5 391)'/><rect x='47' y='453' width='17' height='3' fill='#0f1a16'/><rect x='47' y='540' width='17' height='3' fill='#0f1a16'/><rect x='47' y='652' width='17' height='3' fill='#0f1a16'/><ellipse cx='78.5' cy='652' rx='23.0' ry='4' fill='#1d2f28' transform='rotate(20 55.5 652)'/><ellipse cx='78.5' cy='658' rx='23.0' ry='4' fill='#1d2f28' transform='rotate(38 55.5 658)'/><ellipse cx='78.5' cy='664' rx='23.0' ry='4' fill='#1d2f28' transform='rotate(56 55.5 664)'/><rect x='47' y='740' width='17' height='3' fill='#0f1a16'/><rect x='47' y='852' width='17' height='3' fill='#0f1a16'/><ellipse cx='75.0' cy='852' rx='19.5' ry='4' fill='#1d2f28' transform='rotate(20 55.5 852)'/><ellipse cx='75.0' cy='858' rx='19.5' ry='4' fill='#1d2f28' transform='rotate(38 55.5 858)'/><rect x='92' y='86' width='9' height='814' fill='#16241f'/><rect x='98' y='86' width='2' height='814' fill='#22362f' opacity='.7'/><rect x='91' y='129' width='11' height='3' fill='#0f1a16'/><ellipse cx='112.5' cy='129' rx='16.0' ry='4' fill='#16241f' transform='rotate(20 96.5 129)'/><ellipse cx='112.5' cy='135' rx='16.0' ry='4' fill='#16241f' transform='rotate(38 96.5 135)'/><rect x='91' y='224' width='11' height='3' fill='#0f1a16'/><ellipse cx='111.5' cy='224' rx='15.0' ry='4' fill='#16241f' transform='rotate(20 96.5 224)'/><ellipse cx='111.5' cy='230' rx='15.0' ry='4' fill='#16241f' transform='rotate(38 96.5 230)'/><rect x='91' y='322' width='11' height='3' fill='#0f1a16'/><ellipse cx='112.5' cy='322' rx='16.0' ry='4' fill='#16241f' transform='rotate(20 96.5 322)'/><ellipse cx='112.5' cy='328' rx='16.0' ry='4' fill='#16241f' transform='rotate(38 96.5 328)'/><ellipse cx='112.5' cy='334' rx='16.0' ry='4' fill='#16241f' transform='rotate(56 96.5 334)'/><rect x='91' y='427' width='11' height='3' fill='#0f1a16'/><ellipse cx='116.0' cy='427' rx='19.5' ry='4' fill='#16241f' transform='rotate(20 96.5 427)'/><ellipse cx='116.0' cy='433' rx='19.5' ry='4' fill='#16241f' transform='rotate(38 96.5 433)'/><ellipse cx='116.0' cy='439' rx='19.5' ry='4' fill='#16241f' transform='rotate(56 96.5 439)'/><rect x='91' y='511' width='11' height='3' fill='#0f1a16'/><ellipse cx='80.5' cy='511' rx='16.0' ry='4' fill='#16241f' transform='rotate(-20 96.5 511)'/><ellipse cx='80.5' cy='517' rx='16.0' ry='4' fill='#16241f' transform='rotate(-38 96.5 517)'/><rect x='91' y='623' width='11' height='3' fill='#0f1a16'/><ellipse cx='119.5' cy='623' rx='23.0' ry='4' fill='#16241f' transform='rotate(20 96.5 623)'/><ellipse cx='119.5' cy='629' rx='23.0' ry='4' fill='#16241f' transform='rotate(38 96.5 629)'/><rect x='91' y='709' width='11' height='3' fill='#0f1a16'/><ellipse cx='76.0' cy='709' rx='20.5' ry='4' fill='#16241f' transform='rotate(-20 96.5 709)'/><ellipse cx='76.0' cy='715' rx='20.5' ry='4' fill='#16241f' transform='rotate(-38 96.5 715)'/><ellipse cx='76.0' cy='721' rx='20.5' ry='4' fill='#16241f' transform='rotate(-56 96.5 721)'/><rect x='91' y='818' width='11' height='3' fill='#0f1a16'/><rect x='91' y='896' width='11' height='3' fill='#0f1a16'/><rect x='111' y='76' width='9' height='824' fill='#1d2f28'/><rect x='117' y='76' width='2' height='824' fill='#2f4a40' opacity='.7'/><rect x='110' y='165' width='11' height='3' fill='#0f1a16'/><rect x='110' y='278' width='11' height='3' fill='#0f1a16'/><rect x='110' y='373' width='11' height='3' fill='#0f1a16'/><ellipse cx='131.0' cy='373' rx='15.5' ry='4' fill='#1d2f28' transform='rotate(20 115.5 373)'/><ellipse cx='131.0' cy='379' rx='15.5' ry='4' fill='#1d2f28' transform='rotate(38 115.5 379)'/><ellipse cx='131.0' cy='385' rx='15.5' ry='4' fill='#1d2f28' transform='rotate(56 115.5 385)'/><rect x='110' y='483' width='11' height='3' fill='#0f1a16'/><ellipse cx='100.5' cy='483' rx='15.0' ry='4' fill='#1d2f28' transform='rotate(-20 115.5 483)'/><ellipse cx='100.5' cy='489' rx='15.0' ry='4' fill='#1d2f28' transform='rotate(-38 115.5 489)'/><rect x='110' y='581' width='11' height='3' fill='#0f1a16'/><ellipse cx='130.0' cy='581' rx='14.5' ry='4' fill='#1d2f28' transform='rotate(20 115.5 581)'/><ellipse cx='130.0' cy='587' rx='14.5' ry='4' fill='#1d2f28' transform='rotate(38 115.5 587)'/><rect x='110' y='651' width='11' height='3' fill='#0f1a16'/><rect x='110' y='755' width='11' height='3' fill='#0f1a16'/><ellipse cx='129.5' cy='755' rx='14.0' ry='4' fill='#1d2f28' transform='rotate(20 115.5 755)'/><ellipse cx='129.5' cy='761' rx='14.0' ry='4' fill='#1d2f28' transform='rotate(38 115.5 761)'/><rect x='110' y='838' width='11' height='3' fill='#0f1a16'/><rect x='176' y='48' width='13' height='852' fill='#1d2f28'/><rect x='186' y='48' width='2' height='852' fill='#2f4a40' opacity='.7'/><rect x='175' y='126' width='15' height='3' fill='#0f1a16'/><ellipse cx='167.0' cy='126' rx='15.5' ry='4' fill='#1d2f28' transform='rotate(-20 182.5 126)'/><ellipse cx='167.0' cy='132' rx='15.5' ry='4' fill='#1d2f28' transform='rotate(-38 182.5 132)'/><ellipse cx='167.0' cy='138' rx='15.5' ry='4' fill='#1d2f28' transform='rotate(-56 182.5 138)'/><rect x='175' y='225' width='15' height='3' fill='#0f1a16'/><rect x='175' y='314' width='15' height='3' fill='#0f1a16'/><ellipse cx='163.5' cy='314' rx='19.0' ry='4' fill='#1d2f28' transform='rotate(-20 182.5 314)'/><ellipse cx='163.5' cy='320' rx='19.0' ry='4' fill='#1d2f28' transform='rotate(-38 182.5 320)'/><ellipse cx='163.5' cy='326' rx='19.0' ry='4' fill='#1d2f28' transform='rotate(-56 182.5 326)'/><rect x='175' y='414' width='15' height='3' fill='#0f1a16'/><rect x='175' y='494' width='15' height='3' fill='#0f1a16'/><rect x='175' y='577' width='15' height='3' fill='#0f1a16'/><rect x='175' y='680' width='15' height='3' fill='#0f1a16'/><ellipse cx='160.5' cy='680' rx='22.0' ry='4' fill='#1d2f28' transform='rotate(-20 182.5 680)'/><ellipse cx='160.5' cy='686' rx='22.0' ry='4' fill='#1d2f28' transform='rotate(-38 182.5 686)'/><ellipse cx='160.5' cy='692' rx='22.0' ry='4' fill='#1d2f28' transform='rotate(-56 182.5 692)'/><rect x='175' y='791' width='15' height='3' fill='#0f1a16'/><rect x='220' y='92' width='13' height='808' fill='#16241f'/><rect x='230' y='92' width='2' height='808' fill='#22362f' opacity='.7'/><rect x='219' y='155' width='15' height='3' fill='#0f1a16'/><rect x='219' y='247' width='15' height='3' fill='#0f1a16'/><rect x='219' y='351' width='15' height='3' fill='#0f1a16'/><rect x='219' y='453' width='15' height='3' fill='#0f1a16'/><ellipse cx='209.5' cy='453' rx='17.0' ry='4' fill='#16241f' transform='rotate(-20 226.5 453)'/><ellipse cx='209.5' cy='459' rx='17.0' ry='4' fill='#16241f' transform='rotate(-38 226.5 459)'/><rect x='219' y='548' width='15' height='3' fill='#0f1a16'/><rect x='219' y='632' width='15' height='3' fill='#0f1a16'/><ellipse cx='246.0' cy='632' rx='19.5' ry='4' fill='#16241f' transform='rotate(20 226.5 632)'/><ellipse cx='246.0' cy='638' rx='19.5' ry='4' fill='#16241f' transform='rotate(38 226.5 638)'/><rect x='219' y='703' width='15' height='3' fill='#0f1a16'/><rect x='219' y='803' width='15' height='3' fill='#0f1a16'/><ellipse cx='247.5' cy='803' rx='21.0' ry='4' fill='#16241f' transform='rotate(20 226.5 803)'/><ellipse cx='247.5' cy='809' rx='21.0' ry='4' fill='#16241f' transform='rotate(38 226.5 809)'/><ellipse cx='247.5' cy='815' rx='21.0' ry='4' fill='#16241f' transform='rotate(56 226.5 815)'/><rect x='219' y='896' width='15' height='3' fill='#0f1a16'/><ellipse cx='209.0' cy='896' rx='17.5' ry='4' fill='#16241f' transform='rotate(-20 226.5 896)'/><ellipse cx='209.0' cy='902' rx='17.5' ry='4' fill='#16241f' transform='rotate(-38 226.5 902)'/><ellipse cx='209.0' cy='908' rx='17.5' ry='4' fill='#16241f' transform='rotate(-56 226.5 908)'/></g><g class='eye' style='animation-delay:8.2s;animation-duration:7.7s'><circle cx='106' cy='484' r='7' fill='url(#gl)'/><circle cx='117' cy='484' r='7' fill='url(#gl)'/><ellipse cx='106' cy='484' rx='2.4' ry='1.8' fill='#d8f27a'/><ellipse cx='117' cy='484' rx='2.4' ry='1.8' fill='#d8f27a'/></g><g class='eye' style='animation-delay:7.5s;animation-duration:6.6s'><circle cx='143' cy='699' r='7' fill='url(#gl)'/><circle cx='152' cy='699' r='7' fill='url(#gl)'/><ellipse cx='143' cy='699' rx='2.4' ry='1.8' fill='#ffcf5a'/><ellipse cx='152' cy='699' rx='2.4' ry='1.8' fill='#ffcf5a'/></g><g class='eye' style='animation-delay:6.8s;animation-duration:8.4s'><circle cx='176' cy='810' r='7' fill='url(#gl)'/><circle cx='189' cy='810' r='7' fill='url(#gl)'/><ellipse cx='176' cy='810' rx='2.4' ry='1.8' fill='#ffd36b'/><ellipse cx='189' cy='810' rx='2.4' ry='1.8' fill='#ffd36b'/></g></svg><svg class='bam r' viewBox='0 0 240 900' preserveAspectRatio='xMidYMax slice' xmlns='http://www.w3.org/2000/svg'><defs><radialGradient id='gl'><stop offset='0' stop-color='#fff4b0' stop-opacity='.55'/><stop offset='1' stop-color='#fff4b0' stop-opacity='0'/></radialGradient></defs><g transform='scale(-1,1) translate(-240,0)'><rect x='32' y='78' width='15' height='822' fill='#16241f'/><rect x='44' y='78' width='2' height='822' fill='#22362f' opacity='.7'/><rect x='31' y='143' width='17' height='3' fill='#0f1a16'/><rect x='31' y='218' width='17' height='3' fill='#0f1a16'/><rect x='31' y='298' width='17' height='3' fill='#0f1a16'/><rect x='31' y='369' width='17' height='3' fill='#0f1a16'/><ellipse cx='55.5' cy='369' rx='16.0' ry='4' fill='#16241f' transform='rotate(20 39.5 369)'/><ellipse cx='55.5' cy='375' rx='16.0' ry='4' fill='#16241f' transform='rotate(38 39.5 375)'/><ellipse cx='55.5' cy='381' rx='16.0' ry='4' fill='#16241f' transform='rotate(56 39.5 381)'/><rect x='31' y='481' width='17' height='3' fill='#0f1a16'/><rect x='31' y='560' width='17' height='3' fill='#0f1a16'/><rect x='31' y='638' width='17' height='3' fill='#0f1a16'/><ellipse cx='17.5' cy='638' rx='22.0' ry='4' fill='#16241f' transform='rotate(-20 39.5 638)'/><ellipse cx='17.5' cy='644' rx='22.0' ry='4' fill='#16241f' transform='rotate(-38 39.5 644)'/><rect x='31' y='735' width='17' height='3' fill='#0f1a16'/><rect x='31' y='817' width='17' height='3' fill='#0f1a16'/><rect x='55' y='24' width='9' height='876' fill='#1d2f28'/><rect x='61' y='24' width='2' height='876' fill='#2f4a40' opacity='.7'/><rect x='54' y='77' width='11' height='3' fill='#0f1a16'/><ellipse cx='36.5' cy='77' rx='23.0' ry='4' fill='#1d2f28' transform='rotate(-20 59.5 77)'/><ellipse cx='36.5' cy='83' rx='23.0' ry='4' fill='#1d2f28' transform='rotate(-38 59.5 83)'/><ellipse cx='36.5' cy='89' rx='23.0' ry='4' fill='#1d2f28' transform='rotate(-56 59.5 89)'/><rect x='54' y='163' width='11' height='3' fill='#0f1a16'/><rect x='54' y='241' width='11' height='3' fill='#0f1a16'/><ellipse cx='80.5' cy='241' rx='21.0' ry='4' fill='#1d2f28' transform='rotate(20 59.5 241)'/><ellipse cx='80.5' cy='247' rx='21.0' ry='4' fill='#1d2f28' transform='rotate(38 59.5 247)'/><ellipse cx='80.5' cy='253' rx='21.0' ry='4' fill='#1d2f28' transform='rotate(56 59.5 253)'/><rect x='54' y='343' width='11' height='3' fill='#0f1a16'/><ellipse cx='37.5' cy='343' rx='22.0' ry='4' fill='#1d2f28' transform='rotate(-20 59.5 343)'/><ellipse cx='37.5' cy='349' rx='22.0' ry='4' fill='#1d2f28' transform='rotate(-38 59.5 349)'/><rect x='54' y='441' width='11' height='3' fill='#0f1a16'/><rect x='54' y='549' width='11' height='3' fill='#0f1a16'/><ellipse cx='43.0' cy='549' rx='16.5' ry='4' fill='#1d2f28' transform='rotate(-20 59.5 549)'/><ellipse cx='43.0' cy='555' rx='16.5' ry='4' fill='#1d2f28' transform='rotate(-38 59.5 555)'/><rect x='54' y='649' width='11' height='3' fill='#0f1a16'/><rect x='54' y='726' width='11' height='3' fill='#0f1a16'/><rect x='54' y='816' width='11' height='3' fill='#0f1a16'/><rect x='95' y='-13' width='15' height='913' fill='#1d2f28'/><rect x='107' y='-13' width='2' height='913' fill='#2f4a40' opacity='.7'/><rect x='94' y='62' width='17' height='3' fill='#0f1a16'/><ellipse cx='84.5' cy='62' rx='18.0' ry='4' fill='#1d2f28' transform='rotate(-20 102.5 62)'/><ellipse cx='84.5' cy='68' rx='18.0' ry='4' fill='#1d2f28' transform='rotate(-38 102.5 68)'/><rect x='94' y='181' width='17' height='3' fill='#0f1a16'/><ellipse cx='125.0' cy='181' rx='22.5' ry='4' fill='#1d2f28' transform='rotate(20 102.5 181)'/><ellipse cx='125.0' cy='187' rx='22.5' ry='4' fill='#1d2f28' transform='rotate(38 102.5 187)'/><rect x='94' y='299' width='17' height='3' fill='#0f1a16'/><rect x='94' y='373' width='17' height='3' fill='#0f1a16'/><ellipse cx='84.5' cy='373' rx='18.0' ry='4' fill='#1d2f28' transform='rotate(-20 102.5 373)'/><ellipse cx='84.5' cy='379' rx='18.0' ry='4' fill='#1d2f28' transform='rotate(-38 102.5 379)'/><ellipse cx='84.5' cy='385' rx='18.0' ry='4' fill='#1d2f28' transform='rotate(-56 102.5 385)'/><rect x='94' y='475' width='17' height='3' fill='#0f1a16'/><rect x='94' y='575' width='17' height='3' fill='#0f1a16'/><rect x='94' y='660' width='17' height='3' fill='#0f1a16'/><rect x='94' y='746' width='17' height='3' fill='#0f1a16'/><rect x='94' y='828' width='17' height='3' fill='#0f1a16'/><rect x='121' y='-9' width='15' height='909' fill='#16241f'/><rect x='133' y='-9' width='2' height='909' fill='#22362f' opacity='.7'/><rect x='120' y='56' width='17' height='3' fill='#0f1a16'/><ellipse cx='111.0' cy='56' rx='17.5' ry='4' fill='#16241f' transform='rotate(-20 128.5 56)'/><ellipse cx='111.0' cy='62' rx='17.5' ry='4' fill='#16241f' transform='rotate(-38 128.5 62)'/><ellipse cx='111.0' cy='68' rx='17.5' ry='4' fill='#16241f' transform='rotate(-56 128.5 68)'/><rect x='120' y='130' width='17' height='3' fill='#0f1a16'/><ellipse cx='144.0' cy='130' rx='15.5' ry='4' fill='#16241f' transform='rotate(20 128.5 130)'/><ellipse cx='144.0' cy='136' rx='15.5' ry='4' fill='#16241f' transform='rotate(38 128.5 136)'/><rect x='120' y='245' width='17' height='3' fill='#0f1a16'/><rect x='120' y='338' width='17' height='3' fill='#0f1a16'/><ellipse cx='107.5' cy='338' rx='21.0' ry='4' fill='#16241f' transform='rotate(-20 128.5 338)'/><ellipse cx='107.5' cy='344' rx='21.0' ry='4' fill='#16241f' transform='rotate(-38 128.5 344)'/><rect x='120' y='455' width='17' height='3' fill='#0f1a16'/><rect x='120' y='550' width='17' height='3' fill='#0f1a16'/><rect x='120' y='630' width='17' height='3' fill='#0f1a16'/><rect x='120' y='714' width='17' height='3' fill='#0f1a16'/><ellipse cx='150.5' cy='714' rx='22.0' ry='4' fill='#16241f' transform='rotate(20 128.5 714)'/><ellipse cx='150.5' cy='720' rx='22.0' ry='4' fill='#16241f' transform='rotate(38 128.5 720)'/><ellipse cx='150.5' cy='726' rx='22.0' ry='4' fill='#16241f' transform='rotate(56 128.5 726)'/><rect x='120' y='805' width='17' height='3' fill='#0f1a16'/><ellipse cx='147.5' cy='805' rx='19.0' ry='4' fill='#16241f' transform='rotate(20 128.5 805)'/><ellipse cx='147.5' cy='811' rx='19.0' ry='4' fill='#16241f' transform='rotate(38 128.5 811)'/><rect x='172' y='-36' width='13' height='936' fill='#1d2f28'/><rect x='182' y='-36' width='2' height='936' fill='#2f4a40' opacity='.7'/><rect x='171' y='25' width='15' height='3' fill='#0f1a16'/><rect x='171' y='123' width='15' height='3' fill='#0f1a16'/><rect x='171' y='217' width='15' height='3' fill='#0f1a16'/><ellipse cx='200.5' cy='217' rx='22.0' ry='4' fill='#1d2f28' transform='rotate(20 178.5 217)'/><ellipse cx='200.5' cy='223' rx='22.0' ry='4' fill='#1d2f28' transform='rotate(38 178.5 223)'/><rect x='171' y='294' width='15' height='3' fill='#0f1a16'/><rect x='171' y='414' width='15' height='3' fill='#0f1a16'/><ellipse cx='163.5' cy='414' rx='15.0' ry='4' fill='#1d2f28' transform='rotate(-20 178.5 414)'/><ellipse cx='163.5' cy='420' rx='15.0' ry='4' fill='#1d2f28' transform='rotate(-38 178.5 420)'/><ellipse cx='163.5' cy='426' rx='15.0' ry='4' fill='#1d2f28' transform='rotate(-56 178.5 426)'/><rect x='171' y='501' width='15' height='3' fill='#0f1a16'/><ellipse cx='160.5' cy='501' rx='18.0' ry='4' fill='#1d2f28' transform='rotate(-20 178.5 501)'/><ellipse cx='160.5' cy='507' rx='18.0' ry='4' fill='#1d2f28' transform='rotate(-38 178.5 507)'/><rect x='171' y='598' width='15' height='3' fill='#0f1a16'/><rect x='171' y='711' width='15' height='3' fill='#0f1a16'/><rect x='171' y='797' width='15' height='3' fill='#0f1a16'/><ellipse cx='197.5' cy='797' rx='19.0' ry='4' fill='#1d2f28' transform='rotate(20 178.5 797)'/><ellipse cx='197.5' cy='803' rx='19.0' ry='4' fill='#1d2f28' transform='rotate(38 178.5 803)'/><rect x='171' y='884' width='15' height='3' fill='#0f1a16'/><ellipse cx='158.0' cy='884' rx='20.5' ry='4' fill='#1d2f28' transform='rotate(-20 178.5 884)'/><ellipse cx='158.0' cy='890' rx='20.5' ry='4' fill='#1d2f28' transform='rotate(-38 178.5 890)'/><rect x='212' y='-18' width='9' height='918' fill='#1d2f28'/><rect x='218' y='-18' width='2' height='918' fill='#2f4a40' opacity='.7'/><rect x='211' y='38' width='11' height='3' fill='#0f1a16'/><ellipse cx='201.5' cy='38' rx='15.0' ry='4' fill='#1d2f28' transform='rotate(-20 216.5 38)'/><ellipse cx='201.5' cy='44' rx='15.0' ry='4' fill='#1d2f28' transform='rotate(-38 216.5 44)'/><ellipse cx='201.5' cy='50' rx='15.0' ry='4' fill='#1d2f28' transform='rotate(-56 216.5 50)'/><rect x='211' y='115' width='11' height='3' fill='#0f1a16'/><rect x='211' y='206' width='11' height='3' fill='#0f1a16'/><rect x='211' y='302' width='11' height='3' fill='#0f1a16'/><rect x='211' y='389' width='11' height='3' fill='#0f1a16'/><rect x='211' y='461' width='11' height='3' fill='#0f1a16'/><rect x='211' y='546' width='11' height='3' fill='#0f1a16'/><rect x='211' y='626' width='11' height='3' fill='#0f1a16'/><ellipse cx='199.5' cy='626' rx='17.0' ry='4' fill='#1d2f28' transform='rotate(-20 216.5 626)'/><ellipse cx='199.5' cy='632' rx='17.0' ry='4' fill='#1d2f28' transform='rotate(-38 216.5 632)'/><ellipse cx='199.5' cy='638' rx='17.0' ry='4' fill='#1d2f28' transform='rotate(-56 216.5 638)'/><rect x='211' y='736' width='11' height='3' fill='#0f1a16'/><ellipse cx='198.0' cy='736' rx='18.5' ry='4' fill='#1d2f28' transform='rotate(-20 216.5 736)'/><ellipse cx='198.0' cy='742' rx='18.5' ry='4' fill='#1d2f28' transform='rotate(-38 216.5 742)'/><ellipse cx='198.0' cy='748' rx='18.5' ry='4' fill='#1d2f28' transform='rotate(-56 216.5 748)'/><rect x='211' y='838' width='11' height='3' fill='#0f1a16'/><rect x='215' y='-36' width='13' height='936' fill='#16241f'/><rect x='225' y='-36' width='2' height='936' fill='#22362f' opacity='.7'/><rect x='214' y='20' width='15' height='3' fill='#0f1a16'/><ellipse cx='199.5' cy='20' rx='22.0' ry='4' fill='#16241f' transform='rotate(-20 221.5 20)'/><ellipse cx='199.5' cy='26' rx='22.0' ry='4' fill='#16241f' transform='rotate(-38 221.5 26)'/><rect x='214' y='122' width='15' height='3' fill='#0f1a16'/><rect x='214' y='220' width='15' height='3' fill='#0f1a16'/><ellipse cx='243.0' cy='220' rx='21.5' ry='4' fill='#16241f' transform='rotate(20 221.5 220)'/><ellipse cx='243.0' cy='226' rx='21.5' ry='4' fill='#16241f' transform='rotate(38 221.5 226)'/><ellipse cx='243.0' cy='232' rx='21.5' ry='4' fill='#16241f' transform='rotate(56 221.5 232)'/><rect x='214' y='322' width='15' height='3' fill='#0f1a16'/><ellipse cx='204.0' cy='322' rx='17.5' ry='4' fill='#16241f' transform='rotate(-20 221.5 322)'/><ellipse cx='204.0' cy='328' rx='17.5' ry='4' fill='#16241f' transform='rotate(-38 221.5 328)'/><ellipse cx='204.0' cy='334' rx='17.5' ry='4' fill='#16241f' transform='rotate(-56 221.5 334)'/><rect x='214' y='404' width='15' height='3' fill='#0f1a16'/><rect x='214' y='519' width='15' height='3' fill='#0f1a16'/><rect x='214' y='597' width='15' height='3' fill='#0f1a16'/><ellipse cx='236.0' cy='597' rx='14.5' ry='4' fill='#16241f' transform='rotate(20 221.5 597)'/><ellipse cx='236.0' cy='603' rx='14.5' ry='4' fill='#16241f' transform='rotate(38 221.5 603)'/><rect x='214' y='667' width='15' height='3' fill='#0f1a16'/><ellipse cx='242.0' cy='667' rx='20.5' ry='4' fill='#16241f' transform='rotate(20 221.5 667)'/><ellipse cx='242.0' cy='673' rx='20.5' ry='4' fill='#16241f' transform='rotate(38 221.5 673)'/><rect x='214' y='740' width='15' height='3' fill='#0f1a16'/><ellipse cx='243.5' cy='740' rx='22.0' ry='4' fill='#16241f' transform='rotate(20 221.5 740)'/><ellipse cx='243.5' cy='746' rx='22.0' ry='4' fill='#16241f' transform='rotate(38 221.5 746)'/><ellipse cx='243.5' cy='752' rx='22.0' ry='4' fill='#16241f' transform='rotate(56 221.5 752)'/><rect x='214' y='848' width='15' height='3' fill='#0f1a16'/><ellipse cx='236.0' cy='848' rx='14.5' ry='4' fill='#16241f' transform='rotate(20 221.5 848)'/><ellipse cx='236.0' cy='854' rx='14.5' ry='4' fill='#16241f' transform='rotate(38 221.5 854)'/><ellipse cx='236.0' cy='860' rx='14.5' ry='4' fill='#16241f' transform='rotate(56 221.5 860)'/></g><g class='eye' style='animation-delay:2.9s;animation-duration:6.2s'><circle cx='60' cy='517' r='7' fill='url(#gl)'/><circle cx='73' cy='517' r='7' fill='url(#gl)'/><ellipse cx='60' cy='517' rx='2.4' ry='1.8' fill='#ffd36b'/><ellipse cx='73' cy='517' rx='2.4' ry='1.8' fill='#ffd36b'/></g><g class='eye' style='animation-delay:3.2s;animation-duration:6.0s'><circle cx='134' cy='381' r='7' fill='url(#gl)'/><circle cx='143' cy='381' r='7' fill='url(#gl)'/><ellipse cx='134' cy='381' rx='2.4' ry='1.8' fill='#ffd36b'/><ellipse cx='143' cy='381' rx='2.4' ry='1.8' fill='#ffd36b'/></g><g class='eye' style='animation-delay:4.3s;animation-duration:8.5s'><circle cx='87' cy='566' r='7' fill='url(#gl)'/><circle cx='96' cy='566' r='7' fill='url(#gl)'/><ellipse cx='87' cy='566' rx='2.4' ry='1.8' fill='#ffd36b'/><ellipse cx='96' cy='566' rx='2.4' ry='1.8' fill='#ffd36b'/></g></svg></div>
+<div class="wrap">
+  <div class="top"><a href="https://cayman-ai.github.io/ice-fire-island/">← 回冰火島</a><span class="kai">綠竹島・藏經閣</span></div>
+  <div class="plaque"><h1>藏經閣</h1><div class="sub kai">0050 定時定額・八式秘笈</div></div>
+  <div class="updated" id="upd">資料載入中…</div>
+
+  <div class="verdict" aria-live="polite">
+    <div class="lbl">卷首・總綱</div>
+    <p id="verdict">…</p>
+    <div class="stamp" aria-hidden="true">藏經<br>閣印</div>
+  </div>
+
+  <section class="scroll" aria-labelledby="c1">
+    <div class="ch"><span class="seal" aria-hidden="true">壹</span><h2 id="c1">群招比試<small>每月 1 萬，2003/7 起，買在當月最高、賣在當月最低</small></h2></div>
+    <div class="seg mobile" role="group" aria-label="切換欄位">
+      <button type="button" data-view="risk" aria-pressed="true">報酬與跌幅</button>
+      <button type="button" data-view="amt" aria-pressed="false">金額</button>
+    </div>
+    <table class="cmp num" id="cmp" data-view="risk">
+      <thead><tr>
+        <th scope="col">招式</th>
+        <th scope="col" class="risk">年化<br>報酬</th>
+        <th scope="col" class="risk">最大<br>回撤</th>
+        <th scope="col" class="risk">最差<br>年度</th>
+        <th scope="col" class="amt">投入<br>本金</th>
+        <th scope="col" class="amt">期末<br>價值</th>
+        <th scope="col" class="amt">最大帳面<br>虧損</th>
+      </tr></thead>
+      <tbody></tbody>
+    </table>
+    <p class="note"><span class="mark" style="font-size:10.5px">魁</span> 年化最高　<span class="mark">穩</span> 最大回撤最小。各欄意思收在卷末「心法」。</p>
+  </section>
+
+  <section class="scroll" aria-labelledby="c2">
+    <div class="ch"><span class="seal" aria-hidden="true">貳</span><h2 id="c2">功力消長<small>帳戶資產每月走勢，點選招式開關線條</small></h2></div>
+    <div class="seg" role="group" aria-label="資產圖單位">
+      <button type="button" data-mode="val" aria-pressed="true">帳戶市值</button>
+      <button type="button" data-mode="ret" aria-pressed="false">累積報酬率</button>
+    </div>
+    <div class="chips" id="chips" role="group" aria-label="顯示哪些招式"></div>
+    <div class="chart" id="eqWrap"><canvas id="eq" role="img" aria-label="各招式帳戶市值走勢圖"></canvas><div class="tip" id="eqTip"></div></div>
+    <p class="note">以每月最低價估市值（最壞情況）；最後一點是最新收盤價賣出、扣完費用後的期末價值。灰色虛線是方法一累計投入本金。</p>
+  </section>
+
+  <section class="scroll" aria-labelledby="c3">
+    <div class="ch"><span class="seal" aria-hidden="true">參</span><h2 id="c3">內傷深淺<small>從前高跌了多少（時間加權淨值），2008、2020、2022 三場大劫</small></h2></div>
+    <div class="chart" id="ddWrap"><canvas id="dd" role="img" aria-label="各招式從高點回落幅度圖"></canvas><div class="tip" id="ddTip"></div></div>
+    <p class="note">線條開關和上一張圖同步。</p>
+  </section>
+
+  <section class="scroll" aria-labelledby="c4">
+    <div class="ch"><span class="seal" aria-hidden="true">肆</span><h2 id="c4">第六式・換起跑點<small>從不同年月開始，方法一到五的年化報酬（%），金底為該起點最佳</small></h2></div>
+    <table class="m6 num" id="m6">
+      <thead><tr><th scope="col">起點</th><th scope="col">一</th><th scope="col">二<br><small>50%</small></th><th scope="col">三<br><small>50%</small></th><th scope="col">四c</th><th scope="col">五b</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <p class="note" id="m6note"></p>
+  </section>
+
+  <section class="scroll" aria-labelledby="c5">
+    <div class="ch"><span class="seal" aria-hidden="true">伍</span><h2 id="c5">卷末・心法<small>假設、名詞、資料來源</small></h2></div>
+    <details>
+      <summary>招式詳解</summary>
+      <dl>
+        <dt>方法一　只買不賣定時定額</dt><dd>每月買 1 萬，配息再投入，一路不賣。</dd>
+        <dt>方法二　獲利達門檻贖回至成本，等壓回10%再加碼</dt><dd>月低點市值達投入成本的 1.2／1.3／1.5 倍，賣掉超過成本的部分放定存；之後股價從賣出後的高點回落 10%，一次全部買回。</dd>
+        <dt>方法三　獲利達門檻贖回至成本，分12個月直接再投入</dt><dd>賣出條件同方法二；賣得的錢分 12 個月平均買回，還沒買的放定存。</dd>
+        <dt>方法四　越跌越加碼</dt><dd>4a：上月均價低於年線（前 12 個月均價平均）就買 2 萬。4b：從歷史高點跌 10% 以上的期間每月買 2 萬。4c：跌 20% 以上的期間每月買 2 萬。</dd>
+        <dt>方法五　回落時單筆投入12萬</dt><dd>照樣每月 1 萬，另外在股價從高點跌 10%（5a）或 20%（5b）時單筆加碼 12 萬；創新高後才會再觸發。</dd>
+        <dt>方法六　換起跑點</dt><dd>同一套方法改從不同年月開始，看結論會不會翻盤。</dd>
+        <dt>方法七　年線停損</dt><dd>上月均價跌破年線就全部賣掉放定存（之後的每月 1 萬也放定存），站回年線再全部買回。</dd>
+        <dt>方法八　股債配比</dt><dd>每月 1 萬照 7:3、5:5、3:7 分配到 0050 和一年期定存，每年一月調回原比例。</dd>
+        <dt>對照　一次投入</dt><dd>上市首月（2003/6）把方法一 23 年半的總本金一次買進，只供參考。</dd>
+      </dl>
+    </details>
+    <details>
+      <summary>各欄意思</summary>
+      <dl>
+        <dt>年化報酬</dt><dd>內部報酬率（IRR），每筆投入的時間都算進去。</dd>
+        <dt>最大回撤</dt><dd>用時間加權淨值算「從前高最多跌掉幾成」，和投入多少錢無關。</dd>
+        <dt>最差年度</dt><dd>日曆年（年底對年底）的時間加權報酬，取最差的一年。</dd>
+        <dt>最大帳面虧損</dt><dd>某個月低點的帳戶市值，比累計投入本金少最多的幅度。</dd>
+        <dt>期末價值</dt><dd>最新收盤價全部賣出、扣掉手續費和證交稅後的金額。</dd>
+      </dl>
+    </details>
+    <details>
+      <summary>回測設定</summary>
+      <ul id="settings">
+        <li>每月投入 1 萬元，2003 年 7 月起（0050 2003/6/30 上市）；可買零股。</li>
+        <li><b>最壞價格假設：</b>每次買進都用當月最高價，每次賣出都用當月最低價。</li>
+        <li>手續費 0.1425%（不打折、不計最低 20 元），賣出另扣 ETF 證交稅 0.1%。</li>
+        <li>配息在除息月入帳，下個月再投入；未計二代健保補充保費。</li>
+        <li>2025/6/18 一拆四：之前的價格和配息都除以 4，分割當月用每日資料調整後計算。</li>
+        <li>沒投入股市的錢放一年期定存，用當年一月的央行五大銀行一年期定存固定利率，按月計息。<span id="rateNote"></span></li>
+        <li>年線用前 12 個月月均價平均來近似。</li>
+      </ul>
+    </details>
+    <details>
+      <summary>資料來源與更新</summary>
+      <ul>
+        <li>價格：臺灣證券交易所「個股月成交資訊」（FMSRFK），當月與分割月用「個股日成交資訊」（STOCK_DAY）。<a href="https://www.twse.com.tw/zh/trading/historical/fmsrfk.html" target="_blank" rel="noopener">證交所網頁</a></li>
+        <li>配息：證交所「除權除息計算結果表」（TWT49U）與 ETF e添富配息資料。<a href="https://www.twse.com.tw/zh/announcement/ex-right/twt49u.html" target="_blank" rel="noopener">證交所網頁</a></li>
+        <li>定存利率：中央銀行五大銀行平均存款利率（一年期定存固定）。<a href="https://www.cbc.gov.tw/tw/lp-370-1.html" target="_blank" rel="noopener">央行網頁</a></li>
+        <li>每週最後一個交易日收盤後自動重抓證交所資料、重跑全部招式，並用原始回測程式再算一次核對，數字不一致就不發布。</li>
+        <li id="updLine"></li>
+        <li>程式與原始資料：<a href="https://github.com/cayman-ai/ice-fire-island/tree/main/cangjingge/0050" target="_blank" rel="noopener">GitHub</a></li>
+      </ul>
+    </details>
+  </section>
+
+  <footer>
+    <div class="warn">歷史回測，不是投資建議</div>
+    <div>過去績效不代表未來；最壞價格假設比實際成交保守。</div>
+  </footer>
+</div>
+
+<script>
+'use strict';
+const GROUPS = [
+  { g: '1', shi: '第一式', title: '只買不賣定時定額', vars: [['1', '', '一']] },
+  { g: '2', shi: '第二式', title: '獲利達門檻贖回至成本，等壓回10%再加碼', vars: [['2-20', '門檻 20%', '二·20%'], ['2-30', '門檻 30%', '二·30%'], ['2-50', '門檻 50%', '二·50%']] },
+  { g: '3', shi: '第三式', title: '獲利達門檻贖回至成本，分12個月直接再投入', vars: [['3-20', '門檻 20%', '三·20%'], ['3-30', '門檻 30%', '三·30%'], ['3-50', '門檻 50%', '三·50%']] },
+  { g: '4', shi: '第四式', title: '越跌越加碼', vars: [['4a', '4a 跌破年線月份買2倍', '四a'], ['4b', '4b 從高點跌10%期間每月買2倍', '四b'], ['4c', '4c 跌20%期間買2倍', '四c']] },
+  { g: '5', shi: '第五式', title: '回落時單筆投入12萬', vars: [['5a', '5a 跌10%', '五a'], ['5b', '5b 跌20%', '五b']] },
+  { g: '7', shi: '第七式', title: '年線停損', note: '跌破年線全賣放定存，站回買回', vars: [['7', '', '七']] },
+  { g: '8', shi: '第八式', title: '股債配比', note: '0050：定存，每年一月調回', vars: [['8-73', '7:3', '八·7:3'], ['8-55', '5:5', '八·5:5'], ['8-37', '3:7', '八·3:7']] },
+  { g: 'L', shi: '對照', title: '一次投入', note: '上市首月投入同樣本金', vars: [['lump', '', '一次投入']] },
+];
+// 依招式分色（暗色底已驗證的 8 色），同一式不同參數用實線／虛線／點線區分
+const COLOR = { '1': '#338ced', '2': '#e76624', '3': '#00a888', '4': '#d28e05', '5': '#e24d8b', '7': '#0aac23', '8': '#9887ef', 'L': '#eb6263' };
+const DASH = [[], [7, 4], [2, 3]];
+const DEFAULT_ON = ['1', '2-50', '3-50', '4c', '5b', '7', '8-55'];
+const EVENTS = [['2008-11', '金融海嘯'], ['2020-03', '疫情'], ['2022-10', '升息']];
+
+const $ = (s) => document.querySelector(s);
+const fmtInt = (n) => n.toLocaleString('zh-TW');
+const fmtPct = (n, d = 1) => (n > 0 ? '+' : '') + n.toFixed(d) + '%';
+const wan = (n, d = 0) => (n / 1e4).toLocaleString('zh-TW', { minimumFractionDigits: d, maximumFractionDigits: d }) + '萬';
+let D, BY = {}, STYLE = {}, on = new Set(DEFAULT_ON), mode = 'val';
+try { const s = JSON.parse(localStorage.getItem('cjg0050.on') || 'null'); if (Array.isArray(s) && s.length) on = new Set(s); } catch (e) {}
+
+fetch('data.json', { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(init).catch((e) => {
+  $('#upd').textContent = ''; $('#verdict').textContent = '秘笈讀取失敗，請重新整理。';
+});
+
+function init(d) {
+  D = d;
+  d.methods.forEach((m) => (BY[m.id] = m));
+  GROUPS.forEach((G) => G.vars.forEach(([id, sub, chip], k) => (STYLE[id] = { color: COLOR[G.g], dash: DASH[k], chip, label: G.shi + (sub ? '　' + sub : '　' + G.title) })));
+  const u = d.updated.replace(/-/g, '/');
+  $('#upd').innerHTML = `資料更新至 <b class="num">${u}</b>　收盤 <span class="num">${d.last_close}</span> 元`;
+  $('#updLine').textContent = `目前資料更新至 ${u}（收盤 ${d.last_close} 元）。`;
+  if (+d.updated.slice(0, 4) > d.rate_last_year) $('#rateNote').textContent = `${d.rate_last_year} 年之後暫用 ${d.rate_last_year} 年利率。`;
+  verdict(); table(); m6(); chips();
+  charts.eq = makeChart($('#eq'), $('#eqTip'), 'eq'); charts.dd = makeChart($('#dd'), $('#ddTip'), 'dd');
+  drawAll();
+  new ResizeObserver(drawAll).observe($('#eqWrap'));
+}
+
+function verdict() {
+  const ms = D.methods.filter((m) => m.id !== 'lump');
+  const best = ms.reduce((a, b) => (b.irr > a.irr ? b : a));
+  const safe = ms.reduce((a, b) => (b.mdd > a.mdd ? b : a));
+  const s1 = BY['1'];
+  const nm = (m) => STYLE[m.id].label.replace('　', ' ');
+  let t = best.id === '1' ? `只買不賣年化 ${s1.irr.toFixed(2)}%，八式之中最高；` :
+    `年化最高是${nm(best)}（${best.irr.toFixed(2)}%），只買不賣 ${s1.irr.toFixed(2)}%，${best.irr - s1.irr < 1 ? '差距不到 1 個百分點' : '差 ' + (best.irr - s1.irr).toFixed(2) + ' 個百分點'}；`;
+  t += `想把跌幅壓到最小，要用${nm(safe)}（最大回撤 ${safe.mdd.toFixed(1)}%），但年化只剩 ${safe.irr.toFixed(2)}%。`;
+  $('#verdict').textContent = t;
+}
+
+function table() {
+  const ms = D.methods.filter((m) => m.id !== 'lump');
+  const top = Math.max(...ms.map((m) => m.irr)), calm = Math.max(...ms.map((m) => m.mdd));
+  const neg = (v, d) => `<span class="${v < 0 ? 'neg' : ''}">${v.toFixed(d)}%</span>`;
+  const row = (m, label) => `<tr data-id="${m.id}"><td class="v"><span class="sw" style="color:${STYLE[m.id].color};border-top-style:${['solid', 'dashed', 'dotted'][DASH.indexOf(STYLE[m.id].dash)]}"></span>${label}</td>
+    <td class="risk">${m.irr.toFixed(2)}%${m.irr === top && m.id !== 'lump' ? '<span class="mark">魁</span>' : ''}</td>
+    <td class="risk">${neg(m.mdd, 1)}${m.mdd === calm && m.id !== 'lump' ? '<span class="mark">穩</span>' : ''}</td>
+    <td class="risk">${neg(m.worst, 1)}</td>
+    <td class="amt">${fmtInt(m.principal)}</td><td class="amt">${fmtInt(m.final)}</td><td class="amt">${neg(m.under, 1)}</td></tr>`;
+  let h = '';
+  GROUPS.forEach((G) => {
+    const one = G.vars.length === 1;
+    h += `<tr class="g"><td colspan="7"><span class="shi">${G.shi}</span>${G.title}${G.note ? ' <em>' + G.note + '</em>' : ''}</td></tr>`;
+    G.vars.forEach(([id, sub]) => (h += row(BY[id], one ? '　' : sub)));
+  });
+  $('#cmp tbody').innerHTML = h;
+  document.querySelectorAll('.seg.mobile button').forEach((b) => b.addEventListener('click', () => {
+    $('#cmp').dataset.view = b.dataset.view;
+    document.querySelectorAll('.seg.mobile button').forEach((x) => x.setAttribute('aria-pressed', x === b));
+  }));
+}
+
+function m6() {
+  const wins = [0, 0, 0, 0, 0];
+  $('#m6 tbody').innerHTML = D.m6.map((r) => {
+    wins[r.best - 1]++;
+    return `<tr><td>${r.start.replace('-', '/')}</td>${r.irr.map((v, i) => `<td class="${i + 1 === r.best ? 'best' : ''}">${v.toFixed(2)}</td>`).join('')}</tr>`;
+  }).join('');
+  const names = ['方法一', '方法二', '方法三', '方法四', '方法五'];
+  $('#m6note').textContent = `${D.m6.length} 個起點裡：` + wins.map((w, i) => (w ? `${names[i]}勝 ${w} 次` : '')).filter(Boolean).join('、') + '。' + (wins[1] + wins[2] === 0 ? '方法二、三一次都沒贏。' : '');
+}
+
+function chips() {
+  const box = $('#chips');
+  GROUPS.forEach((G) => G.vars.forEach(([id]) => {
+    const s = STYLE[id], b = document.createElement('button');
+    b.type = 'button'; b.className = 'chip'; b.dataset.id = id; b.setAttribute('aria-pressed', on.has(id));
+    b.innerHTML = `<i style="color:${s.color};border-top-style:${['solid', 'dashed', 'dotted'][DASH.indexOf(s.dash)]}"></i>${s.chip}`;
+    b.title = s.label;
+    b.addEventListener('click', () => {
+      on.has(id) ? on.delete(id) : on.add(id);
+      b.setAttribute('aria-pressed', on.has(id));
+      try { localStorage.setItem('cjg0050.on', JSON.stringify([...on])); } catch (e) {}
+      drawAll();
+    });
+    box.appendChild(b);
+  }));
+  document.querySelectorAll('[data-mode]').forEach((b) => b.addEventListener('click', () => {
+    mode = b.dataset.mode;
+    document.querySelectorAll('[data-mode]').forEach((x) => x.setAttribute('aria-pressed', x === b));
+    drawAll();
+  }));
+}
+
+// ---- 圖表（canvas） ----
+const charts = {};
+function series(kind, m) {
+  if (kind === 'dd') return m.dd;
+  if (mode === 'val') return m.val;
+  return m.val.map((v, i) => (v == null ? null : (v / m.prin[i] - 1) * 100));
+}
+function niceStep(range, n) {
+  const raw = range / n, p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p;
+  return (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * p;
+}
+function makeChart(cv, tip, kind) {
+  const C = { cv, tip, kind, hover: null };
+  const pick = (e) => {
+    const r = cv.getBoundingClientRect(), x = e.clientX - r.left;
+    const i = Math.round((x - C.l) / C.dx);
+    C.hover = i >= 0 && i < D.months.length ? i : null; draw(C);
+  };
+  cv.addEventListener('pointermove', pick);
+  cv.addEventListener('pointerdown', pick);
+  cv.addEventListener('pointerleave', () => { C.hover = null; draw(C); });
+  return C;
+}
+function drawAll() { draw(charts.eq); draw(charts.dd); }
+function draw(C) {
+  if (!C) return;
+  const { cv, kind } = C, dpr = window.devicePixelRatio || 1;
+  const W = cv.clientWidth, H = cv.clientHeight;
+  if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+  const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+  const ids = [...on].filter((id) => BY[id]);
+  const N = D.months.length;
+  let lo = Infinity, hi = -Infinity;
+  const S = ids.map((id) => ({ id, y: series(kind, BY[id]) }));
+  if (kind === 'eq' && mode === 'val' && on.has('1')) S.push({ id: 'prin', y: BY['1'].prin });
+  S.forEach((s) => s.y.forEach((v) => { if (v != null) { lo = Math.min(lo, v); hi = Math.max(hi, v); } }));
+  if (!isFinite(lo)) { lo = kind === 'dd' ? -60 : 0; hi = kind === 'dd' ? 0 : 1; }
+  if (kind === 'dd') { hi = 0; lo = Math.min(lo, -10); } else if (mode === 'val') lo = 0; else lo = Math.min(lo, 0);
+  const step = niceStep(hi - lo, 4);
+  lo = Math.floor(lo / step) * step; hi = Math.ceil(hi / step) * step; if (hi === lo) hi = lo + step;
+  const fy = (v) => (kind === 'dd' || mode === 'ret' ? (v === 0 ? '0' : Math.round(v) + '%') : v === 0 ? '0' : (v / 1e4).toLocaleString('zh-TW') + '萬');
+  g.font = '11px "Noto Sans TC",sans-serif';
+  let lw = 0; for (let v = lo; v <= hi + step / 2; v += step) lw = Math.max(lw, g.measureText(fy(v)).width);
+  const l = Math.ceil(lw) + 8, r = 8, t = 8, b = 22;
+  C.l = l; C.dx = (W - l - r) / (N - 1);
+  const X = (i) => l + i * C.dx, Y = (v) => t + (hi - v) / (hi - lo) * (H - t - b);
+  // 格線
+  g.strokeStyle = '#26372f'; g.lineWidth = 1; g.fillStyle = '#a3b5a8'; g.textAlign = 'right'; g.textBaseline = 'middle';
+  for (let v = lo; v <= hi + step / 2; v += step) { const y = Math.round(Y(v)) + .5; g.beginPath(); g.moveTo(l, y); g.lineTo(W - r, y); g.stroke(); g.fillText(fy(v), l - 6, y); }
+  g.textAlign = 'center'; g.textBaseline = 'top';
+  const every = W < 420 ? 5 : W < 640 ? 3 : 2;
+  D.months.forEach((m, i) => { if (m.endsWith('-01') && (+m.slice(0, 4)) % every === 0) { g.fillText(m.slice(0, 4), X(i), H - b + 6); g.beginPath(); g.moveTo(X(i) + .5, H - b); g.lineTo(X(i) + .5, H - b + 4); g.stroke(); } });
+  // 大事記
+  if (kind === 'dd') {
+    g.font = '11px "LXGW WenKai TC","Noto Sans TC",sans-serif'; g.fillStyle = '#d8c08a'; g.textBaseline = 'top';
+    EVENTS.forEach(([m, txt]) => {
+      const i = D.months.indexOf(m); if (i < 0) return;
+      let mn = 0; S.forEach((s) => { if (s.y[i] != null) mn = Math.min(mn, s.y[i]); });
+      const y = Math.min(Y(mn) + 4, H - b - 14);
+      g.fillText(txt, Math.min(Math.max(X(i), l + 22), W - r - 22), y);
+    });
+  }
+  // 線
+  S.forEach((s) => {
+    const st = s.id === 'prin' ? { color: '#8a9a8f', dash: [4, 4] } : STYLE[s.id];
+    g.strokeStyle = st.color; g.lineWidth = s.id === 'prin' ? 1.25 : 2; g.setLineDash(st.dash); g.lineJoin = 'round';
+    g.beginPath(); let pen = false;
+    s.y.forEach((v, i) => { if (v == null) { pen = false; return; } pen ? g.lineTo(X(i), Y(v)) : g.moveTo(X(i), Y(v)); pen = true; });
+    g.stroke();
+  });
+  g.setLineDash([]);
+  // 十字線與提示
+  const tip = C.tip;
+  if (C.hover == null || !S.length) { tip.style.display = 'none'; return; }
+  const i = C.hover, x = X(i);
+  g.strokeStyle = '#ece6d4aa'; g.lineWidth = 1; g.beginPath(); g.moveTo(Math.round(x) + .5, t); g.lineTo(Math.round(x) + .5, H - b); g.stroke();
+  const rows = S.filter((s) => s.y[i] != null).map((s) => ({ s, v: s.y[i] })).sort((a, b) => b.v - a.v);
+  rows.forEach(({ s, v }) => { if (s.id === 'prin') return; g.fillStyle = STYLE[s.id].color; g.beginPath(); g.arc(x, Y(v), 4, 0, 7); g.fill(); g.strokeStyle = '#0a110e'; g.lineWidth = 2; g.stroke(); });
+  const fv = (v) => (kind === 'dd' || mode === 'ret' ? fmtPct(v) : wan(v, 1));
+  tip.innerHTML = `<b>${D.months[i].replace('-', '/')}${i === N - 1 ? '（期末）' : ''}</b>` + rows.map(({ s, v }) => `<div><span>${s.id === 'prin' ? '<i style="color:#8a9a8f;border-top-style:dashed"></i>本金' : `<i style="color:${STYLE[s.id].color};border-top-style:${['solid', 'dashed', 'dotted'][DASH.indexOf(STYLE[s.id].dash)]}"></i>${STYLE[s.id].chip}`}</span><span class="num">${fv(v)}</span></div>`).join('');
+  tip.style.display = 'block';
+  const tw = tip.offsetWidth; tip.style.left = (x + 12 + tw < W ? x + 12 : Math.max(0, x - 12 - tw)) + 'px';
+}
+</script>
+</body>
+</html>

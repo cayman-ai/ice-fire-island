@@ -1,0 +1,53 @@
+name: cangjingge-0050 藏經閣 0050 回測
+on:
+  schedule:
+    - cron: '0 8 * * 1-5'    # 週一到五 16:00（台灣時間）；只有本週最後一個交易日才真的更新
+    - cron: '0 11 * * 1-5'   # 週一到五 19:00 補跑（證交所資料晚出時）
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'normal＝照排程規則；force＝立刻抓到最新收盤；check＝全歷史核對證交所（不改檔）'
+        type: choice
+        options: [normal, force, check]
+        default: normal
+permissions:
+  contents: write
+  issues: write
+concurrency: { group: cangjingge-0050, cancel-in-progress: false }
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults: { run: { working-directory: cangjingge/0050 } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: 全歷史核對證交所
+        if: inputs.mode == 'check'
+        run: python update.py --check
+      - name: 抓證交所資料
+        id: up
+        if: inputs.mode != 'check'
+        run: python update.py ${{ inputs.mode == 'force' && '--force' || '' }}
+      - name: 重跑回測並核對
+        if: steps.up.outputs.updated == 'true'
+        run: |
+          python backtest.py
+          python verify.py
+      - name: commit
+        if: steps.up.outputs.updated == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898300+github-actions[bot]@users.noreply.github.com"
+          git add data data.json results
+          git diff --cached --quiet || (git commit -m "藏經閣 0050：資料更新至 $(python -c "import json;print(json.load(open('data/meta.json'))['last_date'])") [skip ci]" && git pull --rebase && git push)
+      - name: 失敗時開 issue
+        if: failure()
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          T="藏經閣 0050 回測自動更新失敗"
+          U="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          N=$(gh issue list --state open --search "$T in:title" --json number -q '.[0].number')
+          if [ -n "$N" ]; then gh issue comment "$N" --body "又失敗一次：$U"
+          else gh issue create --title "$T" --body "排程或手動執行失敗，網頁沒有更新，維持上一次的資料。紀錄：$U"; fi

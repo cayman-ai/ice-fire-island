@@ -1,0 +1,31 @@
+name: cangjingge-0050-ui 藏經閣 0050 網頁驗收
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['cangjingge/0050/index.html', 'cangjingge/0050/tests/**', '.github/workflows/cangjingge-0050-ui.yml']
+permissions:
+  contents: write
+concurrency: { group: cangjingge-0050-ui, cancel-in-progress: true }
+jobs:
+  ui:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -q playwright && python -m playwright install --with-deps chromium
+      - name: 數字與版面檢查
+        run: |
+          python cangjingge/0050/verify.py
+          python cangjingge/0050/tests/ui_check.py "$RUNNER_TEMP/shots"
+      - name: 截圖存到 cangjingge-shots 分支（只留一個 commit）
+        if: always()
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          cd "$RUNNER_TEMP/shots" || exit 0
+          git init -q -b cangjingge-shots .
+          git config user.name "github-actions[bot]"
+          git config user.email "41898300+github-actions[bot]@users.noreply.github.com"
+          git add . && git commit -qm "藏經閣 0050 網頁截圖" && git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" cangjingge-shots
