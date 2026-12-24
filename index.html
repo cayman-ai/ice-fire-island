@@ -298,10 +298,11 @@ td .n { display: block; color: var(--ink-soft); font-size: 12.5px; line-height: 
       tools: [['凌波微步', 'https://cayman-ai.github.io/futures-replay/']] }
     ,{ id: 'bamboo', learn: true, name: '學堂', title: '綠竹島', pos: [18.4, 4.9], R: 4.2, dock: 0.95, labelY: 5.6, ta: '#E3F3C9', tb: '#8CC255',
       tag: '竹林裡的學堂：學音樂、上課程。',
-      hot: ['學音樂', '學課程'],
+      hot: ['學音樂', '學課程', '藏經閣'], hotDy: [0, 0, -1.2],
       learnSec: [
         ['學音樂', '一鍵產生八小節旋律，也能練節奏與音階。', [['碧海潮生', 'melody/']]],
-        ['學課程', '國中英文與國文自學練習（需要邀請碼）。', [['國中英文自學題庫', 'english/'], ['國文自學題庫', 'chinese/']]]
+        ['學課程', '國中英文與國文自學練習（需要邀請碼）。', [['國中英文自學題庫', 'english/'], ['國文自學題庫', 'chinese/']]],
+        ['藏經閣', '每一招都用證交所資料試過，數字不說謊。', [['0050 定時定額回測', 'cangjingge/0050/']]]
       ] }
   ];
   var INVEST = ASSETS.filter(function (a) { return !a.learn; }); // 投資七島（比較表只列這七座）
@@ -884,7 +885,7 @@ td .n { display: block; color: var(--ink-soft); font-size: 12.5px; line-height: 
       }
       if (a.id === 'gold') { var cp = person({ coat: 0x5B6B8A, hat: 'master', scale: 1.15 }); cp.position.set(-1.6, TOP, 2.9); cp.rotation.y = 0.5; g.add(cp); ticks.push(function (t) { cp.position.y = TOP + Math.abs(Math.sin(t * 2)) * 0.05; cp.rotation.y = 0.5 + Math.sin(t * 0.6) * 0.35; }); }
       var anchors = [];
-      for (var h = 0; h < (a.hot ? a.hot.length : 6); h++) { var an = h * Math.PI / 3 + 0.35; anchors.push(new V3(Math.cos(an) * R * 0.52, TOP + 1.7 + (h % 2) * 0.9 + (a.id === 'gold' ? 0.5 : 0), Math.sin(an) * R * 0.52)); }
+      for (var h = 0; h < (a.hot ? a.hot.length : 6); h++) { var an = h * Math.PI / 3 + 0.35; anchors.push(new V3(Math.cos(an) * R * 0.52, TOP + 1.7 + (h % 2) * 0.9 + (a.id === 'gold' ? 0.5 : 0) + (a.hotDy ? a.hotDy[h] : 0), Math.sin(an) * R * 0.52)); }
       islands[a.id] = { g: g, a: a, anchors: anchors, label: new V3(a.pos[0], TOP + (a.labelY || (a.id === 'gold' ? 4.2 : 3.6)), a.pos[1]) };
     });
 
@@ -1421,6 +1422,7 @@ td .n { display: block; color: var(--ink-soft); font-size: 12.5px; line-height: 
     $('#gl').style.display = 'none';
   }
   refreshLabels();
+  if (byId[location.hash.slice(1)]) select(location.hash.slice(1)); // 網址帶 #島代號（如 #bamboo）直接登島
 })();
 </script>
 </body>
