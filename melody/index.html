@@ -32,7 +32,13 @@ h1{font-size:18px;margin:0;font-weight:900;letter-spacing:.02em}
 .adv select{background:var(--bandSoft);border:1px solid var(--edge);border-radius:10px;min-height:44px;padding:0 10px;font-size:16px;color:var(--ink)}
 .sw{flex-direction:row!important;align-items:center;gap:10px!important;font-size:14px!important;color:var(--ink)!important;align-self:end;min-height:44px}
 .sw input{width:22px;height:22px;accent-color:var(--hi)}
-.gen{width:100%;background:var(--hi);color:var(--hiInk);font-size:17px;min-height:52px;border-radius:14px;font-weight:900}
+.gen{background:var(--hi);color:var(--hiInk);font-size:17px;min-height:52px;border-radius:14px;font-weight:900;padding:0 26px}
+.genrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
+.bars{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.bars .bl{font-size:13px;color:var(--muted);margin-right:2px}
+.bars button{min-width:44px;min-height:44px;padding:0 10px;background:var(--bandSoft);color:var(--ink);border:1px solid var(--edge);font-size:14px}
+.bars button[aria-pressed=true]{background:var(--hi);color:var(--hiInk);border-color:var(--hi)}
+.bars input{width:72px;min-height:44px;border:1px solid var(--edge);border-radius:10px;background:var(--field);color:var(--ink);padding:0 8px;font-size:16px}
 .gen:active{transform:scale(.98)}
 .meta{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:baseline;margin:16px 0 10px}
 .meta .k{font-family:Rubik,"Noto Sans TC",sans-serif;font-size:24px;font-weight:700;line-height:1.05}
@@ -167,7 +173,14 @@ h1{text-shadow:0 0 18px #a8dcb566}
       </select></label>
       <label class="sw"><input type="checkbox" id="chkAcc" checked>伴奏（和弦）</label>
     </div>
-    <button id="gen" class="gen">一鍵生成旋律</button>
+    <div class="genrow">
+      <button id="gen" class="gen">一鍵生成旋律</button>
+      <div class="bars" id="bars" role="group" aria-label="生成幾小節">
+        <span class="bl">小節</span>
+        <button data-n="4" aria-pressed="false">4</button><button data-n="8" aria-pressed="true">8</button><button data-n="16" aria-pressed="false">16</button><button data-n="32" aria-pressed="false">32</button><button data-n="c" aria-pressed="false">自訂</button>
+        <input id="barsN" type="number" inputmode="numeric" min="1" max="64" step="1" value="12" aria-label="自訂小節數（1～64）" hidden>
+      </div>
+    </div>
     <div class="meta">
       <div class="k" id="kKey">C 大調</div>
       <span id="kInfo">4/4</span>
@@ -296,7 +309,7 @@ let saved = [];
   }
 }
 const saveAll = () => put(STORE, { items: saved });
-const ui = Object.assign({ adv: false, tab: '', loop: false, acc: true, timbre: 'piano', key: '', mood: '', scale: '', rLevel: 'easy', rTempo: 72, rLoop: false, rBeat: 'drum', tonic: '', tech: true }, load(UI) || {});
+const ui = Object.assign({ adv: false, tab: '', loop: false, acc: true, timbre: 'piano', key: '', mood: '', scale: '', rLevel: 'easy', rTempo: 72, rLoop: false, rBeat: 'drum', tonic: '', tech: true, bars: 8, barsC: 12 }, load(UI) || {});
 if (!ui.tab) ui.tab = ui.adv ? 'adv' : 'basic';
 if (!['piano', 'box', 'guitar', 'synth'].includes(ui.timbre)) ui.timbre = 'piano';
 if (!M.RHYTHMS[ui.rLevel]) ui.rLevel = 'easy';
@@ -351,7 +364,8 @@ function render() {
   $('techTip').hidden = !M.hasTechniques(cur);
   const h = M.halfSize(cur), n = cur.bars.length;
   $('re1').textContent = `只重生第 1～${Math.min(h, n)} 小節`;
-  $('re2').textContent = n > h ? `只重生第 ${h + 1}～${n} 小節` : '補上第 5～8 小節';
+  $('re2').textContent = `只重生第 ${h + 1}～${n} 小節`; $('re2').hidden = n < 2;
+  $('re1').textContent = n < 2 ? '重生這一小節' : $('re1').textContent;
   renderList(); renderScales();
 }
 function renderList() {
@@ -576,12 +590,33 @@ function basicScale() {
   const r = Math.random();
   return r < 0.4 ? null : M.SCALE_IDS[Math.floor((r - 0.4) / 0.6 * M.SCALE_IDS.length)];
 }
+function barCount() {
+  if (ui.bars === 'c') { const v = Math.round(Number(ui.barsC)); return Math.max(1, Math.min(M.MAX_BARS, v || 8)); }
+  return [4, 8, 16, 32].includes(ui.bars) ? ui.bars : 8;
+}
+function showBars() {
+  if (![4, 8, 16, 32, 'c'].includes(ui.bars)) ui.bars = 8;
+  $('bars').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.n === String(ui.bars))));
+  $('barsN').hidden = ui.bars !== 'c';
+  $('barsN').value = ui.barsC;
+}
+$('bars').onclick = (e) => {
+  const b = e.target.closest('button[data-n]'); if (!b) return;
+  ui.bars = b.dataset.n === 'c' ? 'c' : +b.dataset.n; saveUi(); showBars();
+  if (ui.bars === 'c') $('barsN').focus();
+};
+$('barsN').onchange = (e) => {
+  const v = Math.max(1, Math.min(M.MAX_BARS, Math.round(Number(e.target.value)) || 8));
+  ui.barsC = v; e.target.value = v; saveUi();
+};
+showBars();
 $('gen').onclick = () => {
   let opts;
   if (ui.tab === 'adv') {
     const scale = ui.scale === 'any' ? basicScale() : (ui.scale || null);
     opts = { key: ui.key || null, mood: ui.mood || null, scale };
   } else opts = { scale: basicScale() };
+  opts.bars = barCount();
   let m = M.generate(opts);
   if (ui.tech) m = M.addTechniques(m);
   setCur(m, null, true);

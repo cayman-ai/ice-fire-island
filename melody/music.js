@@ -268,7 +268,7 @@
     return bars;
   }
 
-  function generate(opts, rng) {
+  function generateCore(opts, rng) {
     rng = rng || Math.random; opts = opts || {};
     const sc = SCALE_DEFS[opts.scale] ? opts.scale : null;
     const moodId = MOODS[opts.mood] ? opts.mood : pick(rng, MOOD_IDS);
@@ -287,22 +287,40 @@
     const p1 = genPhrase1(rng, mood, mode);
     return { v: 1, key, mode, tempo, mood: moodId, bars: p1.concat(genPhrase2(rng, mood, mode, p1)) };
   }
-  function halfSize(m) { return m.bars.length > 8 ? 6 : 4; }
+  // 把最後一小節換成回到主音（1 級和弦）的結尾
+  function finishLast(o, rng) {
+    const i = o.bars.length - 1, prev = i > 0 ? o.bars[i - 1] : null;
+    if (o.sc && SCALE_DEFS[o.sc]) {
+      const pool = scalePool(o), blues = SCALE_DEFS[o.sc].blues;
+      let cur = tonicIndex(pool);
+      if (prev) { const ln = lastNote(prev); const k = pool.findIndex(p => ln && p.d === ln.d && (p.a || 0) === (ln.a || 0)); if (k >= 0) cur = k; }
+      const chord = blues ? { c: 0, q: SCALE_DEFS[o.sc].mode === 'minor' ? 'm7' : '7' } : { c: 0 };
+      const pattern = blues ? pick(rng, BLUES_END) : pick(rng, MOODS[moodOf(o)].cad);
+      o.bars[i] = genPoolBar(rng, o, pool, chord, pattern, cur, 'full').bar;
+    } else {
+      o.bars[i] = genBar(rng, 0, pick(rng, MOODS[moodOf(o)].cad), prev ? lastD(prev) : 4, 'full');
+    }
+  }
+  const MAX_BARS = 64;
+  // opts.bars：要幾小節（1～64）；不給就用原本的長度（一般 8、布魯斯 12）
+  function generate(opts, rng) {
+    rng = rng || Math.random; opts = opts || {};
+    const n = opts.bars ? Math.max(1, Math.min(MAX_BARS, Math.round(Number(opts.bars)) || 8)) : 0;
+    const first = generateCore(opts, rng);
+    if (!n || n === first.bars.length) return first;
+    const o = clone(first);
+    const more = { scale: first.sc || null, key: first.key + '|' + first.mode, mood: first.mood };
+    while (o.bars.length < n) o.bars = o.bars.concat(generateCore(more, rng).bars);
+    if (o.bars.length > n) { o.bars = o.bars.slice(0, n); finishLast(o, rng); }
+    return o;
+  }
+  function halfSize(m) { return Math.max(1, Math.floor(m.bars.length / 2)); }
   function regenHalf(m, half, rng) {
     rng = rng || Math.random;
-    if (m.sc && SCALE_DEFS[m.sc]) {
-      const fresh = generate({ scale: m.sc, key: m.key + '|' + m.mode, mood: m.mood }, rng);
-      fresh.tempo = m.tempo;
-      if (m.mood) fresh.mood = m.mood;
-      const h = halfSize(fresh), keep = clone(m);
-      keep.bars = half === 0 ? fresh.bars.slice(0, h).concat(clone(m.bars.slice(h))) : clone(m.bars.slice(0, h)).concat(fresh.bars.slice(h));
-      if (keep.bars.length !== fresh.bars.length) keep.bars = fresh.bars;
-      return keep;
-    }
-    const out = clone(m), id = moodOf(m), mood = MOODS[id];
-    out.mood = id;
-    if (half === 0) out.bars = genPhrase1(rng, mood, m.mode).concat(out.bars.slice(4));
-    else out.bars = out.bars.slice(0, 4).concat(freshPhrase2(rng, mood, m.mode, out.bars[0]));
+    const n = m.bars.length, h = halfSize(m);
+    const fresh = generate({ scale: m.sc && SCALE_DEFS[m.sc] ? m.sc : null, key: m.key + '|' + m.mode, mood: m.mood, bars: n }, rng);
+    const out = clone(m);
+    out.bars = half === 0 ? fresh.bars.slice(0, h).concat(clone(m.bars.slice(h))) : clone(m.bars.slice(0, h)).concat(fresh.bars.slice(h));
     return out;
   }
   // 大小調切換：一般調直接換；五聲、布魯斯換成對應的另一種，每個音換到最近的音
@@ -535,7 +553,7 @@
     if (TONICS.indexOf(m.key) < 0) return null;
     if (m.mode !== 'major' && m.mode !== 'minor') return null;
     if (m.sc !== undefined && !(SCALE_DEFS[m.sc] && SCALE_DEFS[m.sc].mode === m.mode)) return null;
-    if (m.bars.length < 1 || m.bars.length > 32) return null;
+    if (m.bars.length < 1 || m.bars.length > MAX_BARS) return null;
     const bars = [];
     for (const bar of m.bars) {
       if (!bar || !Number.isInteger(bar.c) || bar.c < 0 || bar.c > 6 || !Array.isArray(bar.n) || !bar.n.length || bar.n.length > 16) return null;
@@ -606,7 +624,7 @@
   ];
 
   const api = {
-    SCALES, KEYS, MOODS, MOOD_IDS, SCALE_DEFS, SCALE_IDS, DEMO_SCALES, RHYTHMS, LO, HI, EXAMPLES,
+    MAX_BARS, SCALES, KEYS, MOODS, MOOD_IDS, SCALE_DEFS, SCALE_IDS, DEMO_SCALES, RHYTHMS, LO, HI, EXAMPLES,
     semi, nSemi, labelN, barTones, chordName, keyName, tonicMidi, scalePool, halfSize,
     generate, regenHalf, switchMode, scaleDemo, events, toText, barText,
     pickRhythm, onsets, judge,
