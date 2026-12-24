@@ -1,0 +1,555 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>YouBike 車輛監控</title>
+<!--
+  YouBike 車輛監控（單一 HTML 檔案版）
+  五站：大園國際高中、青埔國中、捷運高鐵桃園站(A18)、捷運高鐵桃園站(A18)2號出口、
+  清溪兒童公園，一屏顯示不用滑動。
+  工作日 16:30–17:00 自動監控（假日不啟動）；10 台以上每分鐘更新、10 台以下每 10 秒更新。
+  「關閉監控」按下後停止查找，下一個工作日 16:29 自動重新打開；「啟動監控」可隨時手動查找。
+  資料：YouBike 官網桃園市站點即時數據，瀏覽器直連；直連失敗自動改備援通道，
+  都抓不到就顯示最後資料，不跳警告。存成 index.html 用瀏覽器打開即可，不需要伺服器。
+-->
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #f5b301;
+    --surface: #fffdf5;
+    --text: #1a1405;
+    --dim: #6b5200;
+    --accent: #1a1405;
+    --on-accent: #f5b301;
+    --alert: #c0392b;
+    /* 五站卡片：琥珀黃同色系由淺到深區隔 */
+    --station-1: #fffdf5;
+    --station-2: #fff2c4;
+    --station-3: #ffe79e;
+    --station-4: #ffd970;
+    --station-5: #ffc93c;
+    --radius: 20px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #171204;
+      --surface: #2a2008;
+      --text: #ffd34d;
+      --dim: #c9a227;
+      --accent: #f5b301;
+      --on-accent: #1a1405;
+      --alert: #ff7a66;
+      --station-1: #241a06;
+      --station-2: #2e2108;
+      --station-3: #3a2a0b;
+      --station-4: #46330d;
+      --station-5: #523c10;
+    }
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+    overflow: hidden;
+  }
+  .screen {
+    height: 100dvh;
+    max-width: 48rem;
+    margin: 0 auto;
+    padding: 6px 16px calc(6px + env(safe-area-inset-bottom, 0px));
+    display: flex;
+    flex-direction: column;
+  }
+  header { padding: 2px 0 4px; }
+  .status-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 8px;
+    border-radius: 999px; padding: 2px 12px;
+    font-size: 14px; font-weight: 700; line-height: 20px;
+    border: 2px solid var(--text); color: var(--text);
+  }
+  .pill.on { background: var(--text); color: var(--bg); }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--dim); flex: none; }
+  .pill.on .dot { background: var(--alert); animation: pulse 1.2s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity: 0.35; } }
+  @media (prefers-reduced-motion: reduce) { .pill.on .dot { animation: none; } }
+  .clock { font-size: 14px; font-weight: 600; }
+  .status-line { margin-top: 2px; font-size: 12px; font-weight: 600; color: var(--dim); }
+  .status-line .warn { color: var(--alert); }
+  .cards { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 6px; }
+  .card {
+    flex: 1; min-height: 0;
+    display: flex; flex-direction: column; justify-content: center;
+    border-radius: var(--radius); padding: 6px 12px;
+    box-shadow: 0 3px 0 rgba(26, 20, 5, 0.25);
+  }
+  .card:nth-child(1) { background: var(--station-1); }
+  .card:nth-child(2) { background: var(--station-2); }
+  .card:nth-child(3) { background: var(--station-3); }
+  .card:nth-child(4) { background: var(--station-4); }
+  .card:nth-child(5) { background: var(--station-5); }
+  .card-top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 2px 12px; }
+  .card h2 { font-size: 18px; font-weight: 800; line-height: 24px; }
+  .avail { display: flex; align-items: flex-end; gap: 6px; }
+  .avail .label { padding-bottom: 2px; font-size: 14px; font-weight: 700; }
+  .avail .num { font-size: 28px; line-height: 1; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .avail .unit { padding-bottom: 2px; font-size: 16px; font-weight: 700; }
+  .avail .low-note { padding-bottom: 2px; font-size: 14px; font-weight: 800; color: var(--alert); }
+  .low { color: var(--alert); }
+  .card-meta {
+    margin-top: 2px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px;
+    font-size: 12px; opacity: 0.7;
+  }
+  .card-detail {
+    margin-top: 4px; padding-top: 4px;
+    border-top: 2px solid color-mix(in srgb, var(--text) 25%, transparent);
+    display: flex; flex-wrap: wrap; gap: 2px 10px;
+    font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums;
+  }
+  .actions {
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+    padding: 6px 0 2px;
+  }
+  .btn-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; }
+  button {
+    min-height: 40px; border: 0; border-radius: 999px; padding: 0 16px;
+    font: inherit; font-size: 16px; font-weight: 800; cursor: pointer;
+  }
+  button:disabled { opacity: 0.5; cursor: default; }
+  .btn-start { background: var(--accent); color: var(--on-accent); }
+  .btn-close { background: var(--alert); color: #fff; }
+  .btn-refresh { background: transparent; border: 2px solid var(--text); color: var(--text); }
+  .source { font-size: 12px; color: var(--dim); }
+  .source a { color: inherit; font-weight: 600; text-underline-offset: 4px; }
+  /* 小螢幕：縮小字級與間距，避免卡片內容被擠出框 */
+  @media (max-width: 430px), (max-height: 700px) {
+    .cards { gap: 4px; }
+    .card { padding: 2px 10px; border-radius: 14px; }
+    .card-top { flex-wrap: nowrap; }
+    .card h2 { font-size: clamp(13px, 4vw, 16px); line-height: 19px; }
+    .card-top { gap: 2px 6px; }
+    .avail { white-space: nowrap; gap: 4px; }
+    .avail .num { font-size: 22px; }
+    .avail .label, .avail .unit, .avail .low-note { font-size: 12px; padding-bottom: 0; }
+    .card-meta { font-size: 11px; line-height: 14px; margin-top: 0; flex-wrap: nowrap; }
+    .card-meta p:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .card-meta p:last-child { flex: none; }
+    .card-detail { font-size: 12px; line-height: 15px; margin-top: 2px; padding-top: 2px; border-top-width: 1px; }
+    button { min-height: 36px; font-size: 14px; padding: 0 12px; }
+  }
+  /* 一般直立手機：高度夠，車輛數與明細放大 */
+  @media (max-width: 430px) and (min-height: 740px) {
+    .avail .num { font-size: 32px; }
+    .card-meta { font-size: 12px; margin-top: 4px; }
+    .card-detail { font-size: 14px; line-height: 20px; margin-top: 6px; padding-top: 6px; }
+  }
+  /* 手機橫放：卡片改三欄 */
+  @media (orientation: landscape) and (max-height: 500px) {
+    .screen { max-width: none; }
+    .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="screen">
+  <header>
+    <div class="status-row">
+      <span class="pill" id="pill"><span class="dot" aria-hidden="true"></span><span id="pillText">讀取中…</span></span>
+      <span class="clock" id="clock"></span>
+    </div>
+    <p class="status-line" id="statusLine"></p>
+  </header>
+
+  <main class="cards" id="cards"></main>
+
+  <div class="actions">
+    <div class="btn-row">
+      <button type="button" class="btn-start" id="btnStart">啟動監控</button>
+      <button type="button" class="btn-close" id="btnClose">關閉監控</button>
+      <button type="button" class="btn-refresh" id="btnRefresh">立即更新</button>
+    </div>
+    <p class="source">資料來源：<a href="https://www.youbike.com.tw/region/tycg/stations/" target="_blank" rel="noreferrer">YouBike 官網桃園市站點</a></p>
+  </div>
+</div>
+
+<script>
+"use strict";
+
+/* ===== 監控站點（官網站號） ===== */
+var STATIONS = [
+  { no: "500302007", name: "大園國際高中", address: "大成路二段37號對面人行道" },
+  { no: "500304037", name: "青埔國中", address: "領航北路二段281號前方人行道" },
+  { no: "500304034", name: "捷運高鐵桃園站(A18)", address: "高鐵北路一段6號(對面捷運站出口外側人行道)" },
+  { no: "500304115", name: "捷運高鐵桃園站(A18)2號出口", address: "高鐵北路一段6號(對面捷運站2號出口東北方)" },
+  { no: "500304113", name: "清溪兒童公園", address: "永泰路115號東側" }
+];
+
+/* ===== 資料來源：官網即時 JSON 直連，失敗自動改備援通道 ===== */
+var SOURCE_URL = "https://apis.youbike.com.tw/json/station-yb2.json";
+var CHANNELS = [
+  SOURCE_URL,
+  "https://api.allorigins.win/raw?url=" + encodeURIComponent(SOURCE_URL),
+  "https://api.codetabs.com/v1/proxy?quest=" + SOURCE_URL
+];
+
+/* ===== 工作日與時段（Asia/Taipei） =====
+   假日表：行政院人事行政總處 115／116 年辦公日曆，
+   2026–2027 年週一至週五的國定假日與補假日；這兩年皆無補班日。
+   2028 年以後辦公日曆公布後需更新，未更新前以週一至週五判斷。 */
+var WINDOW_START = 16 * 60 + 30; /* 16:30 開始查找 */
+var WINDOW_END = 17 * 60;        /* 17:00 停止查找 */
+var RESUME_MINUTES = 16 * 60 + 29; /* 關閉後下一個工作日 16:29 重新打開 */
+var HOLIDAYS = {};
+[
+  "2026-01-01",
+  "2026-02-16", "2026-02-17", "2026-02-18", "2026-02-19", "2026-02-20",
+  "2026-02-27",
+  "2026-04-03", "2026-04-06",
+  "2026-05-01",
+  "2026-06-19",
+  "2026-09-25", "2026-09-28",
+  "2026-10-09", "2026-10-26",
+  "2026-12-25",
+  "2027-01-01",
+  "2027-02-04", "2027-02-05", "2027-02-08", "2027-02-09", "2027-02-10",
+  "2027-03-01",
+  "2027-04-05", "2027-04-06",
+  "2027-04-30",
+  "2027-06-09",
+  "2027-09-15", "2027-09-28",
+  "2027-10-11", "2027-10-25",
+  "2027-12-24", "2027-12-31"
+].forEach(function (d) { HOLIDAYS[d] = true; });
+var MAKEUP_WORKDAYS = {}; /* 補班日：2026、2027 年皆無，之後年度有公布再加 */
+
+function taipeiNow(at) {
+  var parts = new Intl.DateTimeFormat("zh-TW", {
+    timeZone: "Asia/Taipei",
+    year: "numeric", month: "2-digit", day: "2-digit",
+    hour: "2-digit", minute: "2-digit", second: "2-digit",
+    hour12: false
+  }).formatToParts(at || new Date());
+  var get = function (t) {
+    for (var i = 0; i < parts.length; i++) if (parts[i].type === t) return parts[i].value;
+    return "00";
+  };
+  var h = Number(get("hour")) % 24;
+  return {
+    dateKey: get("year") + "-" + get("month") + "-" + get("day"),
+    minutes: h * 60 + Number(get("minute")),
+    label: get("hour") + ":" + get("minute") + ":" + get("second")
+  };
+}
+function weekdayOf(dateKey) { return new Date(dateKey + "T00:00:00Z").getUTCDay(); }
+function isWorkday(dateKey) {
+  if (MAKEUP_WORKDAYS[dateKey]) return true;
+  if (HOLIDAYS[dateKey]) return false;
+  var day = weekdayOf(dateKey);
+  return day >= 1 && day <= 5;
+}
+function addDays(dateKey, days) {
+  var d = new Date(dateKey + "T00:00:00Z");
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+function nextWorkdayAfter(dateKey) {
+  var cursor = addDays(dateKey, 1);
+  while (!isWorkday(cursor)) cursor = addDays(cursor, 1);
+  return cursor;
+}
+function nextMonitoringDate(now) {
+  if (isWorkday(now.dateKey) && now.minutes < WINDOW_END) return now.dateKey;
+  return nextWorkdayAfter(now.dateKey);
+}
+var WEEKDAY_LABELS = ["日", "一", "二", "三", "四", "五", "六"];
+function formatDateKey(dateKey) {
+  var p = dateKey.split("-");
+  return Number(p[1]) + "/" + Number(p[2]) + "（週" + WEEKDAY_LABELS[weekdayOf(dateKey)] + "）";
+}
+/* 抓取間隔（秒）：五站最少台數超過 10 台每分鐘、10 台以下（含正好 10 台）每 10 秒；
+   連續抓取失敗自動降速，最慢 180 秒重試一次。 */
+function pollIntervalSeconds(minAvailable, failures) {
+  var base = (minAvailable !== null && minAvailable <= 10) ? 10 : 60;
+  if (failures <= 0) return base;
+  return Math.min(base * Math.pow(2, failures), 180);
+}
+
+/* ===== 監控狀態（存在這台裝置的瀏覽器） =====
+   auto：照排程，工作日 16:30 自動啟動、17:00 自動停止、假日不啟動
+   manual：按「啟動監控」手動查找；17:00 前按下查到當天 17:00，17:00 後按下查到按關閉為止
+   closed：按「關閉監控」停止查找；監控時段內按下，下一個工作日 16:29 自動重新打開；
+           時段開始前按下，只停手動查找，當天 16:29 照常自動重新打開 */
+var STATE_KEY = "youbike-monitor-state";
+var DATA_KEY = "youbike-monitor-last-data";
+var monitor = { mode: "auto" };
+
+function resumeDateForClose(dateKey, minutes) {
+  if (isWorkday(dateKey) && minutes < WINDOW_START) return dateKey;
+  return nextWorkdayAfter(dateKey);
+}
+function stateExpired(state, now) {
+  if (state.mode === "closed") {
+    if (now.dateKey > state.resumeDateKey) return true;
+    return now.dateKey === state.resumeDateKey && now.minutes >= RESUME_MINUTES;
+  }
+  if (state.mode === "manual" && state.endAtWindowEnd) {
+    if (now.dateKey > state.dateKey) return true;
+    return now.dateKey === state.dateKey && now.minutes >= WINDOW_END;
+  }
+  return false;
+}
+function storeState() {
+  try {
+    if (monitor.mode === "auto") localStorage.removeItem(STATE_KEY);
+    else localStorage.setItem(STATE_KEY, JSON.stringify(monitor));
+  } catch (e) { /* 存不了就只套用這次開啟 */ }
+}
+function readStoredState() {
+  try {
+    var raw = localStorage.getItem(STATE_KEY);
+    if (!raw) return;
+    var parsed = JSON.parse(raw);
+    var ok = parsed.mode === "auto" ||
+      (parsed.mode === "manual" && parsed.dateKey && parsed.label) ||
+      (parsed.mode === "closed" && parsed.dateKey && parsed.label && parsed.resumeDateKey);
+    if (!ok) { localStorage.removeItem(STATE_KEY); return; }
+    if (parsed.mode === "closed") {
+      /* 舊紀錄校正：時段開始前按下的，恢復日改回按下當天，不擋當天自動監控 */
+      var hm = parsed.label.split(":");
+      parsed.resumeDateKey = resumeDateForClose(parsed.dateKey, Number(hm[0]) * 60 + Number(hm[1]));
+    }
+    monitor = parsed;
+    if (stateExpired(monitor, taipeiNow())) { monitor = { mode: "auto" }; storeState(); }
+  } catch (e) { monitor = { mode: "auto" }; }
+}
+function isMonitoring(now) {
+  if (monitor.mode === "manual") return true;
+  if (monitor.mode === "closed") return false;
+  return isWorkday(now.dateKey) && now.minutes >= WINDOW_START && now.minutes < WINDOW_END;
+}
+
+/* ===== 資料抓取 ===== */
+var lastData = null; /* { mains: [...] }，抓不到時顯示這份最後資料 */
+var failures = 0;
+var fetching = false;
+var lastAttempt = 0;
+
+function num(v) {
+  var n = Number(v);
+  return isFinite(n) ? n : 0;
+}
+function toStation(raw) {
+  var detail = raw.available_spaces_detail || {};
+  return {
+    no: String(raw.station_no),
+    name: String(raw.name_tw),
+    address: String(raw.address_tw),
+    available: num(raw.available_spaces),
+    yb2: num(detail.yb2),
+    eyb: num(detail.eyb),
+    empty: num(raw.empty_spaces),
+    updatedAt: String(raw.updated_at)
+  };
+}
+function parseStations(all) {
+  if (!Array.isArray(all)) throw new Error("資料格式不對");
+  var byNo = {};
+  all.forEach(function (s) { byNo[s.station_no] = s; });
+  var mains = STATIONS.map(function (meta) {
+    var raw = byNo[meta.no];
+    if (!raw) throw new Error("官網資料裡找不到監控站點");
+    return toStation(raw);
+  });
+  return { mains: mains };
+}
+function fetchChannel(url) {
+  var ctrl = ("AbortController" in window) ? new AbortController() : null;
+  var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 20000) : null;
+  return fetch(url, { cache: "no-cache", signal: ctrl ? ctrl.signal : undefined })
+    .then(function (res) {
+      if (timer) clearTimeout(timer);
+      if (!res.ok) throw new Error("回應 " + res.status);
+      return res.json();
+    })
+    .catch(function (err) {
+      if (timer) clearTimeout(timer);
+      throw err;
+    });
+}
+function fetchStations() {
+  /* 直連優先，失敗依序改備援通道；都抓不到就保留最後資料，不跳警告 */
+  var attempt = function (i) {
+    return fetchChannel(CHANNELS[i]).then(parseStations).catch(function (err) {
+      if (i + 1 < CHANNELS.length) return attempt(i + 1);
+      throw err;
+    });
+  };
+  return attempt(0);
+}
+function refresh() {
+  if (fetching) return;
+  fetching = true;
+  lastAttempt = Date.now();
+  render();
+  fetchStations().then(function (data) {
+    lastData = data;
+    failures = 0;
+    try { localStorage.setItem(DATA_KEY, JSON.stringify(data)); } catch (e) { /* 存不了沒關係 */ }
+  }).catch(function () {
+    failures += 1; /* 顯示最後資料並自動降速重試 */
+  }).then(function () {
+    fetching = false;
+    render();
+  });
+}
+function readLastData() {
+  try {
+    var raw = localStorage.getItem(DATA_KEY);
+    if (raw) lastData = JSON.parse(raw);
+  } catch (e) { lastData = null; }
+}
+function minAvailable() {
+  if (!lastData || !lastData.mains.length) return null;
+  return Math.min.apply(null, lastData.mains.map(function (s) { return num(s.available); }));
+}
+
+/* ===== 畫面 ===== */
+var el = {
+  pill: document.getElementById("pill"),
+  pillText: document.getElementById("pillText"),
+  clock: document.getElementById("clock"),
+  statusLine: document.getElementById("statusLine"),
+  cards: document.getElementById("cards"),
+  btnStart: document.getElementById("btnStart"),
+  btnClose: document.getElementById("btnClose"),
+  btnRefresh: document.getElementById("btnRefresh")
+};
+function esc(s) {
+  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+function stationTitle(name) {
+  /* 官網站名已含「站」（如捷運高鐵桃園站(A18)2號出口）就不重複加「站」 */
+  return name.indexOf("站") >= 0 ? name : name + "站";
+}
+function cardHtml(meta, s) {
+  var title = stationTitle(s ? s.name : meta.name);
+  var low = s && num(s.available) <= 10;
+  var html = '<section class="card" aria-label="' + esc(title) + '">';
+  html += '<div class="card-top"><h2>' + esc(title) + '</h2>';
+  html += '<p class="avail"><span class="label">可借</span>';
+  html += '<span class="num' + (low ? " low" : "") + '">' + (s ? num(s.available) : "—") + '</span>';
+  html += '<span class="unit">輛</span>';
+  if (low) html += '<span class="low-note">車輛偏少</span>';
+  html += "</p></div>";
+  html += '<div class="card-meta"><p>' + esc(s ? s.address : meta.address) + "</p>";
+  html += "<p>" + (s ? "資料時間 " + esc(s.updatedAt.slice(11)) : "尚無資料") + "</p></div>";
+  html += '<div class="card-detail">';
+  html += "<span>2.0 " + (s ? num(s.yb2) : "—") + " 輛</span>";
+  html += "<span>2.0E 電輔 " + (s ? num(s.eyb) : "—") + " 輛</span>";
+  html += "<span>可停空位 " + (s ? num(s.empty) : "—") + " 個</span>";
+  html += "</div></section>";
+  return html;
+}
+function render() {
+  var now = taipeiNow();
+  var monitoring = isMonitoring(now);
+  var todayIsWorkday = isWorkday(now.dateKey);
+  var intervalSeconds = pollIntervalSeconds(minAvailable(), failures);
+  var dataTime = lastData && lastData.mains[0] ? lastData.mains[0].updatedAt : null;
+  var nextDate = nextMonitoringDate(now);
+
+  var pillText;
+  if (monitor.mode === "closed") pillText = "已關閉監控";
+  else if (monitor.mode === "manual") pillText = "監控中・手動啟動";
+  else if (monitoring) pillText = "監控中・工作日 16:30–17:00";
+  else if (!todayIsWorkday) pillText = "今天假日・不監控";
+  else if (now.minutes === RESUME_MINUTES) pillText = "待命・16:30 開始監控";
+  else if (now.minutes >= WINDOW_END) pillText = "今天監控結束";
+  else pillText = "非監控時段";
+
+  var cadenceText = "每" + (intervalSeconds === 60 ? "分鐘" : " " + intervalSeconds + " 秒") + "更新（10 台以下每 10 秒）";
+  var statusLine;
+  if (monitor.mode === "closed") {
+    statusLine = monitor.label + " 按下・" + formatDateKey(monitor.resumeDateKey) + " 16:29 自動重新打開";
+  } else if (monitor.mode === "manual") {
+    statusLine = cadenceText + "・" + (monitor.endAtWindowEnd ? "查到今天 17:00" : "按關閉監控停止") +
+      (dataTime ? "・資料時間 " + esc(dataTime) : "");
+  } else if (monitoring) {
+    statusLine = cadenceText + (dataTime ? "・資料時間 " + esc(dataTime) : "");
+  } else {
+    statusLine = "下次監控 " + formatDateKey(nextDate) + " 16:30–17:00・可按啟動監控立刻查找" +
+      (dataTime ? "・最後資料 " + esc(dataTime) : "");
+  }
+  if (monitoring && fetching) statusLine += '<span class="warn">・抓取中…</span>';
+  else if (monitoring && failures > 0) statusLine += '<span class="warn">・這次抓不到，已降速重試，顯示最後資料</span>';
+
+  el.pill.className = "pill" + (monitoring ? " on" : "");
+  el.pillText.textContent = pillText;
+  el.clock.textContent = "現在 " + now.label;
+  el.statusLine.innerHTML = statusLine;
+  el.cards.innerHTML = STATIONS.map(function (meta, i) {
+    return cardHtml(meta, lastData ? lastData.mains[i] : null);
+  }).join("");
+  el.btnStart.disabled = monitoring;
+  el.btnClose.disabled = !monitoring;
+  el.btnRefresh.disabled = !monitoring || fetching;
+  el.btnRefresh.textContent = (fetching && monitoring) ? "抓取中…" : "立即更新";
+}
+
+/* ===== 按鈕 ===== */
+el.btnStart.addEventListener("click", function () {
+  var now = taipeiNow();
+  monitor = {
+    mode: "manual",
+    dateKey: now.dateKey,
+    label: now.label,
+    endAtWindowEnd: now.minutes < WINDOW_END
+  };
+  storeState();
+  refresh();
+});
+el.btnClose.addEventListener("click", function () {
+  var now = taipeiNow();
+  monitor = {
+    mode: "closed",
+    dateKey: now.dateKey,
+    label: now.label,
+    resumeDateKey: resumeDateForClose(now.dateKey, now.minutes)
+  };
+  storeState();
+  render();
+});
+el.btnRefresh.addEventListener("click", refresh);
+
+/* ===== 主迴圈：每秒檢查，監控中照變速間隔抓取 ===== */
+function tick() {
+  var now = taipeiNow();
+  if (stateExpired(monitor, now)) {
+    monitor = { mode: "auto" };
+    storeState();
+  }
+  if (isMonitoring(now) && !fetching &&
+      Date.now() - lastAttempt >= pollIntervalSeconds(minAvailable(), failures) * 1000) {
+    refresh();
+    return;
+  }
+  render();
+}
+readStoredState();
+readLastData();
+tick();
+setInterval(tick, 1000);
+/* 手機鎖屏／切到背景時計時器會被暫停，回到頁面立刻檢查一次 */
+document.addEventListener("visibilitychange", function () {
+  if (document.visibilityState === "visible") tick();
+});
+window.addEventListener("focus", tick);
+</script>
+</body>
+</html>
