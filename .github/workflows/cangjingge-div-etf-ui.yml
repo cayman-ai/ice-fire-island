@@ -1,0 +1,31 @@
+name: cangjingge-div-etf-ui 藏經閣 配息 ETF 網頁驗收
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['cangjingge/dividend-etf/index.html', 'cangjingge/dividend-etf/tests/**', 'cangjingge/0050/index.html', '.github/workflows/cangjingge-div-etf-ui.yml']
+permissions:
+  contents: write
+concurrency: { group: cangjingge-div-etf-ui, cancel-in-progress: true }
+jobs:
+  ui:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -q playwright && python -m playwright install --with-deps chromium
+      - name: 數字與版面檢查
+        run: |
+          python cangjingge/dividend-etf/verify.py
+          python cangjingge/dividend-etf/tests/ui_check.py "$RUNNER_TEMP/shots"
+      - name: 截圖存到 cangjingge-div-shots 分支（只留一個 commit）
+        if: always()
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          cd "$RUNNER_TEMP/shots" || exit 0
+          git init -q -b cangjingge-div-shots .
+          git config user.name "github-actions[bot]"
+          git config user.email "41898300+github-actions[bot]@users.noreply.github.com"
+          git add . && git commit -qm "藏經閣 配息 ETF 網頁截圖" && git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" cangjingge-div-shots

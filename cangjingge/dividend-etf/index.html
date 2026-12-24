@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>藏經閣・配息 ETF 回測</title>
+<meta name="description" content="配息 ETF 回測：0056、00713、00878、00919 對 0050，年化報酬、最大跌幅、每年能領多少、填息天數。證交所資料，每週更新。">
+<meta name="theme-color" content="#0a110e">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;900&family=LXGW+WenKai+TC:wght@400;700&display=swap">
+<style>
+:root{color-scheme:dark;
+--bg:#0a110e;--ink:#ece6d4;--muted:#a3b5a8;--line:#26372f;--card:#121d18;--field:#0d1612;--edge:#43594d;
+--gold:#e6c477;--amber:#e6b866;--seal:#b3322a;--sealInk:#fbe9dc;--paper:#ede2c6;--paperInk:#2a1d10;--paperMuted:#6b5536;
+--wood1:#5a3c22;--wood2:#2c1b0e}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:radial-gradient(circle at 86% 7%,#f3ecd6 0 34px,#f3ecd633 36px,transparent 120px) no-repeat,var(--bg);background-attachment:fixed;color:var(--ink);font:15px/1.6 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--gold)}
+.wrap{max-width:820px;margin:0 auto;padding:0 14px 40px}
+.num{font-variant-numeric:tabular-nums}
+.kai{font-family:"LXGW WenKai TC","Noto Serif TC",serif}
+.serif{font-family:"Noto Serif TC",serif}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+/* 頁首：匾額 */
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 0 0;font-size:13px;color:var(--muted)}
+.top a{text-decoration:none;color:var(--muted)}
+.plaque{margin:14px auto 6px;max-width:440px;text-align:center;padding:12px 18px 10px;border-radius:6px;
+ background:linear-gradient(180deg,#3a2614,#1f1309);border:2px solid #8a6a32;box-shadow:inset 0 0 0 4px #1f1309,inset 0 0 0 5px #b8913f,0 6px 18px #0009}
+.plaque h1{margin:0;font:900 clamp(34px,10vw,48px)/1.1 "Noto Serif TC",serif;letter-spacing:.32em;text-indent:.32em;color:var(--gold);text-shadow:0 1px 0 #7a5a22,0 0 14px #e6c47733}
+.plaque .sub{margin-top:4px;font-size:14px;color:#d8c08a;letter-spacing:.12em}
+.updated{text-align:center;color:var(--muted);font-size:13px;margin:6px 0 14px}
+
+/* 卷軸 */
+.scroll{position:relative;margin:26px 4px 0;padding:16px 14px 14px;background:linear-gradient(180deg,#14211b,#101a15);border:1px solid var(--edge);border-left-width:0;border-right-width:0;
+ background-image:repeating-linear-gradient(0deg,#ffffff03 0 2px,transparent 2px 5px),linear-gradient(180deg,#14211b,#101a15)}
+.scroll::before,.scroll::after{content:"";position:absolute;left:-6px;right:-6px;height:9px;border-radius:5px;background:linear-gradient(180deg,var(--wood1),var(--wood2));box-shadow:0 2px 4px #0008}
+.scroll::before{top:-6px}.scroll::after{bottom:-6px}
+.ch{display:flex;align-items:center;gap:10px;margin:0 0 10px}
+.ch h2{margin:0;font:900 19px/1.3 "Noto Serif TC",serif;letter-spacing:.06em}
+.ch h2 small{display:block;font:400 12.5px/1.4 "Noto Sans TC",sans-serif;color:var(--muted);letter-spacing:0}
+.seal{flex:none;display:inline-grid;place-items:center;width:34px;height:34px;background:var(--seal);color:var(--sealInk);border-radius:4px;font:900 17px/1 "Noto Serif TC",serif;transform:rotate(-4deg);box-shadow:inset 0 0 0 2px #e8a08e66}
+.note{color:var(--muted);font-size:12.5px;margin:8px 0 0}
+
+/* 卷首總綱（羊皮紙） */
+.verdict{position:relative;margin:4px 4px 0;padding:16px 16px 14px 16px;background:var(--paper);color:var(--paperInk);border-radius:4px;
+ background-image:radial-gradient(circle at 20% 30%,#0000000a,transparent 60%),radial-gradient(circle at 80% 80%,#0000000d,transparent 50%);box-shadow:0 4px 14px #0008}
+.verdict .lbl{font:900 13px/1 "Noto Serif TC",serif;letter-spacing:.3em;color:var(--paperMuted)}
+.verdict ol{margin:8px 0 0;padding:0 46px 0 0;list-style:none;counter-reset:k}
+.verdict li{counter-increment:k;position:relative;padding-left:30px;margin:7px 0;font:700 16px/1.55 "LXGW WenKai TC","Noto Serif TC",serif}
+.verdict li::before{content:counter(k,cjk-ideographic);position:absolute;left:0;top:1px;width:22px;height:22px;border-radius:3px;background:var(--seal);color:var(--sealInk);font:900 13px/22px "Noto Serif TC",serif;text-align:center}
+.verdict li b{color:#8a2a1e}
+.verdict .foot{margin:8px 0 0;font-size:12px;color:var(--paperMuted)}
+.sub2{margin:18px 0 6px;font:900 16px/1.4 "Noto Serif TC",serif;color:var(--gold)}
+.lead{margin:0 0 8px;font-size:14px;color:var(--ink)}
+.et th,.et td{padding:7px 3px;text-align:right;border-bottom:1px solid var(--line);font-size:13.5px;white-space:nowrap}
+.et thead th{font-size:12px;color:var(--muted);font-weight:500;line-height:1.3;vertical-align:bottom}
+.et td:first-child,.et th:first-child{text-align:left;padding-left:0}
+.et small{display:block;font-size:11px;color:var(--muted);line-height:1.2}
+.et .neg{color:#f0a49a}.et .pos{color:#9fe0b0}
+.verdict .stamp{position:absolute;right:12px;top:12px;width:44px;height:44px;border:2px solid var(--seal);color:var(--seal);border-radius:4px;display:grid;place-items:center;font:900 15px/1.05 "Noto Serif TC",serif;text-align:center;transform:rotate(8deg);opacity:.85}
+
+/* 比較表 */
+.seg{display:inline-flex;background:var(--field);border:1px solid var(--line);border-radius:10px;padding:3px;margin:0 0 8px}
+.seg button{border:0;background:none;min-height:36px;padding:0 12px;border-radius:7px;color:var(--muted);font-size:13.5px}
+.seg button[aria-pressed=true]{background:var(--gold);color:#1f1309;font-weight:700}
+table{width:100%;border-collapse:collapse}
+.cmp th,.cmp td{padding:7px 4px;text-align:right;border-bottom:1px solid var(--line);font-size:14px}
+.cmp thead th{font-size:12px;color:var(--muted);font-weight:500;vertical-align:bottom;line-height:1.3}
+.cmp th:first-child,.cmp td:first-child{text-align:left;padding-left:0}
+.cmp tr.solo td{padding-top:12px}.cmp tr.g td{padding-top:12px;border-bottom:0;font:700 14px/1.4 "Noto Serif TC",serif;color:var(--gold);text-align:left}
+.cmp tr.g td .shi{display:inline-block;font:700 11.5px/1 "Noto Sans TC",sans-serif;color:var(--sealInk);background:var(--seal);border-radius:3px;padding:3px 5px;margin-right:6px;vertical-align:2px}
+.cmp tr.g td em{font-style:normal;font:400 12px "Noto Sans TC",sans-serif;color:var(--muted)}
+.cmp td{white-space:nowrap}.cmp tr.g td{white-space:normal}.cmp td.v{color:var(--ink);font-size:13.5px;white-space:normal}
+.cmp td.v.one{font:700 14px/1.4 "Noto Serif TC",serif;color:var(--gold)}
+.cmp td.v.one .shi{display:inline-block;font:700 11.5px/1 "Noto Sans TC",sans-serif;color:var(--sealInk);background:var(--seal);border-radius:3px;padding:3px 5px;margin-right:6px;vertical-align:2px}
+.cmp td.v.one em{display:block;font-style:normal;font:400 12px "Noto Sans TC",sans-serif;color:var(--muted)}
+.cmp td.v .sw{display:inline-block;width:16px;height:0;border-top:2px solid;margin-right:6px;vertical-align:4px}
+.cmp .neg{color:#f0a49a}
+.cmp .mark{display:inline-block;font:700 10.5px/1 "Noto Serif TC",serif;background:var(--gold);color:#1f1309;border-radius:3px;padding:2px 3px;margin-left:3px;vertical-align:1px}
+@media(max-width:639px){.cmp[data-view=risk] .amt,.cmp[data-view=amt] .risk{display:none}}
+@media(max-width:400px){.cmp th,.cmp td{padding:7px 2px;font-size:13px}.cmp td.v{font-size:13px}.cmp .mark{font-size:9.5px;padding:1px 2px;margin-left:2px}.cmp td.v .sw{width:12px;margin-right:4px}}
+@media(min-width:640px){.seg.mobile{display:none}}
+
+/* 圖 */
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--edge);background:var(--field);border-radius:999px;min-height:32px;padding:0 10px;font-size:13px;color:var(--muted)}
+.chip i{display:inline-block;width:16px;border-top:2.5px solid currentColor}
+.chip[aria-pressed=true]{color:var(--ink);border-color:var(--gold);background:#1c2a22}
+.chip[aria-pressed=false] i{opacity:.35}
+.chart{position:relative;height:270px;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.chart canvas{display:block;width:100%;height:100%}
+.tip{position:absolute;top:4px;pointer-events:none;background:#0a110eee;border:1px solid var(--edge);border-radius:8px;padding:6px 8px;font-size:12px;line-height:1.5;min-width:130px;max-width:210px;display:none;z-index:2}
+.tip b{font-weight:700;color:var(--gold)}
+.tip div{display:flex;justify-content:space-between;gap:10px;white-space:nowrap}
+.tip div span:first-child{overflow:hidden;text-overflow:ellipsis}
+.tip i{display:inline-block;width:10px;border-top:2.5px solid;margin-right:4px;vertical-align:3px}
+
+/* 方法六 */
+.m6 th,.m6 td{padding:7px 2px;text-align:center;border-bottom:1px solid var(--line);font-size:13.5px}
+.m6 thead th{font-size:12px;color:var(--muted);font-weight:500}
+.m6 td:first-child,.m6 th:first-child{text-align:left}
+.m6 td.best{color:#1f1309;background:var(--gold);font-weight:700;border-radius:4px}
+
+/* 收合 */
+details{margin-top:10px;border-top:1px dashed var(--edge);padding-top:8px}
+summary{cursor:pointer;font:700 15px "Noto Serif TC",serif;color:var(--gold);min-height:36px;display:flex;align-items:center}
+details ul{margin:6px 0 0;padding-left:18px;font-size:13.5px;color:var(--ink)}
+details li{margin:4px 0}
+details dl{margin:6px 0 0;font-size:13.5px}
+details dt{font-weight:700;color:var(--gold);margin-top:8px}
+details dd{margin:2px 0 0;color:var(--ink)}
+footer{text-align:center;margin:30px 0 0;color:var(--muted);font-size:13px}
+footer .warn{font:700 15px "LXGW WenKai TC",serif;color:var(--ink);letter-spacing:.08em}
+.err{color:#f0a49a;text-align:center;padding:30px 0}
+
+#scene{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+#scene .bam{position:absolute;bottom:0;height:100%;width:min(30vw,260px);opacity:.95}
+#scene .bam.l{left:0}#scene .bam.r{right:0}
+@media(max-width:600px){#scene .bam{width:34vw;opacity:.8}}
+#scene .eye{opacity:0;animation:eyes 8s infinite}
+#scene .eye ellipse{transform-box:fill-box;transform-origin:center;animation:blink 3.7s infinite}
+@keyframes eyes{0%,8%{opacity:0}14%,62%{opacity:1}70%,100%{opacity:0}}
+@keyframes blink{0%,44%,52%,100%{transform:scaleY(1)}48%{transform:scaleY(.08)}}
+@media(prefers-reduced-motion:reduce){#scene .eye{animation:none;opacity:.8}#scene .eye ellipse{animation:none}}
+/* 配息 ETF 頁 */
+.sib{text-align:center;font-size:14px;margin:-6px 0 14px}.sib a{text-decoration:none;color:var(--gold)}
+footer .sib{margin:12px 0 0}
+.et td:first-child{white-space:normal}
+.et td b{font-weight:700;color:var(--ink)}
+.t5 td:first-child small:last-child{color:#8fa497}
+#same td{white-space:nowrap}
+@media(max-width:400px){.et th,.et td{padding:7px 2px;font-size:13px}.et small{font-size:10.5px}}
+</style>
+</head>
+<body>
+<div id='scene' aria-hidden='true'><svg class='bam l' viewBox='0 0 240 900' preserveAspectRatio='xMidYMax slice' xmlns='http://www.w3.org/2000/svg'><defs><radialGradient id='gl'><stop offset='0' stop-color='#fff4b0' stop-opacity='.55'/><stop offset='1' stop-color='#fff4b0' stop-opacity='0'/></radialGradient></defs><g><rect x='22' y='53' width='9' height='847' fill='#16241f'/><rect x='28' y='53' width='2' height='847' fill='#22362f' opacity='.7'/><rect x='21' y='130' width='11' height='3' fill='#0f1a16'/><ellipse cx='12.0' cy='130' rx='14.5' ry='4' fill='#16241f' transform='rotate(-20 26.5 130)'/><ellipse cx='12.0' cy='136' rx='14.5' ry='4' fill='#16241f' transform='rotate(-38 26.5 136)'/><rect x='21' y='227' width='11' height='3' fill='#0f1a16'/><ellipse cx='11.5' cy='227' rx='15.0' ry='4' fill='#16241f' transform='rotate(-20 26.5 227)'/><ellipse cx='11.5' cy='233' rx='15.0' ry='4' fill='#16241f' transform='rotate(-38 26.5 233)'/><ellipse cx='11.5' cy='239' rx='15.0' ry='4' fill='#16241f' transform='rotate(-56 26.5 239)'/><rect x='21' y='300' width='11' height='3' fill='#0f1a16'/><rect x='21' y='377' width='11' height='3' fill='#0f1a16'/><rect x='21' y='487' width='11' height='3' fill='#0f1a16'/><rect x='21' y='560' width='11' height='3' fill='#0f1a16'/><rect x='21' y='655' width='11' height='3' fill='#0f1a16'/><ellipse cx='12.0' cy='655' rx='14.5' ry='4' fill='#16241f' transform='rotate(-20 26.5 655)'/><ellipse cx='12.0' cy='661' rx='14.5' ry='4' fill='#16241f' transform='rotate(-38 26.5 661)'/><rect x='21' y='743' width='11' height='3' fill='#0f1a16'/><ellipse cx='3.5' cy='743' rx='23.0' ry='4' fill='#16241f' transform='rotate(-20 26.5 743)'/><ellipse cx='3.5' cy='749' rx='23.0' ry='4' fill='#16241f' transform='rotate(-38 26.5 749)'/><ellipse cx='3.5' cy='755' rx='23.0' ry='4' fill='#16241f' transform='rotate(-56 26.5 755)'/><rect x='21' y='848' width='11' height='3' fill='#0f1a16'/><rect x='28' y='108' width='9' height='792' fill='#1d2f28'/><rect x='34' y='108' width='2' height='792' fill='#2f4a40' opacity='.7'/><rect x='27' y='184' width='11' height='3' fill='#0f1a16'/><rect x='27' y='277' width='11' height='3' fill='#0f1a16'/><ellipse cx='9.5' cy='277' rx='23.0' ry='4' fill='#1d2f28' transform='rotate(-20 32.5 277)'/><ellipse cx='9.5' cy='283' rx='23.0' ry='4' fill='#1d2f28' transform='rotate(-38 32.5 283)'/><rect x='27' y='386' width='11' height='3' fill='#0f1a16'/><ellipse cx='51.5' cy='386' rx='19.0' ry='4' fill='#1d2f28' transform='rotate(20 32.5 386)'/><ellipse cx='51.5' cy='392' rx='19.0' ry='4' fill='#1d2f28' transform='rotate(38 32.5 392)'/><ellipse cx='51.5' cy='398' rx='19.0' ry='4' fill='#1d2f28' transform='rotate(56 32.5 398)'/><rect x='27' y='493' width='11' height='3' fill='#0f1a16'/><rect x='27' y='586' width='11' height='3' fill='#0f1a16'/><ellipse cx='15.0' cy='586' rx='17.5' ry='4' fill='#1d2f28' transform='rotate(-20 32.5 586)'/><ellipse cx='15.0' cy='592' rx='17.5' ry='4' fill='#1d2f28' transform='rotate(-38 32.5 592)'/><rect x='27' y='692' width='11' height='3' fill='#0f1a16'/><ellipse cx='51.5' cy='692' rx='19.0' ry='4' fill='#1d2f28' transform='rotate(20 32.5 692)'/><ellipse cx='51.5' cy='698' rx='19.0' ry='4' fill='#1d2f28' transform='rotate(38 32.5 698)'/><ellipse cx='51.5' cy='704' rx='19.0' ry='4' fill='#1d2f28' transform='rotate(56 32.5 704)'/><rect x='27' y='780' width='11' height='3' fill='#0f1a16'/><rect x='27' y='854' width='11' height='3' fill='#0f1a16'/><ellipse cx='49.0' cy='854' rx='16.5' ry='4' fill='#1d2f28' transform='rotate(20 32.5 854)'/><ellipse cx='49.0' cy='860' rx='16.5' ry='4' fill='#1d2f28' transform='rotate(38 32.5 860)'/><ellipse cx='49.0' cy='866' rx='16.5' ry='4' fill='#1d2f28' transform='rotate(56 32.5 866)'/><rect x='48' y='67' width='15' height='833' fill='#1d2f28'/><rect x='60' y='67' width='2' height='833' fill='#2f4a40' opacity='.7'/><rect x='47' y='109' width='17' height='3' fill='#0f1a16'/><rect x='47' y='183' width='17' height='3' fill='#0f1a16'/><rect x='47' y='289' width='17' height='3' fill='#0f1a16'/><rect x='47' y='379' width='17' height='3' fill='#0f1a16'/><ellipse cx='77.0' cy='379' rx='21.5' ry='4' fill='#1d2f28' transform='rotate(20 55.5 379)'/><ellipse cx='77.0' cy='385' rx='21.5' ry='4' fill='#1d2f28' transform='rotate(38 55.5 385)'/><ellipse cx='77.0' cy='391' rx='21.5' ry='4' fill='#1d2f28' transform='rotate(56 55.5 391)'/><rect x='47' y='453' width='17' height='3' fill='#0f1a16'/><rect x='47' y='540' width='17' height='3' fill='#0f1a16'/><rect x='47' y='652' width='17' height='3' fill='#0f1a16'/><ellipse cx='78.5' cy='652' rx='23.0' ry='4' fill='#1d2f28' transform='rotate(20 55.5 652)'/><ellipse cx='78.5' cy='658' rx='23.0' ry='4' fill='#1d2f28' transform='rotate(38 55.5 658)'/><ellipse cx='78.5' cy='664' rx='23.0' ry='4' fill='#1d2f28' transform='rotate(56 55.5 664)'/><rect x='47' y='740' width='17' height='3' fill='#0f1a16'/><rect x='47' y='852' width='17' height='3' fill='#0f1a16'/><ellipse cx='75.0' cy='852' rx='19.5' ry='4' fill='#1d2f28' transform='rotate(20 55.5 852)'/><ellipse cx='75.0' cy='858' rx='19.5' ry='4' fill='#1d2f28' transform='rotate(38 55.5 858)'/><rect x='92' y='86' width='9' height='814' fill='#16241f'/><rect x='98' y='86' width='2' height='814' fill='#22362f' opacity='.7'/><rect x='91' y='129' width='11' height='3' fill='#0f1a16'/><ellipse cx='112.5' cy='129' rx='16.0' ry='4' fill='#16241f' transform='rotate(20 96.5 129)'/><ellipse cx='112.5' cy='135' rx='16.0' ry='4' fill='#16241f' transform='rotate(38 96.5 135)'/><rect x='91' y='224' width='11' height='3' fill='#0f1a16'/><ellipse cx='111.5' cy='224' rx='15.0' ry='4' fill='#16241f' transform='rotate(20 96.5 224)'/><ellipse cx='111.5' cy='230' rx='15.0' ry='4' fill='#16241f' transform='rotate(38 96.5 230)'/><rect x='91' y='322' width='11' height='3' fill='#0f1a16'/><ellipse cx='112.5' cy='322' rx='16.0' ry='4' fill='#16241f' transform='rotate(20 96.5 322)'/><ellipse cx='112.5' cy='328' rx='16.0' ry='4' fill='#16241f' transform='rotate(38 96.5 328)'/><ellipse cx='112.5' cy='334' rx='16.0' ry='4' fill='#16241f' transform='rotate(56 96.5 334)'/><rect x='91' y='427' width='11' height='3' fill='#0f1a16'/><ellipse cx='116.0' cy='427' rx='19.5' ry='4' fill='#16241f' transform='rotate(20 96.5 427)'/><ellipse cx='116.0' cy='433' rx='19.5' ry='4' fill='#16241f' transform='rotate(38 96.5 433)'/><ellipse cx='116.0' cy='439' rx='19.5' ry='4' fill='#16241f' transform='rotate(56 96.5 439)'/><rect x='91' y='511' width='11' height='3' fill='#0f1a16'/><ellipse cx='80.5' cy='511' rx='16.0' ry='4' fill='#16241f' transform='rotate(-20 96.5 511)'/><ellipse cx='80.5' cy='517' rx='16.0' ry='4' fill='#16241f' transform='rotate(-38 96.5 517)'/><rect x='91' y='623' width='11' height='3' fill='#0f1a16'/><ellipse cx='119.5' cy='623' rx='23.0' ry='4' fill='#16241f' transform='rotate(20 96.5 623)'/><ellipse cx='119.5' cy='629' rx='23.0' ry='4' fill='#16241f' transform='rotate(38 96.5 629)'/><rect x='91' y='709' width='11' height='3' fill='#0f1a16'/><ellipse cx='76.0' cy='709' rx='20.5' ry='4' fill='#16241f' transform='rotate(-20 96.5 709)'/><ellipse cx='76.0' cy='715' rx='20.5' ry='4' fill='#16241f' transform='rotate(-38 96.5 715)'/><ellipse cx='76.0' cy='721' rx='20.5' ry='4' fill='#16241f' transform='rotate(-56 96.5 721)'/><rect x='91' y='818' width='11' height='3' fill='#0f1a16'/><rect x='91' y='896' width='11' height='3' fill='#0f1a16'/><rect x='111' y='76' width='9' height='824' fill='#1d2f28'/><rect x='117' y='76' width='2' height='824' fill='#2f4a40' opacity='.7'/><rect x='110' y='165' width='11' height='3' fill='#0f1a16'/><rect x='110' y='278' width='11' height='3' fill='#0f1a16'/><rect x='110' y='373' width='11' height='3' fill='#0f1a16'/><ellipse cx='131.0' cy='373' rx='15.5' ry='4' fill='#1d2f28' transform='rotate(20 115.5 373)'/><ellipse cx='131.0' cy='379' rx='15.5' ry='4' fill='#1d2f28' transform='rotate(38 115.5 379)'/><ellipse cx='131.0' cy='385' rx='15.5' ry='4' fill='#1d2f28' transform='rotate(56 115.5 385)'/><rect x='110' y='483' width='11' height='3' fill='#0f1a16'/><ellipse cx='100.5' cy='483' rx='15.0' ry='4' fill='#1d2f28' transform='rotate(-20 115.5 483)'/><ellipse cx='100.5' cy='489' rx='15.0' ry='4' fill='#1d2f28' transform='rotate(-38 115.5 489)'/><rect x='110' y='581' width='11' height='3' fill='#0f1a16'/><ellipse cx='130.0' cy='581' rx='14.5' ry='4' fill='#1d2f28' transform='rotate(20 115.5 581)'/><ellipse cx='130.0' cy='587' rx='14.5' ry='4' fill='#1d2f28' transform='rotate(38 115.5 587)'/><rect x='110' y='651' width='11' height='3' fill='#0f1a16'/><rect x='110' y='755' width='11' height='3' fill='#0f1a16'/><ellipse cx='129.5' cy='755' rx='14.0' ry='4' fill='#1d2f28' transform='rotate(20 115.5 755)'/><ellipse cx='129.5' cy='761' rx='14.0' ry='4' fill='#1d2f28' transform='rotate(38 115.5 761)'/><rect x='110' y='838' width='11' height='3' fill='#0f1a16'/><rect x='176' y='48' width='13' height='852' fill='#1d2f28'/><rect x='186' y='48' width='2' height='852' fill='#2f4a40' opacity='.7'/><rect x='175' y='126' width='15' height='3' fill='#0f1a16'/><ellipse cx='167.0' cy='126' rx='15.5' ry='4' fill='#1d2f28' transform='rotate(-20 182.5 126)'/><ellipse cx='167.0' cy='132' rx='15.5' ry='4' fill='#1d2f28' transform='rotate(-38 182.5 132)'/><ellipse cx='167.0' cy='138' rx='15.5' ry='4' fill='#1d2f28' transform='rotate(-56 182.5 138)'/><rect x='175' y='225' width='15' height='3' fill='#0f1a16'/><rect x='175' y='314' width='15' height='3' fill='#0f1a16'/><ellipse cx='163.5' cy='314' rx='19.0' ry='4' fill='#1d2f28' transform='rotate(-20 182.5 314)'/><ellipse cx='163.5' cy='320' rx='19.0' ry='4' fill='#1d2f28' transform='rotate(-38 182.5 320)'/><ellipse cx='163.5' cy='326' rx='19.0' ry='4' fill='#1d2f28' transform='rotate(-56 182.5 326)'/><rect x='175' y='414' width='15' height='3' fill='#0f1a16'/><rect x='175' y='494' width='15' height='3' fill='#0f1a16'/><rect x='175' y='577' width='15' height='3' fill='#0f1a16'/><rect x='175' y='680' width='15' height='3' fill='#0f1a16'/><ellipse cx='160.5' cy='680' rx='22.0' ry='4' fill='#1d2f28' transform='rotate(-20 182.5 680)'/><ellipse cx='160.5' cy='686' rx='22.0' ry='4' fill='#1d2f28' transform='rotate(-38 182.5 686)'/><ellipse cx='160.5' cy='692' rx='22.0' ry='4' fill='#1d2f28' transform='rotate(-56 182.5 692)'/><rect x='175' y='791' width='15' height='3' fill='#0f1a16'/><rect x='220' y='92' width='13' height='808' fill='#16241f'/><rect x='230' y='92' width='2' height='808' fill='#22362f' opacity='.7'/><rect x='219' y='155' width='15' height='3' fill='#0f1a16'/><rect x='219' y='247' width='15' height='3' fill='#0f1a16'/><rect x='219' y='351' width='15' height='3' fill='#0f1a16'/><rect x='219' y='453' width='15' height='3' fill='#0f1a16'/><ellipse cx='209.5' cy='453' rx='17.0' ry='4' fill='#16241f' transform='rotate(-20 226.5 453)'/><ellipse cx='209.5' cy='459' rx='17.0' ry='4' fill='#16241f' transform='rotate(-38 226.5 459)'/><rect x='219' y='548' width='15' height='3' fill='#0f1a16'/><rect x='219' y='632' width='15' height='3' fill='#0f1a16'/><ellipse cx='246.0' cy='632' rx='19.5' ry='4' fill='#16241f' transform='rotate(20 226.5 632)'/><ellipse cx='246.0' cy='638' rx='19.5' ry='4' fill='#16241f' transform='rotate(38 226.5 638)'/><rect x='219' y='703' width='15' height='3' fill='#0f1a16'/><rect x='219' y='803' width='15' height='3' fill='#0f1a16'/><ellipse cx='247.5' cy='803' rx='21.0' ry='4' fill='#16241f' transform='rotate(20 226.5 803)'/><ellipse cx='247.5' cy='809' rx='21.0' ry='4' fill='#16241f' transform='rotate(38 226.5 809)'/><ellipse cx='247.5' cy='815' rx='21.0' ry='4' fill='#16241f' transform='rotate(56 226.5 815)'/><rect x='219' y='896' width='15' height='3' fill='#0f1a16'/><ellipse cx='209.0' cy='896' rx='17.5' ry='4' fill='#16241f' transform='rotate(-20 226.5 896)'/><ellipse cx='209.0' cy='902' rx='17.5' ry='4' fill='#16241f' transform='rotate(-38 226.5 902)'/><ellipse cx='209.0' cy='908' rx='17.5' ry='4' fill='#16241f' transform='rotate(-56 226.5 908)'/></g><g class='eye' style='animation-delay:8.2s;animation-duration:7.7s'><circle cx='106' cy='484' r='7' fill='url(#gl)'/><circle cx='117' cy='484' r='7' fill='url(#gl)'/><ellipse cx='106' cy='484' rx='2.4' ry='1.8' fill='#d8f27a'/><ellipse cx='117' cy='484' rx='2.4' ry='1.8' fill='#d8f27a'/></g><g class='eye' style='animation-delay:7.5s;animation-duration:6.6s'><circle cx='143' cy='699' r='7' fill='url(#gl)'/><circle cx='152' cy='699' r='7' fill='url(#gl)'/><ellipse cx='143' cy='699' rx='2.4' ry='1.8' fill='#ffcf5a'/><ellipse cx='152' cy='699' rx='2.4' ry='1.8' fill='#ffcf5a'/></g><g class='eye' style='animation-delay:6.8s;animation-duration:8.4s'><circle cx='176' cy='810' r='7' fill='url(#gl)'/><circle cx='189' cy='810' r='7' fill='url(#gl)'/><ellipse cx='176' cy='810' rx='2.4' ry='1.8' fill='#ffd36b'/><ellipse cx='189' cy='810' rx='2.4' ry='1.8' fill='#ffd36b'/></g></svg><svg class='bam r' viewBox='0 0 240 900' preserveAspectRatio='xMidYMax slice' xmlns='http://www.w3.org/2000/svg'><defs><radialGradient id='gl'><stop offset='0' stop-color='#fff4b0' stop-opacity='.55'/><stop offset='1' stop-color='#fff4b0' stop-opacity='0'/></radialGradient></defs><g transform='scale(-1,1) translate(-240,0)'><rect x='32' y='78' width='15' height='822' fill='#16241f'/><rect x='44' y='78' width='2' height='822' fill='#22362f' opacity='.7'/><rect x='31' y='143' width='17' height='3' fill='#0f1a16'/><rect x='31' y='218' width='17' height='3' fill='#0f1a16'/><rect x='31' y='298' width='17' height='3' fill='#0f1a16'/><rect x='31' y='369' width='17' height='3' fill='#0f1a16'/><ellipse cx='55.5' cy='369' rx='16.0' ry='4' fill='#16241f' transform='rotate(20 39.5 369)'/><ellipse cx='55.5' cy='375' rx='16.0' ry='4' fill='#16241f' transform='rotate(38 39.5 375)'/><ellipse cx='55.5' cy='381' rx='16.0' ry='4' fill='#16241f' transform='rotate(56 39.5 381)'/><rect x='31' y='481' width='17' height='3' fill='#0f1a16'/><rect x='31' y='560' width='17' height='3' fill='#0f1a16'/><rect x='31' y='638' width='17' height='3' fill='#0f1a16'/><ellipse cx='17.5' cy='638' rx='22.0' ry='4' fill='#16241f' transform='rotate(-20 39.5 638)'/><ellipse cx='17.5' cy='644' rx='22.0' ry='4' fill='#16241f' transform='rotate(-38 39.5 644)'/><rect x='31' y='735' width='17' height='3' fill='#0f1a16'/><rect x='31' y='817' width='17' height='3' fill='#0f1a16'/><rect x='55' y='24' width='9' height='876' fill='#1d2f28'/><rect x='61' y='24' width='2' height='876' fill='#2f4a40' opacity='.7'/><rect x='54' y='77' width='11' height='3' fill='#0f1a16'/><ellipse cx='36.5' cy='77' rx='23.0' ry='4' fill='#1d2f28' transform='rotate(-20 59.5 77)'/><ellipse cx='36.5' cy='83' rx='23.0' ry='4' fill='#1d2f28' transform='rotate(-38 59.5 83)'/><ellipse cx='36.5' cy='89' rx='23.0' ry='4' fill='#1d2f28' transform='rotate(-56 59.5 89)'/><rect x='54' y='163' width='11' height='3' fill='#0f1a16'/><rect x='54' y='241' width='11' height='3' fill='#0f1a16'/><ellipse cx='80.5' cy='241' rx='21.0' ry='4' fill='#1d2f28' transform='rotate(20 59.5 241)'/><ellipse cx='80.5' cy='247' rx='21.0' ry='4' fill='#1d2f28' transform='rotate(38 59.5 247)'/><ellipse cx='80.5' cy='253' rx='21.0' ry='4' fill='#1d2f28' transform='rotate(56 59.5 253)'/><rect x='54' y='343' width='11' height='3' fill='#0f1a16'/><ellipse cx='37.5' cy='343' rx='22.0' ry='4' fill='#1d2f28' transform='rotate(-20 59.5 343)'/><ellipse cx='37.5' cy='349' rx='22.0' ry='4' fill='#1d2f28' transform='rotate(-38 59.5 349)'/><rect x='54' y='441' width='11' height='3' fill='#0f1a16'/><rect x='54' y='549' width='11' height='3' fill='#0f1a16'/><ellipse cx='43.0' cy='549' rx='16.5' ry='4' fill='#1d2f28' transform='rotate(-20 59.5 549)'/><ellipse cx='43.0' cy='555' rx='16.5' ry='4' fill='#1d2f28' transform='rotate(-38 59.5 555)'/><rect x='54' y='649' width='11' height='3' fill='#0f1a16'/><rect x='54' y='726' width='11' height='3' fill='#0f1a16'/><rect x='54' y='816' width='11' height='3' fill='#0f1a16'/><rect x='95' y='-13' width='15' height='913' fill='#1d2f28'/><rect x='107' y='-13' width='2' height='913' fill='#2f4a40' opacity='.7'/><rect x='94' y='62' width='17' height='3' fill='#0f1a16'/><ellipse cx='84.5' cy='62' rx='18.0' ry='4' fill='#1d2f28' transform='rotate(-20 102.5 62)'/><ellipse cx='84.5' cy='68' rx='18.0' ry='4' fill='#1d2f28' transform='rotate(-38 102.5 68)'/><rect x='94' y='181' width='17' height='3' fill='#0f1a16'/><ellipse cx='125.0' cy='181' rx='22.5' ry='4' fill='#1d2f28' transform='rotate(20 102.5 181)'/><ellipse cx='125.0' cy='187' rx='22.5' ry='4' fill='#1d2f28' transform='rotate(38 102.5 187)'/><rect x='94' y='299' width='17' height='3' fill='#0f1a16'/><rect x='94' y='373' width='17' height='3' fill='#0f1a16'/><ellipse cx='84.5' cy='373' rx='18.0' ry='4' fill='#1d2f28' transform='rotate(-20 102.5 373)'/><ellipse cx='84.5' cy='379' rx='18.0' ry='4' fill='#1d2f28' transform='rotate(-38 102.5 379)'/><ellipse cx='84.5' cy='385' rx='18.0' ry='4' fill='#1d2f28' transform='rotate(-56 102.5 385)'/><rect x='94' y='475' width='17' height='3' fill='#0f1a16'/><rect x='94' y='575' width='17' height='3' fill='#0f1a16'/><rect x='94' y='660' width='17' height='3' fill='#0f1a16'/><rect x='94' y='746' width='17' height='3' fill='#0f1a16'/><rect x='94' y='828' width='17' height='3' fill='#0f1a16'/><rect x='121' y='-9' width='15' height='909' fill='#16241f'/><rect x='133' y='-9' width='2' height='909' fill='#22362f' opacity='.7'/><rect x='120' y='56' width='17' height='3' fill='#0f1a16'/><ellipse cx='111.0' cy='56' rx='17.5' ry='4' fill='#16241f' transform='rotate(-20 128.5 56)'/><ellipse cx='111.0' cy='62' rx='17.5' ry='4' fill='#16241f' transform='rotate(-38 128.5 62)'/><ellipse cx='111.0' cy='68' rx='17.5' ry='4' fill='#16241f' transform='rotate(-56 128.5 68)'/><rect x='120' y='130' width='17' height='3' fill='#0f1a16'/><ellipse cx='144.0' cy='130' rx='15.5' ry='4' fill='#16241f' transform='rotate(20 128.5 130)'/><ellipse cx='144.0' cy='136' rx='15.5' ry='4' fill='#16241f' transform='rotate(38 128.5 136)'/><rect x='120' y='245' width='17' height='3' fill='#0f1a16'/><rect x='120' y='338' width='17' height='3' fill='#0f1a16'/><ellipse cx='107.5' cy='338' rx='21.0' ry='4' fill='#16241f' transform='rotate(-20 128.5 338)'/><ellipse cx='107.5' cy='344' rx='21.0' ry='4' fill='#16241f' transform='rotate(-38 128.5 344)'/><rect x='120' y='455' width='17' height='3' fill='#0f1a16'/><rect x='120' y='550' width='17' height='3' fill='#0f1a16'/><rect x='120' y='630' width='17' height='3' fill='#0f1a16'/><rect x='120' y='714' width='17' height='3' fill='#0f1a16'/><ellipse cx='150.5' cy='714' rx='22.0' ry='4' fill='#16241f' transform='rotate(20 128.5 714)'/><ellipse cx='150.5' cy='720' rx='22.0' ry='4' fill='#16241f' transform='rotate(38 128.5 720)'/><ellipse cx='150.5' cy='726' rx='22.0' ry='4' fill='#16241f' transform='rotate(56 128.5 726)'/><rect x='120' y='805' width='17' height='3' fill='#0f1a16'/><ellipse cx='147.5' cy='805' rx='19.0' ry='4' fill='#16241f' transform='rotate(20 128.5 805)'/><ellipse cx='147.5' cy='811' rx='19.0' ry='4' fill='#16241f' transform='rotate(38 128.5 811)'/><rect x='172' y='-36' width='13' height='936' fill='#1d2f28'/><rect x='182' y='-36' width='2' height='936' fill='#2f4a40' opacity='.7'/><rect x='171' y='25' width='15' height='3' fill='#0f1a16'/><rect x='171' y='123' width='15' height='3' fill='#0f1a16'/><rect x='171' y='217' width='15' height='3' fill='#0f1a16'/><ellipse cx='200.5' cy='217' rx='22.0' ry='4' fill='#1d2f28' transform='rotate(20 178.5 217)'/><ellipse cx='200.5' cy='223' rx='22.0' ry='4' fill='#1d2f28' transform='rotate(38 178.5 223)'/><rect x='171' y='294' width='15' height='3' fill='#0f1a16'/><rect x='171' y='414' width='15' height='3' fill='#0f1a16'/><ellipse cx='163.5' cy='414' rx='15.0' ry='4' fill='#1d2f28' transform='rotate(-20 178.5 414)'/><ellipse cx='163.5' cy='420' rx='15.0' ry='4' fill='#1d2f28' transform='rotate(-38 178.5 420)'/><ellipse cx='163.5' cy='426' rx='15.0' ry='4' fill='#1d2f28' transform='rotate(-56 178.5 426)'/><rect x='171' y='501' width='15' height='3' fill='#0f1a16'/><ellipse cx='160.5' cy='501' rx='18.0' ry='4' fill='#1d2f28' transform='rotate(-20 178.5 501)'/><ellipse cx='160.5' cy='507' rx='18.0' ry='4' fill='#1d2f28' transform='rotate(-38 178.5 507)'/><rect x='171' y='598' width='15' height='3' fill='#0f1a16'/><rect x='171' y='711' width='15' height='3' fill='#0f1a16'/><rect x='171' y='797' width='15' height='3' fill='#0f1a16'/><ellipse cx='197.5' cy='797' rx='19.0' ry='4' fill='#1d2f28' transform='rotate(20 178.5 797)'/><ellipse cx='197.5' cy='803' rx='19.0' ry='4' fill='#1d2f28' transform='rotate(38 178.5 803)'/><rect x='171' y='884' width='15' height='3' fill='#0f1a16'/><ellipse cx='158.0' cy='884' rx='20.5' ry='4' fill='#1d2f28' transform='rotate(-20 178.5 884)'/><ellipse cx='158.0' cy='890' rx='20.5' ry='4' fill='#1d2f28' transform='rotate(-38 178.5 890)'/><rect x='212' y='-18' width='9' height='918' fill='#1d2f28'/><rect x='218' y='-18' width='2' height='918' fill='#2f4a40' opacity='.7'/><rect x='211' y='38' width='11' height='3' fill='#0f1a16'/><ellipse cx='201.5' cy='38' rx='15.0' ry='4' fill='#1d2f28' transform='rotate(-20 216.5 38)'/><ellipse cx='201.5' cy='44' rx='15.0' ry='4' fill='#1d2f28' transform='rotate(-38 216.5 44)'/><ellipse cx='201.5' cy='50' rx='15.0' ry='4' fill='#1d2f28' transform='rotate(-56 216.5 50)'/><rect x='211' y='115' width='11' height='3' fill='#0f1a16'/><rect x='211' y='206' width='11' height='3' fill='#0f1a16'/><rect x='211' y='302' width='11' height='3' fill='#0f1a16'/><rect x='211' y='389' width='11' height='3' fill='#0f1a16'/><rect x='211' y='461' width='11' height='3' fill='#0f1a16'/><rect x='211' y='546' width='11' height='3' fill='#0f1a16'/><rect x='211' y='626' width='11' height='3' fill='#0f1a16'/><ellipse cx='199.5' cy='626' rx='17.0' ry='4' fill='#1d2f28' transform='rotate(-20 216.5 626)'/><ellipse cx='199.5' cy='632' rx='17.0' ry='4' fill='#1d2f28' transform='rotate(-38 216.5 632)'/><ellipse cx='199.5' cy='638' rx='17.0' ry='4' fill='#1d2f28' transform='rotate(-56 216.5 638)'/><rect x='211' y='736' width='11' height='3' fill='#0f1a16'/><ellipse cx='198.0' cy='736' rx='18.5' ry='4' fill='#1d2f28' transform='rotate(-20 216.5 736)'/><ellipse cx='198.0' cy='742' rx='18.5' ry='4' fill='#1d2f28' transform='rotate(-38 216.5 742)'/><ellipse cx='198.0' cy='748' rx='18.5' ry='4' fill='#1d2f28' transform='rotate(-56 216.5 748)'/><rect x='211' y='838' width='11' height='3' fill='#0f1a16'/><rect x='215' y='-36' width='13' height='936' fill='#16241f'/><rect x='225' y='-36' width='2' height='936' fill='#22362f' opacity='.7'/><rect x='214' y='20' width='15' height='3' fill='#0f1a16'/><ellipse cx='199.5' cy='20' rx='22.0' ry='4' fill='#16241f' transform='rotate(-20 221.5 20)'/><ellipse cx='199.5' cy='26' rx='22.0' ry='4' fill='#16241f' transform='rotate(-38 221.5 26)'/><rect x='214' y='122' width='15' height='3' fill='#0f1a16'/><rect x='214' y='220' width='15' height='3' fill='#0f1a16'/><ellipse cx='243.0' cy='220' rx='21.5' ry='4' fill='#16241f' transform='rotate(20 221.5 220)'/><ellipse cx='243.0' cy='226' rx='21.5' ry='4' fill='#16241f' transform='rotate(38 221.5 226)'/><ellipse cx='243.0' cy='232' rx='21.5' ry='4' fill='#16241f' transform='rotate(56 221.5 232)'/><rect x='214' y='322' width='15' height='3' fill='#0f1a16'/><ellipse cx='204.0' cy='322' rx='17.5' ry='4' fill='#16241f' transform='rotate(-20 221.5 322)'/><ellipse cx='204.0' cy='328' rx='17.5' ry='4' fill='#16241f' transform='rotate(-38 221.5 328)'/><ellipse cx='204.0' cy='334' rx='17.5' ry='4' fill='#16241f' transform='rotate(-56 221.5 334)'/><rect x='214' y='404' width='15' height='3' fill='#0f1a16'/><rect x='214' y='519' width='15' height='3' fill='#0f1a16'/><rect x='214' y='597' width='15' height='3' fill='#0f1a16'/><ellipse cx='236.0' cy='597' rx='14.5' ry='4' fill='#16241f' transform='rotate(20 221.5 597)'/><ellipse cx='236.0' cy='603' rx='14.5' ry='4' fill='#16241f' transform='rotate(38 221.5 603)'/><rect x='214' y='667' width='15' height='3' fill='#0f1a16'/><ellipse cx='242.0' cy='667' rx='20.5' ry='4' fill='#16241f' transform='rotate(20 221.5 667)'/><ellipse cx='242.0' cy='673' rx='20.5' ry='4' fill='#16241f' transform='rotate(38 221.5 673)'/><rect x='214' y='740' width='15' height='3' fill='#0f1a16'/><ellipse cx='243.5' cy='740' rx='22.0' ry='4' fill='#16241f' transform='rotate(20 221.5 740)'/><ellipse cx='243.5' cy='746' rx='22.0' ry='4' fill='#16241f' transform='rotate(38 221.5 746)'/><ellipse cx='243.5' cy='752' rx='22.0' ry='4' fill='#16241f' transform='rotate(56 221.5 752)'/><rect x='214' y='848' width='15' height='3' fill='#0f1a16'/><ellipse cx='236.0' cy='848' rx='14.5' ry='4' fill='#16241f' transform='rotate(20 221.5 848)'/><ellipse cx='236.0' cy='854' rx='14.5' ry='4' fill='#16241f' transform='rotate(38 221.5 854)'/><ellipse cx='236.0' cy='860' rx='14.5' ry='4' fill='#16241f' transform='rotate(56 221.5 860)'/></g><g class='eye' style='animation-delay:2.9s;animation-duration:6.2s'><circle cx='60' cy='517' r='7' fill='url(#gl)'/><circle cx='73' cy='517' r='7' fill='url(#gl)'/><ellipse cx='60' cy='517' rx='2.4' ry='1.8' fill='#ffd36b'/><ellipse cx='73' cy='517' rx='2.4' ry='1.8' fill='#ffd36b'/></g><g class='eye' style='animation-delay:3.2s;animation-duration:6.0s'><circle cx='134' cy='381' r='7' fill='url(#gl)'/><circle cx='143' cy='381' r='7' fill='url(#gl)'/><ellipse cx='134' cy='381' rx='2.4' ry='1.8' fill='#ffd36b'/><ellipse cx='143' cy='381' rx='2.4' ry='1.8' fill='#ffd36b'/></g><g class='eye' style='animation-delay:4.3s;animation-duration:8.5s'><circle cx='87' cy='566' r='7' fill='url(#gl)'/><circle cx='96' cy='566' r='7' fill='url(#gl)'/><ellipse cx='87' cy='566' rx='2.4' ry='1.8' fill='#ffd36b'/><ellipse cx='96' cy='566' rx='2.4' ry='1.8' fill='#ffd36b'/></g></svg></div>
+<div class="wrap">
+  <div class="top"><a href="https://cayman-ai.github.io/ice-fire-island/">← 回冰火島</a><a href="https://cayman-ai.github.io/ice-fire-island/#bamboo">← 回綠竹島</a><span class="kai">綠竹島・藏經閣</span></div>
+  <div class="plaque"><h1>藏經閣</h1><div class="sub kai">配息 ETF・領息秘笈</div></div>
+  <div class="updated" id="upd">資料載入中…</div>
+  <div class="sib kai"><a href="../0050/">同閣另一本：0050 八式秘笈 →</a></div>
+
+  <div class="verdict" aria-live="polite">
+    <div class="lbl">卷首・五句口訣</div>
+    <ol id="verdict"><li>秘笈讀取中…</li></ol>
+    <p class="foot">口訣由下面的回測數字自動產生，每週更新。</p>
+    <div class="stamp" aria-hidden="true">藏經<br>閣印</div>
+  </div>
+
+  <section class="scroll" aria-labelledby="c1">
+    <div class="ch"><span class="seal" aria-hidden="true">壹</span><h2 id="c1">五派總覽<small>每月存 1 萬，上市隔月開始存，配息再投入。買用當月最高價、賣用當月最低價，算最壞情況。</small></h2></div>
+    <table class="et t5 num" id="own">
+      <thead><tr><th scope="col">ETF</th><th scope="col">年化<br>報酬</th><th scope="col">最大<br>跌幅</th><th scope="col">每年<br>領約</th><th scope="col">填息<br>天數</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <p class="note" id="ownNote"></p>
+  </section>
+
+  <section class="scroll" aria-labelledby="c2">
+    <div class="ch"><span class="seal" aria-hidden="true">貳</span><h2 id="c2">同日比武<small>同一個月開始存，才比得出高下。每月 1 萬，配息再投入。</small></h2></div>
+    <div class="seg" role="group" aria-label="起跑月份" id="startSeg"></div>
+    <p class="lead" id="sameLead"></p>
+    <table class="cmp num" id="same">
+      <thead><tr><th scope="col">ETF</th><th scope="col">年化<br>報酬</th><th scope="col">最大<br>跌幅</th><th scope="col">投入<br>本金</th><th scope="col">今天<br>價值</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <p class="note"><span class="mark">魁</span> 年化最高　<span class="mark">穩</span> 最大跌幅最小</p>
+    <h3 class="sub2">功力消長</h3>
+    <div class="seg" role="group" aria-label="資產圖單位">
+      <button type="button" data-mode="val" aria-pressed="true">帳戶市值</button>
+      <button type="button" data-mode="ret" aria-pressed="false">累積報酬率</button>
+    </div>
+    <div class="chips" id="chips" role="group" aria-label="顯示哪些 ETF"></div>
+    <div class="chart" id="eqWrap"><canvas id="eq" role="img" aria-label="同一天開始存的帳戶市值走勢圖"></canvas><div class="tip" id="eqTip"></div></div>
+    <p class="note">以每月最低價估市值（最壞情況）；最後一點是最新收盤價賣出、扣完費用後的價值。灰色虛線是累計投入本金。</p>
+  </section>
+
+  <section class="scroll" aria-labelledby="c3">
+    <div class="ch"><span class="seal" aria-hidden="true">參</span><h2 id="c3">內傷深淺<small>從前一個高點跌了幾成。起跑月份和線條開關跟上一卷同步。</small></h2></div>
+    <div class="chart" id="ddWrap"><canvas id="dd" role="img" aria-label="同一天開始存的從高點回落幅度圖"></canvas><div class="tip" id="ddTip"></div></div>
+    <p class="note" id="ddNote"></p>
+  </section>
+
+  <section class="scroll" aria-labelledby="c4">
+    <div class="ch"><span class="seal" aria-hidden="true">肆</span><h2 id="c4">領息過日子<small>想每年有現金可以花的人看這卷。</small></h2></div>
+    <h3 class="sub2">一、上市時一次投 100 萬，配息全部領出來</h3>
+    <table class="et num" id="lump">
+      <thead><tr><th scope="col">ETF</th><th scope="col">一路<br>領了</th><th scope="col">今天<br>市值</th><th scope="col">兩個<br>加起來</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <p class="note" id="lumpNote"></p>
+    <h3 class="sub2">二、除息後多久漲回來（填息）</h3>
+    <table class="et num" id="fill">
+      <thead><tr><th scope="col">ETF</th><th scope="col">除息<br>次數</th><th scope="col">中間值</th><th scope="col">一個月<br>內填息</th><th scope="col">最久</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <p class="note" id="fillNote"></p>
+    <h3 class="sub2">三、最近一次配息從哪裡來</h3>
+    <table class="et num" id="comp">
+      <thead><tr><th scope="col">ETF</th><th scope="col">除息日</th><th scope="col">股利</th><th scope="col">資本<br>利得</th><th scope="col">收益<br>平準金</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <p class="note">投信公告前的<b>預估</b>，只看最近一次，不會自動更新；正式數字以各投信寄的收益分配通知書為準。平準金是拿投資人的本金來配，0% 代表這次沒有。</p>
+  </section>
+
+  <section class="scroll" aria-labelledby="c5">
+    <div class="ch"><span class="seal" aria-hidden="true">伍</span><h2 id="c5">卷末・註解<small>要注意的地方、其他做法、資料來源</small></h2></div>
+    <details open>
+      <summary>要注意的地方</summary>
+      <ul id="caveats">
+        <li><b>新的 ETF 年資短：</b>00919 只有約 4 年、00878 約 6 年，剛好碰上這幾年大漲，數字偏好看，不能和 0050 的 23 年直接比。</li>
+        <li><b>沒扣稅和健保費：</b>配息要繳二代健保補充保費（單次 2 萬以上扣 2.11%）和所得稅，這頁都沒有扣，實際領到的會少一點。</li>
+        <li><b>填息天數用每日收盤算：</b>收盤價回到除息前一天的收盤價就算填息，盤中碰到不算。</li>
+        <li><b>配息來源只看最近一次：</b>是投信公告前的預估，正式數字以投信的收益分配公告為準。</li>
+        <li><b>最壞價格假設：</b>每次買都用當月最高價、賣用當月最低價，比實際成交保守。</li>
+      </ul>
+    </details>
+    <details>
+      <summary>其他做法的年化</summary>
+      <p class="lead">都是上市隔月開始、每月存 1 萬（越跌越加碼的月份存 2 萬）。</p>
+      <table class="et num" id="other">
+        <thead><tr><th scope="col">ETF</th><th scope="col">只買不賣<br><small>配息再投入</small></th><th scope="col">越跌越加碼<br><small>配息再投入</small></th><th scope="col">只買不賣<br><small>配息領出來</small></th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <p class="note">越跌越加碼＝0050 秘笈的第四式 4c：比之前最高點跌 20% 以上的月份，買 2 萬。配息領出來的年化把領到的現金也算進去。</p>
+    </details>
+    <details>
+      <summary>中途才開始存會怎樣</summary>
+      <p class="lead">每個月都當一次起點，各放 5 年，每月存 1 萬、配息再投入。</p>
+      <table class="et num" id="entry">
+        <thead><tr><th scope="col">ETF</th><th scope="col">最差<br>年化</th><th scope="col">中間值<br>年化</th><th scope="col">最好<br>年化</th><th scope="col">賠錢<br>機率</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <p class="note">00919 還沒滿 5 年，不能算。最差、最好下面的小字是起點月份。</p>
+    </details>
+    <details>
+      <summary>各欄意思</summary>
+      <dl>
+        <dt>年化報酬</dt><dd>內部報酬率（IRR），每一筆投入的時間都算進去。</dd>
+        <dt>最大跌幅</dt><dd>從之前最高點最多跌掉幾成（時間加權，和投入多少錢無關）。小字是跌到最低的月份。</dd>
+        <dt>每年領約</dt><dd>每年除息金額加總 ÷ 當年平均股價，再把歷年平均（只算整年）。小字是最近一年。</dd>
+        <dt>填息天數</dt><dd>從除息日算第 1 天，收盤價第一次回到除息前一天收盤價，是第幾個交易日。表上是所有除息的中間值。</dd>
+        <dt>今天價值、今天市值</dt><dd>最新收盤價全部賣出、扣掉手續費和證交稅後的金額。</dd>
+      </dl>
+    </details>
+    <details>
+      <summary>回測設定</summary>
+      <ul>
+        <li>每月投入 1 萬元，上市隔月開始；可買零股。</li>
+        <li><b>最壞價格假設：</b>每次買進都用當月最高價，每次賣出都用當月最低價（今天的價值用最新收盤價）。</li>
+        <li>手續費 0.1425%（不打折），賣出另扣 ETF 證交稅 0.1%。</li>
+        <li>配息在除息月入帳，下個月再投入或領出來；沒有扣二代健保補充保費，也沒算所得稅。</li>
+        <li>一次投入 100 萬：在上市當月用最高價買進。</li>
+        <li>0050 在 2025/6/18 一拆四，之前的價格和配息都除以 4；0050 的資料和 <a href="../0050/">0050 秘笈</a>同一份。</li>
+      </ul>
+    </details>
+    <details>
+      <summary>資料來源與更新</summary>
+      <ul>
+        <li>價格：臺灣證券交易所「個股月成交資訊」（FMSRFK），當月用「個股日成交資訊」（STOCK_DAY）。<a href="https://www.twse.com.tw/zh/trading/historical/fmsrfk.html" target="_blank" rel="noopener">證交所網頁</a></li>
+        <li>配息：證交所「除權除息計算結果表」（TWT49U）與 ETF e添富配息資料。<a href="https://www.twse.com.tw/zh/announcement/ex-right/twt49u.html" target="_blank" rel="noopener">證交所網頁</a></li>
+        <li>填息：證交所「個股日成交資訊」每日收盤，上市以來每一次除息都算。</li>
+        <li>配息來源：證交所 ETF e添富配息資料裡的「預估收益分配組成占比」；正式數字以各投信公告為準。</li>
+        <li>每週最後一個交易日收盤後自動重抓證交所資料、重跑全部回測，並用原始回測程式再算一次核對，數字不一致就不發布。</li>
+        <li id="updLine"></li>
+        <li>程式與原始資料：<a href="https://github.com/cayman-ai/ice-fire-island/tree/main/cangjingge/dividend-etf" target="_blank" rel="noopener">GitHub</a></li>
+      </ul>
+    </details>
+  </section>
+
+  <footer>
+    <div class="warn">歷史回測，不是投資建議</div>
+    <div>過去績效不代表未來；最壞價格假設比實際成交保守。</div>
+    <div class="sib kai"><a href="../0050/">同閣另一本：0050 八式秘笈 →</a></div>
+  </footer>
+</div>
+
+<script>
+'use strict';
+const COLOR = { '0050': '#338ced', '0056': '#e76624', '00713': '#00a888', '00878': '#d28e05', '00919': '#e24d8b' };
+const EVENTS = [['2008-11', '金融海嘯'], ['2020-03', '疫情'], ['2022-10', '升息'], ['2025-04', '關稅']];
+const $ = (s) => document.querySelector(s);
+const fmtInt = (n) => n.toLocaleString('zh-TW');
+const fmtPct = (n, d = 1) => (n > 0 ? '+' : '') + n.toFixed(d) + '%';
+const wan = (n, d = 1) => (n / 1e4).toLocaleString('zh-TW', { minimumFractionDigits: d, maximumFractionDigits: d }) + '萬';
+const ym = (s) => s.replace('-', '/');
+const ym1 = (s) => s.slice(0, 4) + '/' + +s.slice(5, 7);
+const neg = (v, d) => `<span class="${v < 0 ? 'neg' : ''}">${v.toFixed(d)}%</span>`;
+let D, OWN = {}, sel = 0, mode = 'val', on = new Set(['0050', '0056', '00713', '00878', '00919']);
+try { const s = JSON.parse(localStorage.getItem('cjgdiv.on') || 'null'); if (Array.isArray(s) && s.length) on = new Set(s); } catch (e) {}
+
+fetch('data.json', { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(init).catch((e) => {
+  $('#upd').textContent = ''; $('#verdict').textContent = '秘笈讀取失敗，請重新整理。';
+});
+
+function init(d) {
+  D = d; d.own.forEach((r) => (OWN[r.code] = r));
+  const u = ym(d.updated).replace('-', '/');
+  $('#upd').innerHTML = `資料更新至 <b class="num">${u}</b> 收盤`;
+  $('#updLine').textContent = `目前資料更新至 ${u}。`;
+  verdict(); ownTable(); lumpTable(); fillTable(); compTable(); otherTable(); entryTable(); startSeg(); chips();
+  charts.eq = makeChart($('#eq'), $('#eqTip'), 'eq'); charts.dd = makeChart($('#dd'), $('#ddTip'), 'dd');
+  showSame();
+  new ResizeObserver(drawAll).observe($('#eqWrap'));
+}
+
+const name = (c) => `${c}<small>${OWN[c].name}</small>`;
+const r0 = (v) => Math.round(Math.abs(v));
+
+function verdict() {
+  const L = [], etf = D.own.filter((r) => r.code !== '0050'), z = OWN['0050'];
+  const s20 = D.same.find((s) => s.key === '2020-08'), s08 = D.same.find((s) => s.key === '2008-01');
+  const best = s20.rows.reduce((a, b) => (b.irr > a.irr ? b : a)), oth = s20.rows.filter((r) => r.code !== '0050').map((r) => r.irr);
+  const a08 = s08.rows.find((r) => r.code === '0050'), b08 = s08.rows.find((r) => r.code === '0056');
+  if (best.code === '0050')
+    L.push(`<b>同一天起跑，0050 報酬最高</b>：2020/8 起每月存 1 萬，0050 年化 ${best.irr.toFixed(2)}%，配息 ETF ${Math.min(...oth).toFixed(2)}～${Math.max(...oth).toFixed(2)}%；2008/1 起 0050 ${a08.irr.toFixed(2)}%，0056 ${b08.irr.toFixed(2)}%。`);
+  else L.push(`同一天起跑（2020/8），年化最高是 ${best.code}（${best.irr.toFixed(2)}%），0050 ${s20.rows.find((r) => r.code === '0050').irr.toFixed(2)}%。`);
+  const nw = etf.filter((r) => r.code !== '0056'), dd = nw.map((r) => r.mdd), o56 = OWN['0056'];
+  L.push(`<b>配息 ETF 跌得比較少</b>：${nw.map((r) => r.code).join('、')} 最大跌 ${r0(Math.max(...dd))}～${r0(Math.min(...dd))}%，0050 跌過 ${r0(z.mdd)}%；` +
+    (o56.mdd < z.mdd ? `<b>但 0056 在 ${o56.low_at.slice(0, 4)} 年跌了 ${r0(o56.mdd)}%</b>，比 0050 還深。` : `0056 最多跌 ${r0(o56.mdd)}%（${o56.low_at.slice(0, 4)} 年）。`));
+  L.push(`<b>每年能領</b>：${etf.map((r) => `${r.code} 約 ${Math.round(r.yield_avg)}%`).join('、')}，0050 約 ${Math.round(z.yield_avg)}%（歷年平均）。`);
+  const mv = etf.map((r) => r.lump.mv), cash = etf.map((r) => r.lump.cash);
+  L.push(Math.min(...mv) >= 1e6 ? `<b>領出來花，本金沒變少</b>：上市時一次投 100 萬、配息全部領出來，今天市值還有 ${Math.round(Math.min(...mv) / 1e4)}～${Math.round(Math.max(...mv) / 1e4)} 萬，另外已經領了 ${Math.round(Math.min(...cash) / 1e4)}～${Math.round(Math.max(...cash) / 1e4)} 萬。`
+    : `上市時一次投 100 萬、配息全部領出來，今天市值 ${Math.round(Math.min(...mv) / 1e4)}～${Math.round(Math.max(...mv) / 1e4)} 萬，<b>有的已經跌破 100 萬</b>。`);
+  const yg = [...etf].sort((a, b) => a.years - b.years).slice(0, 2);
+  L.push(`<b>新的 ETF 年資短，數字偏好看</b>：${yg.map((r) => `${r.code} 只有 ${Math.round(r.years)} 年`).join('、')}，剛好碰上這幾年大漲，不能和 0050 的 ${Math.round(z.years)} 年直接比。`);
+  $('#verdict').innerHTML = L.map((x) => `<li>${x}</li>`).join('');
+}
+
+function ownTable() {
+  $('#own tbody').innerHTML = D.own.map((r) => {
+    const f = r.fill;
+    return `<tr data-c="${r.code}"><td><b>${r.code}</b><small>${r.name}</small><small>${ym1(r.list)} 上市・${Math.round(r.years)} 年</small></td>
+      <td>${r.irr.toFixed(2)}%</td><td>${neg(r.mdd, 1)}<small>${ym(r.low_at)}</small></td>
+      <td>${r.yield_avg.toFixed(1)}%</td>
+      <td>${f.median == null ? '—' : f.median + ' 天'}<small>已填 ${f.filled}/${f.n}</small></td></tr>`;
+  }).join('');
+  const y = D.updated.slice(0, 4);
+  $('#ownNote').textContent = `各檔起點不同，年化不能直接比，要比高下看下一卷「同日比武」。每年領約是歷年平均；${y} 年這一年：` +
+    D.own.map((r) => `${r.code} ${r.yield_last == null ? '—' : r.yield_last.toFixed(1) + '%'}`).join('、') + '。填息天數是交易日的中間值，小字是上市以來除息幾次、填了幾次。';
+}
+
+function lumpTable() {
+  $('#lump tbody').innerHTML = D.own.map((r) => `<tr data-c="${r.code}"><td>${name(r.code)}</td><td>${wan(r.lump.cash)}<small>${ym(r.lump.start)} 起</small></td><td>${wan(r.lump.mv)}</td><td>${wan(r.lump.total)}</td></tr>`).join('');
+  $('#lumpNote').textContent = '「一路領了」是上市以來配息全部領出來的現金加總；「今天市值」是手上股票用最新收盤價賣掉的價值。0050 起點早了十幾年，金額不能直接比。';
+}
+
+function fillTable() {
+  $('#fill tbody').innerHTML = D.own.map((r) => {
+    const f = r.fill;
+    return `<tr data-c="${r.code}"><td>${name(r.code)}</td><td>${f.n}<small>${f.first.slice(0, 4)} 起</small></td><td>${f.median == null ? '—' : f.median + ' 天'}</td><td>${f.within21}/${f.filled}</td><td>${f.max == null ? '—' : f.max + ' 天'}<small>${ym(f.max_ex.slice(0, 7))} 那次</small></td></tr>`;
+  }).join('');
+  const op = D.own.flatMap((r) => r.fill.open.map((o) => `${r.code}（${o.ex.slice(5).replace('-', '/')} 除息，已過 ${o.days} 個交易日）`));
+  $('#fillNote').textContent = '天數都是交易日；「一個月內」＝21 個交易日以內，分母是已填息的次數。' + (op.length ? `還沒填息：${op.join('、')}。` : '目前每一次除息都填息了。');
+}
+
+function compTable() {
+  $('#comp tbody').innerHTML = D.comp.map((r) => `<tr><td>${name(r.code)}</td><td>${r.exdate.slice(5).replace('-', '/')}<small>${r.exdate.slice(0, 4)}</small></td><td>${+r['股利所得%']}%</td><td>${+r['資本利得%']}%</td><td>${+r['收益平準金%']}%</td></tr>`).join('');
+}
+
+function otherTable() {
+  $('#other tbody').innerHTML = D.own.map((r) => `<tr data-c="${r.code}"><td>${name(r.code)}</td><td>${r.irr.toFixed(2)}%</td><td>${r.m4r.toFixed(2)}%</td><td>${r.m1c.toFixed(2)}%</td></tr>`).join('');
+}
+
+function entryTable() {
+  $('#entry tbody').innerHTML = D.entry.map((e) => e.n ? `<tr data-c="${e.code}"><td>${name(e.code)}</td><td>${neg(e.worst, 2)}<small>${ym(e.worst_at)}</small></td><td>${neg(e.median, 2)}</td><td>${neg(e.best, 2)}</td><td>${e.loss}%<small>${e.n} 個起點</small></td></tr>`
+    : `<tr data-c="${e.code}"><td>${name(e.code)}</td><td colspan="4" style="text-align:center">歷史不到 5 年</td></tr>`).join('');
+}
+
+function startSeg() {
+  const box = $('#startSeg');
+  D.same.forEach((s, i) => {
+    const b = document.createElement('button'); b.type = 'button'; b.dataset.i = i; b.setAttribute('aria-pressed', i === sel);
+    b.textContent = ym(s.key) + ' 起'; b.title = s.label;
+    b.addEventListener('click', () => { sel = i; box.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', x === b)); showSame(); });
+    box.appendChild(b);
+  });
+}
+
+function showSame() {
+  const S = D.same[sel], top = Math.max(...S.rows.map((r) => r.irr)), calm = Math.max(...S.rows.map((r) => r.mdd));
+  $('#sameLead').textContent = `${S.rows.map((r) => r.code).join('、')} 都從 ${ym(S.key)} 開始存，存了 ${S.months.length} 個月。`;
+  $('#same tbody').innerHTML = S.rows.map((r) => `<tr data-c="${r.code}"><td class="v"><span class="sw" style="color:${COLOR[r.code]}"></span>${r.code}</td>
+    <td>${r.irr.toFixed(2)}%${r.irr === top ? '<span class="mark">魁</span>' : ''}</td>
+    <td>${neg(r.mdd, 1)}${r.mdd === calm ? '<span class="mark">穩</span>' : ''}</td>
+    <td>${wan(r.prin, 0)}</td><td>${wan(r.fin, 1)}</td></tr>`).join('');
+  $('#ddNote').textContent = '跌最深的月份：' + S.rows.map((r) => `${r.code} ${ym(r.low_at)}（${r.mdd.toFixed(1)}%）`).join('、') + '。';
+  document.querySelectorAll('#chips .chip').forEach((b) => (b.hidden = !S.rows.some((r) => r.code === b.dataset.id)));
+  drawAll();
+}
+
+function chips() {
+  const box = $('#chips');
+  D.own.forEach(({ code: id }) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'chip'; b.dataset.id = id; b.setAttribute('aria-pressed', on.has(id));
+    b.innerHTML = `<i style="color:${COLOR[id]}"></i>${id}`;
+    b.addEventListener('click', () => {
+      on.has(id) ? on.delete(id) : on.add(id);
+      b.setAttribute('aria-pressed', on.has(id));
+      try { localStorage.setItem('cjgdiv.on', JSON.stringify([...on])); } catch (e) {}
+      drawAll();
+    });
+    box.appendChild(b);
+  });
+  document.querySelectorAll('[data-mode]').forEach((b) => b.addEventListener('click', () => {
+    mode = b.dataset.mode;
+    document.querySelectorAll('[data-mode]').forEach((x) => x.setAttribute('aria-pressed', x === b));
+    drawAll();
+  }));
+}
+
+// ---- 圖表（canvas） ----
+const charts = {};
+function niceStep(range, n) {
+  const raw = range / n, p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p;
+  return (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * p;
+}
+function makeChart(cv, tip, kind) {
+  const C = { cv, tip, kind, hover: null };
+  const pick = (e) => {
+    const r = cv.getBoundingClientRect(), x = e.clientX - r.left;
+    const i = Math.round((x - C.l) / C.dx), N = D.same[sel].months.length;
+    C.hover = i >= 0 && i < N ? i : null; draw(C);
+  };
+  cv.addEventListener('pointermove', pick);
+  cv.addEventListener('pointerdown', pick);
+  cv.addEventListener('pointerleave', () => { C.hover = null; draw(C); });
+  return C;
+}
+function drawAll() { draw(charts.eq); draw(charts.dd); }
+function draw(C) {
+  if (!C) return;
+  const { cv, kind } = C, dpr = window.devicePixelRatio || 1;
+  const W = cv.clientWidth, H = cv.clientHeight;
+  if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+  const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+  const SM = D.same[sel], months = SM.months, N = months.length;
+  const S = SM.rows.filter((r) => on.has(r.code)).map((r) => ({ id: r.code, y: kind === 'dd' ? r.dd : mode === 'val' ? r.val : r.val.map((v, i) => (v / r.prinS[i] - 1) * 100) }));
+  if (kind === 'eq' && mode === 'val' && S.length) S.push({ id: 'prin', y: SM.rows[0].prinS });
+  let lo = Infinity, hi = -Infinity;
+  S.forEach((s) => s.y.forEach((v) => { if (v != null) { lo = Math.min(lo, v); hi = Math.max(hi, v); } }));
+  if (!isFinite(lo)) { lo = kind === 'dd' ? -60 : 0; hi = kind === 'dd' ? 0 : 1; }
+  if (kind === 'dd') { hi = 0; lo = Math.min(lo, -10); } else if (mode === 'val') lo = 0; else lo = Math.min(lo, 0);
+  const step = niceStep(hi - lo, 4);
+  lo = Math.floor(lo / step) * step; hi = Math.ceil(hi / step) * step; if (hi === lo) hi = lo + step;
+  const fy = (v) => (kind === 'dd' || mode === 'ret' ? (v === 0 ? '0' : Math.round(v) + '%') : v === 0 ? '0' : (v / 1e4).toLocaleString('zh-TW') + '萬');
+  g.font = '11px "Noto Sans TC",sans-serif';
+  let lw = 0; for (let v = lo; v <= hi + step / 2; v += step) lw = Math.max(lw, g.measureText(fy(v)).width);
+  const l = Math.ceil(lw) + 8, r = 8, t = 8, b = 22;
+  C.l = l; C.dx = (W - l - r) / (N - 1);
+  const X = (i) => l + i * C.dx, Y = (v) => t + (hi - v) / (hi - lo) * (H - t - b);
+  g.strokeStyle = '#26372f'; g.lineWidth = 1; g.fillStyle = '#a3b5a8'; g.textAlign = 'right'; g.textBaseline = 'middle';
+  for (let v = lo; v <= hi + step / 2; v += step) { const y = Math.round(Y(v)) + .5; g.beginPath(); g.moveTo(l, y); g.lineTo(W - r, y); g.stroke(); g.fillText(fy(v), l - 6, y); }
+  g.textAlign = 'center'; g.textBaseline = 'top';
+  const pxYear = C.dx * 12, every = [1, 2, 3, 5].find((k) => pxYear * k >= 38) || 5;
+  months.forEach((m, i) => { if (m.endsWith('-01') && (+m.slice(0, 4)) % every === 0) { g.fillText(m.slice(0, 4), X(i), H - b + 6); g.beginPath(); g.moveTo(X(i) + .5, H - b); g.lineTo(X(i) + .5, H - b + 4); g.stroke(); } });
+  if (kind === 'dd') {
+    g.font = '11px "LXGW WenKai TC","Noto Sans TC",sans-serif'; g.fillStyle = '#d8c08a'; g.textBaseline = 'top';
+    EVENTS.forEach(([m, txt]) => {
+      const i = months.indexOf(m); if (i < 0) return;
+      let mn = 0; S.forEach((s) => { if (s.y[i] != null) mn = Math.min(mn, s.y[i]); });
+      g.fillText(txt, Math.min(Math.max(X(i), l + 22), W - r - 22), Math.min(Y(mn) + 4, H - b - 14));
+    });
+  }
+  S.forEach((s) => {
+    g.strokeStyle = s.id === 'prin' ? '#8a9a8f' : COLOR[s.id]; g.lineWidth = s.id === 'prin' ? 1.25 : 2; g.setLineDash(s.id === 'prin' ? [4, 4] : []); g.lineJoin = 'round';
+    g.beginPath(); s.y.forEach((v, i) => (i ? g.lineTo(X(i), Y(v)) : g.moveTo(X(i), Y(v)))); g.stroke();
+  });
+  g.setLineDash([]);
+  const tip = C.tip;
+  if (C.hover == null || !S.length) { tip.style.display = 'none'; return; }
+  const i = C.hover, x = X(i);
+  g.strokeStyle = '#ece6d4aa'; g.lineWidth = 1; g.beginPath(); g.moveTo(Math.round(x) + .5, t); g.lineTo(Math.round(x) + .5, H - b); g.stroke();
+  const rows = S.map((s) => ({ s, v: s.y[i] })).sort((a, b) => b.v - a.v);
+  rows.forEach(({ s, v }) => { if (s.id === 'prin') return; g.fillStyle = COLOR[s.id]; g.beginPath(); g.arc(x, Y(v), 4, 0, 7); g.fill(); g.strokeStyle = '#0a110e'; g.lineWidth = 2; g.stroke(); });
+  const fv = (v) => (kind === 'dd' || mode === 'ret' ? fmtPct(v) : wan(v, 1));
+  tip.innerHTML = `<b>${ym(months[i])}${i === N - 1 ? '（今天）' : ''}</b>` + rows.map(({ s, v }) => `<div><span>${s.id === 'prin' ? '<i style="color:#8a9a8f;border-top-style:dashed"></i>本金' : `<i style="color:${COLOR[s.id]}"></i>${s.id}`}</span><span class="num">${fv(v)}</span></div>`).join('');
+  tip.style.display = 'block';
+  const tw = tip.offsetWidth; tip.style.left = (x + 12 + tw < W ? x + 12 : Math.max(0, x - 12 - tw)) + 'px';
+}
+</script>
+</body>
+</html>
