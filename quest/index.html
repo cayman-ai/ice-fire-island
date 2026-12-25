@@ -19,7 +19,7 @@ h1,h2,h3,p{margin:0}
 .big:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
 .big.alt{background:#fff}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style><link rel="stylesheet" href="wuxia.css?v=2"></head><body>
+</style><link rel="stylesheet" href="wuxia.css?v=3"></head><body>
 <canvas id="view" aria-label="滑板遊戲畫面"></canvas>
 
 <style>
@@ -122,6 +122,7 @@ h1,h2,h3,p{margin:0}
 @media(orientation:portrait){#menu{top:auto;right:0;width:100%;max-height:79%;justify-content:flex-start;border-right:0;border-top:4px solid var(--ink);border-radius:24px 24px 0 0;background:rgba(255,255,255,.985);padding:10px 14px;gap:8px}#boards button{height:54px}#boards canvas{height:42px;width:13px}#menu h1{font-size:30px}}
 @media(max-height:560px) and (orientation:landscape){#menu{justify-content:flex-start;gap:8px;padding:10px 14px}#menu h1{font-size:28px}#boards button{height:60px}#boards canvas{height:46px;width:14px}}
 </style>
+<a id="home" href="https://cayman-ai.github.io/ice-fire-island/">← 回冰火島</a>
 <div id="menu">
 <div id="mb">
  <nav id="nav" aria-label="四個遊戲頁面"></nav>
@@ -753,6 +754,7 @@ addEventListener('resize',fit);
 </script>
 <script src="wuxia.js"></script>
 <script>
+if(!/github\.io$/.test(location.hostname))$('home').target='_blank';
 /* 開始 */
 if(S.total<BD[S.bd].a)S.bd=0;
 applySkin('B',1);makeRider(S.ch);setBoard(S.bd);muteIcon();placePads();setGame(location.hash.slice(1)||S.gm);document.fonts?.load?.(`900 40px "Noto Sans TC"`,'公里尺分斤克升毫噸小時鐘秒秉平方立頃畝天星期年個月台兩打坪英寸碼磅盎司速加油0123').catch(()=>{});
