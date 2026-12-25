@@ -1,0 +1,41 @@
+name: portfolio-calc 投資組合試算資料更新
+on:
+  schedule:
+    - cron: '30 8 * * 5'    # 每週五 16:30（台灣時間）
+    - cron: '30 11 * * 5'   # 每週五 19:30 補跑（官方資料晚出時）
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['portfolio/update.py', 'portfolio/build.py', '.github/workflows/portfolio-calc.yml']
+permissions:
+  contents: write
+  issues: write
+concurrency: { group: portfolio-calc, cancel-in-progress: false }
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults: { run: { working-directory: portfolio } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: 抓證交所、櫃買中心資料並重做 data.js
+        id: up
+        run: python update.py
+      - name: commit
+        if: steps.up.outputs.updated == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898300+github-actions[bot]@users.noreply.github.com"
+          git add data data.js
+          git diff --cached --quiet || (git commit -m "投資組合試算：資料更新至 $(grep -o '"asOf":"[0-9-]*"' data.js | cut -d'"' -f4) [skip ci]" && git pull --rebase && git push)
+      - name: 失敗時開 issue
+        if: failure()
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          T="投資組合試算資料自動更新失敗"
+          U="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          N=$(gh issue list --state open --search "$T in:title" --json number -q '.[0].number')
+          if [ -n "$N" ]; then gh issue comment "$N" --body "又失敗一次：$U"
+          else gh issue create --title "$T" --body "排程或手動執行失敗，網頁沒有更新，維持上一次的資料。紀錄：$U"; fi
