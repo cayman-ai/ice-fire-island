@@ -68,8 +68,10 @@ function render(r,inp,amt){const dca=inp.mode==='dca',yr=inp.H,t=pct(inp.y,1),ho
 
 /* 彈出卷軸 */
 function openM(id){const tp=$(id);$('mBody').innerHTML=tp.innerHTML;$('mBody').querySelectorAll('[data-f]').forEach(e=>{const v=F[e.dataset.f]||'';if(/[<]/.test(v))e.innerHTML=v;else e.textContent=v});$('modal').hidden=false;$('mx').focus()}
-document.querySelectorAll('[data-m]').forEach(b=>b.addEventListener('click',()=>openM(b.dataset.m)));
-const closeM=()=>{$('modal').hidden=true};$('mx').addEventListener('click',closeM);
+let openBtn=null;
+const mark=(b,on)=>{const m=b.querySelector('.mk');if(m)m.textContent=on?' ▾ 收起':' ▸ 點開';b.setAttribute('aria-expanded',on)};
+document.querySelectorAll('[data-m]').forEach(b=>b.addEventListener('click',()=>{openBtn=b;b.classList.add('seen');mark(b,true);openM(b.dataset.m)}));
+const closeM=()=>{$('modal').hidden=true;if(openBtn){mark(openBtn,false);openBtn.focus();openBtn=null}};$('mx').addEventListener('click',closeM);
 $('modal').addEventListener('click',e=>{if(e.target===$('modal'))closeM()});
 addEventListener('keydown',e=>{if(e.key==='Escape'){closeM();$('inp').classList.remove('open')}});
 $('openInp').addEventListener('click',()=>{$('inp').classList.add('open');$('y').focus()});

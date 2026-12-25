@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-Hant-TW"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>百寶配方・投資組合試算</title>
+<title>聚寶盆・投資組合試算</title>
 <meta name="robots" content="noindex,nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap" rel="stylesheet">
@@ -127,6 +127,12 @@ td small{color:var(--ink2);font-size:12.5px;margin-left:4px}
  .mixwrap{grid-template-columns:minmax(0,1fr);gap:6px}.keys{grid-template-columns:repeat(4,minmax(0,1fr))}
  .btns{grid-template-columns:1fr 1fr}
 }
+.btn{position:relative;height:auto;min-height:40px;padding:4px 18px 4px 8px;line-height:1.3}
+.btn .mk{color:var(--zhu);font-size:.85em;white-space:nowrap}
+.btn .dot{position:absolute;top:6px;right:7px;width:8px;height:8px;border-radius:50%;background:var(--zhu)}
+.btn.seen .dot{display:none}
+@media(prefers-reduced-motion:no-preference){.btn .dot{animation:blink 1.6s ease-in-out infinite}}
+@keyframes blink{50%{opacity:.15}}
 @media(prefers-reduced-motion:no-preference){.bar i,.track i{transition:width .5s}}
 </style></head><body>
 <svg class="mtn" viewBox="0 0 1200 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
@@ -136,14 +142,14 @@ td small{color:var(--ink2);font-size:12.5px;margin-left:4px}
 </svg>
 
 <section id="gate" class="gate"><div class="paper">
- <h1>百寶配方</h1><p>投資組合試算・歷史回測，不是投資建議</p>
+ <h1>聚寶盆</h1><p>投資組合試算・歷史回測，不是投資建議</p>
  <form id="gateForm"><label for="code" class="small">請輸入邀請碼</label><input id="code" type="text" inputmode="numeric" autocomplete="off" required><button type="submit">進入</button></form>
  <p id="gateMsg" class="err" role="alert"></p>
 </div></section>
 
 <div id="app" class="scroll" hidden><div class="paper">
  <header class="head">
-  <h1>百寶配方</h1><span class="chop" aria-hidden="true">錦囊<br>妙計</span>
+  <h1>聚寶盆</h1><span class="chop" aria-hidden="true">錦囊<br>妙計</span>
   <span class="sp"></span>
   <span class="disc">歷史回測，不是投資建議</span>
  </header>
@@ -188,7 +194,7 @@ td small{color:var(--ink2);font-size:12.5px;margin-left:4px}
    </div>
   </div></section>
 
-  <div class="btns"><button type="button" class="btn" data-m="mCut">萬一以後沒這麼好賺</button><button type="button" class="btn" data-m="mLong">拉長到 2004 年來看</button><button type="button" class="btn" data-m="mRisk">風險說明</button><button type="button" class="btn" data-m="mMethod">資料與算法</button></div>
+  <div class="btns"><button type="button" class="btn" data-m="mCut" aria-expanded="false">萬一以後沒這麼好賺<span class="mk"> ▸ 點開</span><i class="dot" aria-hidden="true"></i></button><button type="button" class="btn" data-m="mLong" aria-expanded="false">拉長到 2004 年來看<span class="mk"> ▸ 點開</span><i class="dot" aria-hidden="true"></i></button><button type="button" class="btn" data-m="mRisk" aria-expanded="false">風險說明<span class="mk"> ▸ 點開</span><i class="dot" aria-hidden="true"></i></button><button type="button" class="btn" data-m="mMethod" aria-expanded="false">資料與算法<span class="mk"> ▸ 點開</span><i class="dot" aria-hidden="true"></i></button></div>
  </div>
 </div></div>
 
