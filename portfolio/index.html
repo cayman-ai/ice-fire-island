@@ -1,114 +1,193 @@
 <!DOCTYPE html>
-<html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>百寶配方・投資組合試算</title>
 <meta name="robots" content="noindex,nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark}:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{--paper:#f3e7c9;--paper2:#ead9b0;--ink:#2a1c10;--ink2:#5b4630;--zhu:#b3261e;--gold:#9a7434;--wood:#5a3a1e;--night:#13241f}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
-body{margin:0;overflow-x:clip}
-input,select,button{font:inherit;font-size:16px}
-button{cursor:pointer;min-height:44px}
-:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-table{border-collapse:collapse;width:100%}
-.num{text-align:right;font-variant-numeric:tabular-nums}
-.mix small{display:block;font-size:13px;opacity:.7}
-.bar{display:inline-block;width:48px;height:8px;margin-right:8px;vertical-align:middle;background:color-mix(in srgb,currentColor 15%,transparent)}.bar i{display:block;height:100%;background:var(--acc)}
-.cuts .row{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3em;gap:10px;align-items:center;margin:6px 0}
-.cuts .track{height:10px;background:color-mix(in srgb,currentColor 12%,transparent)}.cuts .track i{display:block;height:100%;background:var(--acc)}
-.cuts b{text-align:right;font-variant-numeric:tabular-nums}
-.small{font-size:14px;opacity:.85}
-.err{color:#d0021b;min-height:0;margin:6px 0}
-.risk{padding-left:1.2em}.risk li{margin:4px 0}
-.method{margin-top:12px;font-size:14px}.method summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
-@media(prefers-reduced-motion:no-preference){.pbar i,#probBar{transition:width .5s}}
-
-:root{--night:#0f2a24;--night2:#163a31;--paper:light-dark(#f4ecd6,#1c1a15);--ink:light-dark(#2b1d12,#efe4c8);--line:light-dark(#c9b78f,#4a4232);--acc:#b5281d;--moon:#f3e9c6}
-body{background:linear-gradient(var(--night),var(--night2));color:var(--ink);font:16px/1.7 "Noto Serif TC",serif;min-height:100vh}
-.hero{position:relative;color:var(--moon);padding:22px 16px 8px;max-width:1080px;margin:0 auto}
-.hero h1{font:900 clamp(32px,6vw,52px)/1.05 "Noto Serif TC",serif;margin:0;letter-spacing:4px}
-.hero p{margin:6px 0 0;color:#cfe3d6}
-.bamboo{position:fixed;left:0;right:0;bottom:0;width:100%;height:42vh;z-index:0;pointer-events:none}
-.scroll{position:relative;z-index:1;max-width:1080px;margin:10px auto 40px;padding:0 12px}
-.paper{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:18px;box-shadow:0 10px 30px rgba(0,0,0,.35);border-top:10px solid #6b4a2b;border-bottom:10px solid #6b4a2b}
-.disc{display:inline-block;border:2px solid var(--acc);color:var(--acc);padding:2px 10px;font-weight:700;margin:0 0 12px}
-.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px 14px;align-items:end}
-.form label span,.gate label span{display:block;font-size:14px;font-weight:700;margin-bottom:2px}
-input,select{width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:4px;background:light-dark(#fffaf0,#14130f);color:var(--ink)}
-button{background:var(--acc);color:#fff7e6;border:0;border-radius:4px;font-weight:700;letter-spacing:2px;padding:0 22px;font-family:"Noto Serif TC",serif}
-.res{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:22px;margin-top:16px;border-top:1px dashed var(--line);padding-top:16px}
-@media(max-width:720px){.res{grid-template-columns:minmax(0,1fr)}}
-.seal{width:min(220px,60vw);aspect-ratio:1;border:6px double var(--acc);border-radius:50%;display:grid;place-content:center;text-align:center;color:var(--acc);margin:0 auto;transform:rotate(-4deg)}
-.seal .lab{font-weight:700;letter-spacing:6px}.big{font:900 clamp(56px,12vw,80px)/1 "Noto Serif TC",serif}
-[data-v=lo] .seal{color:light-dark(#6b5a44,#a8977a);border-color:currentColor}
-#verdict{text-align:center;font-weight:700;font-size:19px;margin:12px 0 2px}
-.pbar{height:8px;background:color-mix(in srgb,var(--ink) 12%,transparent);margin:8px 0}.pbar i{display:block;height:100%;background:var(--acc)}
-h3{font-size:18px;margin:16px 0 6px;color:light-dark(#6b4a2b,#d9b77a)}
-h3::before{content:"◆ ";color:var(--acc);font-size:12px;vertical-align:middle}
-.mix th{text-align:left;font-size:14px;border-bottom:2px solid var(--line);padding:6px 4px}.mix td{border-bottom:1px dashed var(--line);padding:8px 4px}.mix .code{font-weight:900}
-.keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0;text-align:center}@media(max-width:480px){.keys{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.keys div{border:1px solid var(--line);border-radius:4px;padding:6px}.keys span{font-size:13px;display:block}.keys b{font-size:22px}
-.nf{border:2px solid var(--acc);padding:8px 10px;font-weight:700;border-radius:4px}
-.lp b{color:var(--acc);font-size:22px}
-.gate{position:relative;z-index:1;max-width:420px;margin:14vh auto;background:var(--paper);color:var(--ink);padding:22px;border-radius:6px;border-top:10px solid #6b4a2b;border-bottom:10px solid #6b4a2b}
-.gate h1{font:900 30px/1.2 "Noto Serif TC",serif;margin:0 0 6px;letter-spacing:3px}.gate form{display:grid;gap:10px;margin-top:10px}
-
+html,body{height:100%}
+body{margin:0;background:var(--night);color:var(--ink);font:15px/1.5 "LXGW WenKai TC","Noto Serif TC",serif;overflow-x:clip}
+input,select,button{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--zhu);outline-offset:2px}
+.mtn{position:fixed;inset:auto 0 0 0;width:100%;height:45vh;z-index:0;pointer-events:none}
+.scroll{position:relative;z-index:1;margin:12px auto;max-width:1320px;padding:0 26px}
+.paper{position:relative;background:radial-gradient(circle at 20% 10%,#f8eed6,transparent 60%),radial-gradient(circle at 90% 90%,var(--paper2),transparent 55%),var(--paper);border-radius:4px;box-shadow:0 12px 40px rgba(0,0,0,.5);padding:14px 22px}
+.paper::before,.paper::after{content:"";position:absolute;top:-8px;bottom:-8px;width:20px;border-radius:10px;background:linear-gradient(90deg,#3d2612,#8a5a2f 45%,#3d2612)}
+.paper::before{left:-22px}.paper::after{right:-22px}
+.head{display:flex;gap:16px;align-items:center;border-bottom:2px solid var(--ink);padding-bottom:8px;margin-bottom:10px}
+.head h1{margin:0;font-size:40px;line-height:1;font-weight:700;letter-spacing:6px;white-space:nowrap}
+.head .what{margin:0;font-size:15px;color:var(--ink2)}
+.head .what b{color:var(--ink)}
+.disc{flex:none;border:2px solid var(--zhu);color:var(--zhu);padding:2px 8px;font-weight:700;font-size:14px;transform:rotate(-3deg)}
+.grid{display:grid;grid-template-columns:260px minmax(0,1fr) 300px;gap:18px}
+.col h2{font-size:17px;margin:0 0 6px;font-weight:700;display:flex;align-items:center;gap:8px}
+.col h2::before{content:"";flex:none;width:9px;height:9px;background:var(--zhu);transform:rotate(45deg)}
+.box{border:1px solid #c7b184;border-radius:3px;padding:10px;background:rgba(255,250,235,.45)}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px}
+.form label{display:block}
+.lab{display:flex;align-items:center;justify-content:space-between;gap:4px;font-size:13.5px;font-weight:700;margin-bottom:1px;min-height:24px}
+.q{width:24px;height:24px;border-radius:50%;border:1px solid var(--ink2);background:none;font-size:13px;line-height:1;padding:0;flex:none}
+.q[aria-expanded=true]{background:var(--zhu);border-color:var(--zhu);color:#fff}
+.form input,.form select{width:100%;height:38px;padding:4px 8px;border:1px solid #b79f6e;border-radius:3px;background:#fffaf0}
+.go{grid-column:1/-1;height:42px;border:0;border-radius:3px;background:var(--zhu);color:#fff7e6;font-weight:700;letter-spacing:8px;margin-top:2px}
+.hint{margin-top:8px;min-height:84px;font-size:13.5px;background:#fbf3df;border-left:3px solid var(--gold);padding:6px 8px;color:var(--ink2)}
+.hint b{color:var(--ink)}
+.err{color:var(--zhu);font-size:13.5px;margin:4px 0 0}
+.err:empty{display:none}
+.top{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center}
+.seal{width:150px;height:150px;border:5px double var(--zhu);border-radius:10px;color:var(--zhu);display:grid;place-content:center;text-align:center;transform:rotate(-4deg);background:rgba(179,38,30,.05)}
+.seal .t{font-size:15px;letter-spacing:6px;font-weight:700}.seal .p{font-size:56px;line-height:1;font-weight:700}
+html[data-v=lo] .seal{color:#7a6448;border-color:#7a6448}
+.say{font-size:19px;line-height:1.45;margin:0;font-weight:700}
+.say small{display:block;font-size:13.5px;font-weight:400;color:var(--ink2);margin-top:4px}
+.nf{border:2px solid var(--zhu);padding:6px 8px;font-weight:700;margin:8px 0 0;font-size:14px}
+table{border-collapse:collapse;width:100%;margin-top:10px}
+th{font-size:13px;text-align:left;border-bottom:2px solid var(--ink);padding:3px 4px;font-weight:700}
+td{border-bottom:1px dashed #b79f6e;padding:5px 4px;font-size:15px}
+td small{color:var(--ink2);font-size:12.5px;margin-left:4px}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.code{font-weight:700}
+.bar{display:inline-block;width:44px;height:7px;margin-right:6px;vertical-align:middle;background:#dccaa0}.bar i{display:block;height:100%;background:var(--zhu)}
+.keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px;text-align:center}
+.keys div{border:1px solid #c7b184;border-radius:3px;padding:4px 2px;background:rgba(255,250,235,.5)}
+.keys span{display:block;font-size:12.5px;color:var(--ink2)}.keys b{font-size:21px}
+.dist{font-size:14px;margin:8px 0 0}
+.dist b{color:var(--zhu)}
+.side .box+.box{margin-top:10px}
+.side p{margin:4px 0;font-size:14px}
+.cuts .row{display:grid;grid-template-columns:minmax(0,1fr) 64px 40px;gap:6px;align-items:center;font-size:13.5px;margin:3px 0}
+.track{height:8px;background:#dccaa0}.track i{display:block;height:100%;background:var(--zhu)}
+.cuts b{text-align:right}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.btn{height:40px;border:1px solid var(--ink);background:rgba(255,250,235,.4);border-radius:3px;font-weight:700}
+.small{font-size:13px;color:var(--ink2)}
+.busy{font-size:13px;color:var(--ink2);margin:4px 0 0}
+.mbar,.mbtns,.closeInp{display:none}
+.modal{position:fixed;inset:0;z-index:10;background:rgba(10,18,15,.65);display:grid;place-items:center;padding:16px}
+.sheet{position:relative;background:var(--paper);max-width:620px;width:100%;max-height:88vh;overflow:auto;border-radius:4px;padding:16px 18px;border-top:12px solid var(--wood);border-bottom:12px solid var(--wood)}
+.sheet h3{margin:0 40px 8px 0;font-size:20px}
+.sheet ul{padding-left:1.2em;margin:6px 0}.sheet li{margin:5px 0}.sheet p{margin:6px 0}
+.x{position:absolute;top:4px;right:6px;width:44px;height:44px;border:0;background:none;font-size:24px}
+.gate{position:relative;z-index:1;max-width:420px;margin:14vh auto;padding:0 26px}
+.gate .paper{padding:22px}
+.gate h1{margin:0 0 4px;font-size:34px;letter-spacing:6px}
+.gate p{margin:0 0 12px;color:var(--ink2)}
+.gate form{display:grid;gap:10px}
+.gate input{height:46px;padding:6px 10px;border:1px solid #b79f6e;border-radius:3px;background:#fffaf0;text-align:center;font-size:22px;letter-spacing:6px}
+.gate button{height:46px;border:0;border-radius:3px;background:var(--zhu);color:#fff7e6;font-weight:700;letter-spacing:8px}
+@media(min-width:1000px){body{display:flex;align-items:center;min-height:100vh}.scroll,.gate{width:100%}}
+@media(min-width:1000px) and (max-height:780px){.head h1{font-size:34px}.head .what{font-size:14px}.seal{width:128px;height:128px}.seal .p{font-size:46px}.hint{min-height:64px}td{padding:3px 4px}.paper{padding:10px 20px}.keys{margin-top:6px}}
+@media(max-width:999px) and (min-width:701px){.grid{grid-template-columns:250px minmax(0,1fr)}.side{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:10px}.side .box+.box{margin-top:0}.btns{grid-column:1/-1}}
+@media(max-width:700px){
+ .scroll{padding:0 14px;margin:8px auto}.paper{padding:10px 12px}.paper::before{left:-14px;width:12px}.paper::after{right:-14px;width:12px}
+ .head{flex-wrap:wrap;gap:4px 10px;padding-bottom:6px;margin-bottom:8px}.head h1{font-size:30px;letter-spacing:4px}.head .what{font-size:13px;order:3;flex-basis:100%}
+ .grid{grid-template-columns:minmax(0,1fr);gap:8px}
+ .mbar{display:flex;gap:8px;align-items:center;font-size:14px;border:1px solid #c7b184;padding:6px 8px;border-radius:3px;background:rgba(255,250,235,.5);margin-bottom:8px}
+ .mbar span{flex:1}.mbar button{height:40px;border:0;background:var(--zhu);color:#fff;border-radius:3px;padding:0 14px;font-weight:700}
+ .inp{display:none}.inp.open{display:block;position:fixed;inset:0;z-index:9;background:rgba(10,18,15,.65);padding:16px;overflow:auto}
+ .inp.open .box{background:var(--paper)}
+ .closeInp{display:block;width:100%;height:42px;margin-top:8px;border:1px solid var(--ink);background:none;border-radius:3px;font-weight:700}
+ .side{display:none}
+ .mbtns{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}.mbtns .btn{font-size:14px}
+ .col>h2{display:none}
+ .top{grid-template-columns:104px minmax(0,1fr);gap:10px}.seal{width:100px;height:100px;border-width:4px}.seal .p{font-size:34px}.seal .t{font-size:12px;letter-spacing:3px}
+ .say{font-size:15.5px}.say small{font-size:12.5px}
+ table{margin-top:6px}th{font-size:12px}td{padding:4px 3px;font-size:14px}td small{display:none}.bar{width:26px;margin-right:4px}
+ .keys{gap:5px;margin-top:6px}.keys b{font-size:17px}.keys span{font-size:11.5px}
+ .dist{font-size:13px;margin-top:6px}
+}
+@media(prefers-reduced-motion:no-preference){.bar i,.track i{transition:width .5s}}
 </style></head><body>
-<svg class="bamboo" viewBox="0 0 1200 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-<circle cx="980" cy="70" r="44" fill="#f3e9c6" opacity=".9"/>
-<g stroke="#2f6b4f" stroke-width="10" opacity=".55"><line x1="60" y1="300" x2="80" y2="0"/><line x1="130" y1="300" x2="120" y2="20"/><line x1="1100" y1="300" x2="1120" y2="10"/><line x1="1160" y1="300" x2="1150" y2="40"/></g>
-<g fill="#3f8a62" opacity=".6"><path d="M80 60q40-10 70 10q-40 0-70-10z"/><path d="M120 110q-40-12-70 6q40 2 70-6z"/><path d="M1120 70q-40-10-70 10q40 0 70-10z"/><path d="M1150 130q40-12 60 4q-34 4-60-4z"/></g>
-<g stroke="#1d4a36" stroke-width="2" opacity=".6"><line x1="75" y1="90" x2="85" y2="90"/><line x1="72" y1="170" x2="84" y2="170"/><line x1="1105" y1="120" x2="1118" y2="120"/></g>
-</svg><section id="gate" class="gate">
- <h1>百寶配方・投資組合試算</h1><p class="disc">歷史回測，不是投資建議</p>
- <form id="gateForm"><label><span>請輸入邀請碼</span><input id="code" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" required></label><button type="submit">進入</button></form>
+<svg class="mtn" viewBox="0 0 1200 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+ <circle cx="1010" cy="70" r="40" fill="#efe3bf" opacity=".85"/>
+ <path d="M0 300V200q80-70 160-40t150-60q90-60 180 20t160 30q80-50 170 10t150-20q80-40 230 40v120z" fill="#1d3a31" opacity=".9"/>
+ <path d="M0 300v-60q120-40 220-10t200-30q110-30 220 20t220-10q120-30 340 30v60z" fill="#284c40"/>
+</svg>
+
+<section id="gate" class="gate"><div class="paper">
+ <h1>百寶配方</h1><p>投資組合試算・歷史回測，不是投資建議</p>
+ <form id="gateForm"><label for="code" class="small">請輸入邀請碼</label><input id="code" type="text" inputmode="numeric" autocomplete="off" required><button type="submit">進入</button></form>
  <p id="gateMsg" class="err" role="alert"></p>
-</section>
-<div id="app" hidden>
-<header class="hero"><h1>百寶配方</h1><p>投資組合試算</p></header>
-<div class="scroll"><div class="paper">
- <p class="disc">歷史回測，不是投資建議</p>
- <form id="form" class="form">
- <label><span>目標年化報酬率（%）</span><input id="y" type="number" inputmode="decimal" step="0.5" min="0" max="50" value="10" required></label>
- <label><span>貝他值（對台股大盤）</span><input id="b" type="number" inputmode="decimal" step="0.05" min="0" max="1.5" value="0.7" required></label>
- <label><span>持有年數</span><input id="H" type="number" inputmode="numeric" step="1" min="1" max="15" value="5" required></label>
- <label><span id="amtL">投入金額（元）</span><input id="amt" type="text" inputmode="numeric" value="1000000" required></label>
- <label><span>投入方式</span><select id="mode"><option value="lump">單筆</option><option value="dca">每月定期定額</option></select></label>
- <label><span>最大跌幅上限</span><select id="dd"><option value="">不限</option><option value="10">10%</option><option value="15">15%</option><option value="20">20%</option><option value="25">25%</option><option value="30">30%</option></select></label>
- <button type="submit">試算</button>
-</form>
-<p id="err" class="err" role="alert"></p>
- <section id="out" class="res" aria-live="polite">
-  <div><div class="seal"><div class="lab">達成機率</div><div class="big" id="prob">—</div></div>
-   <p id="verdict"></p><div class="pbar"><i id="probBar"></i></div><p class="small" id="probWhat"></p><p id="busy" class="small" hidden>計算中…</p>
-   <h3>長期參考：2004 年起</h3><p class="lp">0050 同目標達成機率 <b id="lProb"></b></p><p id="lText" class="small"></p></div>
-  <div><p id="nf" class="nf" hidden></p><h3>建議配方</h3><table class="mix"><thead><tr><th>代號</th><th>名稱</th><th class="num">比例</th><th class="num" id="mixHead">金額</th></tr></thead><tbody id="mix"></tbody></table><div class="keys">
- <div><span>貝他值</span><b id="kBeta"></b></div>
- <div><span>歷史年化</span><b id="kCagr"></b></div>
- <div><span>最慘跌幅</span><b id="kMdd"></b></div>
- <div><span>投入總額</span><b id="kInv"></b></div>
-</div>
-<p class="dist">期末金額：一般情況約 <b id="kP50"></b>；運氣差（10 次裡最差 1 次）<b id="kP10"></b>；運氣好 <b id="kP90"></b>。</p><h3>如果未來沒那麼好</h3><div id="cuts" class="cuts"></div><p id="roll" class="small"></p></div>
- </section>
- <h3>風險說明</h3><ul class="risk">
- <li>2018～2026 剛好是台股大多頭（0050 這段年化約 21.5%），機率可能偏高。</li>
- <li id="crash"></li>
- <li>沒算手續費、證交稅、二代健保；ETF 的內扣費用已含在價格裡。</li>
- <li>假設每月再平衡回原比例，實際操作頻率不同，結果也會不同。</li>
- <li>只用 ETF。個股會因為「事後挑選」讓結果看起來太好，所以不放。</li>
- <li>美股、黃金這段漲很多，未來不一定；債券 ETF 這段報酬接近 0，所以很少被選。</li>
-</ul>
-<details class="method"><summary>資料與算法</summary>
- <p>價格與配息全部來自官方：證交所每月收盤價、除權息計算結果表、減資與分割資料；櫃買中心債券 ETF 日成交與除權息資料。配息全部再投入。</p>
- <p>貝他值：組合月報酬對 0050 月報酬（0050 當台股大盤代表）。組合：9 檔 ETF，每檔 10% 一格全部試過，挑貝他接近、達成機率最高的一組；機率差不到 1% 時，選貝他最接近、分散最多、跌幅最小的。</p>
- <p>達成機率：把 2018～2026 每 12 個月切成一塊，隨機抽出持有年數那麼多塊接起來，重抽 1 萬次，看年化達標的比例。定期定額是每月月初投入，看期末金額有沒有超過「每筆都剛好賺到目標年化」的金額。</p>
- <p>可選 ETF：0050、0056、00713、00646、00662、00635U、00679B、00687B、00720B（2018 年 3 月以前就上市的）。</p>
- <p id="meta"></p>
-</details>
-</div></div></div>
+</div></section>
+
+<div id="app" class="scroll" hidden><div class="paper">
+ <header class="head">
+  <h1>百寶配方</h1>
+  <p class="what"><b>簡單講：</b>你告訴它想賺多少、能忍多少起伏、要放多久，它就從 9 檔台股 ETF 幫你配一組比例，再翻 2018 年以來證交所、櫃買中心的官方紀錄，看看照這樣配，過去有幾成機會達標。</p>
+  <span class="disc">歷史回測，不是投資建議</span>
+ </header>
+ <div class="mbar"><span id="sum"></span><button type="button" id="openInp">修改條件</button></div>
+ <div class="grid">
+  <aside class="col inp" id="inp"><div class="box">
+   <h2>錦囊：你的條件</h2>
+   <form id="form" class="form">
+    <label><span class="lab">目標年化報酬率 %<button type="button" class="q" data-h="y" aria-expanded="false" aria-label="目標年化報酬率說明">?</button></span><input id="y" type="number" inputmode="decimal" step="0.5" min="0" max="50" value="10" required></label>
+    <label><span class="lab">貝他值<button type="button" class="q" data-h="b" aria-expanded="false" aria-label="貝他值說明">?</button></span><input id="b" type="number" inputmode="decimal" step="0.05" min="0" max="1.5" value="0.7" required></label>
+    <label><span class="lab">持有年數<button type="button" class="q" data-h="H" aria-expanded="false" aria-label="持有年數說明">?</button></span><input id="H" type="number" inputmode="numeric" step="1" min="1" max="15" value="5" required></label>
+    <label><span class="lab">最大跌幅上限<button type="button" class="q" data-h="dd" aria-expanded="false" aria-label="最大跌幅上限說明">?</button></span><select id="dd"><option value="">不限</option><option value="10">10%</option><option value="15">15%</option><option value="20">20%</option><option value="25">25%</option><option value="30">30%</option></select></label>
+    <label><span class="lab">投入方式<button type="button" class="q" data-h="mode" aria-expanded="false" aria-label="投入方式說明">?</button></span><select id="mode"><option value="lump">單筆</option><option value="dca">每月定期定額</option></select></label>
+    <label><span class="lab" id="amtL">投入金額（元）</span><input id="amt" type="text" inputmode="numeric" value="1000000" required></label>
+    <button type="submit" class="go">試算</button>
+   </form>
+   <p id="err" class="err" role="alert"></p>
+   <div class="hint" id="hint" aria-live="polite"></div>
+   <button type="button" class="closeInp" id="closeInp">收起</button>
+  </div></aside>
+
+  <main class="col" id="out" aria-live="polite">
+   <h2>配方：建議比例</h2>
+   <div class="top">
+    <div class="seal"><span class="t">達成機率</span><span class="p" id="prob">—</span></div>
+    <p class="say"><span id="say"></span><small id="sayHow"></small></p>
+   </div>
+   <p id="nf" class="nf" hidden></p>
+   <p id="busy" class="busy" hidden>計算中…</p>
+   <table><thead><tr><th>代號</th><th>名稱</th><th class="num">比例</th><th class="num" id="mixHead">金額</th></tr></thead><tbody id="mix"></tbody></table>
+   <div class="keys">
+    <div><span>貝他值</span><b id="kBeta"></b></div>
+    <div><span>2018 年來年化</span><b id="kCagr"></b></div>
+    <div><span>最慘跌過</span><b id="kMdd"></b></div>
+    <div><span>投入總額</span><b id="kInv"></b></div>
+   </div>
+   <p class="dist" id="dist"></p>
+   <div class="mbtns"><button type="button" class="btn" data-m="mCut">沒這麼好賺時</button><button type="button" class="btn" data-m="mLong">長期參考</button><button type="button" class="btn" data-m="mRisk">風險說明</button></div>
+  </main>
+
+  <aside class="col side">
+   <div class="box" id="cutBox"><h2>萬一以後沒這麼好賺</h2><div id="cuts" class="cuts"></div><p class="small" id="cutHow"></p></div>
+   <div class="box" id="longBox"><h2>拉長到 2004 年來看</h2><p id="lText"></p></div>
+   <div class="btns"><button type="button" class="btn" data-m="mRisk">風險說明</button><button type="button" class="btn" data-m="mMethod">資料與算法</button></div>
+  </aside>
+ </div>
+</div></div>
+
+<div class="modal" id="modal" hidden><div class="sheet" role="dialog" aria-modal="true" aria-label="說明"><button type="button" class="x" id="mx" aria-label="關閉">×</button><div id="mBody"></div></div></div>
+
+<template id="mRisk"><h3>風險說明</h3><ul>
+ <li>2018～2026 剛好碰上台股大多頭（0050 這段一年平均賺約 21.5%），所以算出來的機率可能有點樂觀。</li>
+ <li data-f="crash"></li>
+ <li>手續費、證交稅、二代健保都還沒扣；ETF 自己的管理費倒是已經算在價格裡了。</li>
+ <li>這裡假設每個月都把比例調回原樣，你實際上多久調一次，結果就會有點不一樣。</li>
+ <li>只放 ETF。個股是「事後諸葛」挑的話會看起來超漂亮，那不公平，所以不放。</li>
+ <li>美股、黃金這幾年漲很兇，以後不見得；債券 ETF 這幾年幾乎沒賺，所以很少被挑到。</li>
+ <li>歷史回測，不是投資建議。</li>
+</ul></template>
+<template id="mMethod"><h3>資料與算法</h3>
+ <p><b>資料：</b>證交所每月收盤價、除權息計算結果表、分割資料；櫃買中心債券 ETF 收盤與除權息資料。配息全部再投入，每週五自動更新。</p>
+ <p><b>可選 ETF：</b>0050、0056、00713、00646、00662、00635U、00679B、00687B、00720B（2018 年 3 月以前就上市的 9 檔）。</p>
+ <p><b>怎麼配：</b>每檔以 10% 為一格，把所有組合都試一遍，留下貝他接近你填的、跌幅沒超過上限的，再挑達成機率最高的。機率差不到 1% 時，選貝他最接近、分散在最多種資產、跌幅最小的。</p>
+ <p><b>達成機率：</b>把 2018～2026 每 12 個月切成一段，隨機抽出「持有年數」那麼多段接起來，當成一種可能的未來，重抽 1 萬次，看有幾次年化達到目標。定期定額是每月月初投入，看最後的錢有沒有超過「每筆都剛好賺到目標」的金額。</p>
+ <p><b>貝他值：</b>組合每月漲跌對 0050 每月漲跌的比例（0050 代表台股大盤）。</p>
+ <p class="small" data-f="meta"></p>
+</template>
+<template id="mCut"><h3>萬一以後沒這麼好賺</h3><div class="cuts" data-f="cuts"></div><p class="small" data-f="cutHow"></p></template>
+<template id="mLong"><h3>拉長到 2004 年來看</h3><p data-f="lText"></p></template>
+
 <script src="data.js"></script>
 <script src="engine.js"></script>
-<script src="ui.js"></script>
-
+<script src="app.js"></script>
 </body></html>
