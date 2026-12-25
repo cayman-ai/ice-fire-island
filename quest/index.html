@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-Hant-TW"><head><meta charset="utf-8">
-<title>闖關知識王</title>
+<title>練武功</title>
 <meta name="claude:search" content="Four 3D road games in Traditional Chinese on one template: unit conversion, English vocabulary, chemical elements and four-character idioms. The player picks a boy or girl and a skateboard, bicycle, running shoes or car, then steers between three lanes to the sign with the right answer while animals wander up the road and people cheer from the pavement. Banana peels, speed pads and shield rings lie on the road. Ten stages per level, with a cheat sheet and endless mode. An endless-runner style quiz game with low-poly scenery.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
@@ -91,7 +91,7 @@ h1,h2,h3,p{margin:0}
 #menu>*{flex:none}#menu>:first-child{margin-top:auto}#menu>:last-child{margin-bottom:auto}#start{position:sticky;bottom:6px;z-index:2}
 #menu h1{font-size:clamp(32px,4.6vw,46px);line-height:1.05;font-weight:900;color:var(--green)}
 #menu h3{font-size:15px;font-weight:900;margin-bottom:5px;display:flex;justify-content:space-between;gap:8px}#menu h3 small{font-size:13px;font-weight:700;color:var(--mute)}
-.hd{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}#who{display:flex;gap:6px}#who .pick{width:64px}#veh{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#veh .pick{display:grid;place-items:center;line-height:1.25;font-size:15px}#veh svg{width:32px;height:28px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.hd{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}#brand{font-size:15px;font-weight:900;line-height:1.1;letter-spacing:.12em;margin-bottom:2px}#who{display:flex;gap:6px}#who .pick{width:64px}#veh{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#veh .pick{display:grid;place-items:center;line-height:1.25;font-size:15px}#veh svg{width:32px;height:28px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .pick{border:3px solid #b9cbc3;border-radius:12px;background:#fff;font-weight:900;min-height:46px;padding:4px 6px}
 .pick.on{border-color:var(--ink);background:var(--sun)}
 #boards{display:grid;grid-template-columns:repeat(8,1fr);gap:5px}
@@ -119,7 +119,7 @@ h1,h2,h3,p{margin:0}
 </style>
 <div id="menu">
  <nav id="nav" aria-label="四個遊戲頁面"></nav>
- <div class="hd"><h1 id="ttl">單位換算王</h1><div id="who"><button class="pick" data-c="boy">男孩</button><button class="pick" data-c="girl">女孩</button></div></div>
+ <div class="hd"><div><p id="brand">練武功</p><h1 id="ttl">單位換算王</h1></div><div id="who"><button class="pick" data-c="boy">男孩</button><button class="pick" data-c="girl">女孩</button></div></div>
  <div id="veh"></div>
  <div><h3><span id="bName"></span><small id="bNext"></small></h3><div id="boards"></div></div>
  <div id="mode"></div>
@@ -629,7 +629,7 @@ $('bM').onclick=()=>{S.mute=!S.mute;save();A.init();A.mute();muteIcon();$('bM').
 
 function setLv(){LV=SCN.map((s,i)=>({...s,...GM.tracks[trk()].lv[i]}))}
 function setGame(id){if(!GAMES[id])id='units';if(GM===GAMES[id])return;S.gm=id;GM=GAMES[id];if(id=='words')vload();NW=GM.N;LANE=NW==4?2.45:3.1;gate.s.forEach(s=>s.visible=false);gate.s=gate.sets[NW];selLv=0;setLv();selLv=Math.min(PG().open,NL)-1;
- document.documentElement.style.setProperty('--green',GM.col);document.title=GM.nm;$('opts').innerHTML='<span></span>'.repeat(NW);$('opts').style.gridTemplateColumns=`repeat(${NW},1fr)`;save();toMenu()}
+ document.documentElement.style.setProperty('--green',GM.col);document.title=GM.nm+'｜練武功';$('opts').innerHTML='<span></span>'.repeat(NW);$('opts').style.gridTemplateColumns=`repeat(${NW},1fr)`;save();toMenu()}
 addEventListener('hashchange',()=>setGame(location.hash.slice(1)));
 function menu(){$('ttl').textContent=GM.nm;$('nav').innerHTML=Object.entries(GAMES).map(([k,v])=>`<a href="#${k}" class="${k==S.gm?'on':''}" style="--c:${v.col}">${v.tab}</a>`).join('');$('nav').querySelectorAll('a').forEach(a=>a.onclick=()=>setGame(a.hash.slice(1)));
  document.querySelectorAll('#who button').forEach(b=>{b.classList.toggle('on',b.dataset.c==S.ch);b.onclick=()=>{S.ch=b.dataset.c;save();makeRider(S.ch);menu()}});
