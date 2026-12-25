@@ -15,13 +15,14 @@ button{cursor:pointer}
 :focus-visible{outline:3px solid var(--zhu);outline-offset:2px}
 .mtn{position:fixed;inset:auto 0 0 0;width:100%;height:45vh;z-index:0;pointer-events:none}
 .scroll{position:relative;z-index:1;margin:12px auto;max-width:1320px;padding:0 26px}
-.paper{position:relative;background:radial-gradient(circle at 20% 10%,#f8eed6,transparent 60%),radial-gradient(circle at 90% 90%,var(--paper2),transparent 55%),var(--paper);border-radius:4px;box-shadow:0 12px 40px rgba(0,0,0,.5);padding:14px 22px}
+.paper{position:relative;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='80'%3E%3Cpath d='M20 50q-12 0-12-10t12-10q2-12 16-12t16 12q12-2 14 8' fill='none' stroke='%239a7434' stroke-width='1.2' opacity='.18'/%3E%3Cpath d='M80 70q-8 0-8-7t8-7q2-8 11-8t11 8q8-1 9 6' fill='none' stroke='%239a7434' stroke-width='1' opacity='.14'/%3E%3C/svg%3E"),radial-gradient(circle at 20% 10%,#f8eed6,transparent 60%),radial-gradient(circle at 90% 90%,var(--paper2),transparent 55%),var(--paper);border-radius:4px;box-shadow:0 12px 40px rgba(0,0,0,.5);padding:14px 22px}
 .paper::before,.paper::after{content:"";position:absolute;top:-8px;bottom:-8px;width:20px;border-radius:10px;background:linear-gradient(90deg,#3d2612,#8a5a2f 45%,#3d2612)}
 .paper::before{left:-22px}.paper::after{right:-22px}
 .head{display:flex;gap:16px;align-items:center;border-bottom:2px solid var(--ink);padding-bottom:8px;margin-bottom:10px}
-.head h1{margin:0;font-size:40px;line-height:1;font-weight:700;letter-spacing:6px;white-space:nowrap}
+.head h1{flex:none;margin:0;text-shadow:1px 1px 0 rgba(0,0,0,.08);font-size:40px;line-height:1;font-weight:700;letter-spacing:6px;white-space:nowrap}
 .head .what{margin:0;font-size:15px;color:var(--ink2)}
 .head .what b{color:var(--ink)}
+.chop{flex:none;background:var(--zhu);color:#f7e6c4;font-size:13px;line-height:1.15;padding:4px 5px;border-radius:3px;font-weight:700;text-align:center;transform:rotate(4deg)}
 .disc{flex:none;border:2px solid var(--zhu);color:var(--zhu);padding:2px 8px;font-weight:700;font-size:14px;transform:rotate(-3deg)}
 .grid{display:grid;grid-template-columns:260px minmax(0,1fr) 300px;gap:18px}
 .col h2{font-size:17px;margin:0 0 6px;font-weight:700;display:flex;align-items:center;gap:8px}
@@ -116,7 +117,7 @@ td small{color:var(--ink2);font-size:12.5px;margin-left:4px}
 
 <div id="app" class="scroll" hidden><div class="paper">
  <header class="head">
-  <h1>百寶配方</h1>
+  <h1>百寶配方</h1><span class="chop" aria-hidden="true">錦囊<br>妙計</span>
   <p class="what"><b>簡單講：</b>你告訴它想賺多少、能忍多少起伏、要放多久，它就從 9 檔台股 ETF 幫你配一組比例，再翻 2018 年以來證交所、櫃買中心的官方紀錄，看看照這樣配，過去有幾成機會達標。</p>
   <span class="disc">歷史回測，不是投資建議</span>
  </header>
@@ -125,7 +126,7 @@ td small{color:var(--ink2);font-size:12.5px;margin-left:4px}
   <aside class="col inp" id="inp"><div class="box">
    <h2>錦囊：你的條件</h2>
    <form id="form" class="form">
-    <label><span class="lab">目標年化報酬率 %<button type="button" class="q" data-h="y" aria-expanded="false" aria-label="目標年化報酬率說明">?</button></span><input id="y" type="number" inputmode="decimal" step="0.5" min="0" max="50" value="10" required></label>
+    <label><span class="lab">目標年化報酬 %<button type="button" class="q" data-h="y" aria-expanded="false" aria-label="目標年化報酬率說明">?</button></span><input id="y" type="number" inputmode="decimal" step="0.5" min="0" max="50" value="10" required></label>
     <label><span class="lab">貝他值<button type="button" class="q" data-h="b" aria-expanded="false" aria-label="貝他值說明">?</button></span><input id="b" type="number" inputmode="decimal" step="0.05" min="0" max="1.5" value="0.7" required></label>
     <label><span class="lab">持有年數<button type="button" class="q" data-h="H" aria-expanded="false" aria-label="持有年數說明">?</button></span><input id="H" type="number" inputmode="numeric" step="1" min="1" max="15" value="5" required></label>
     <label><span class="lab">最大跌幅上限<button type="button" class="q" data-h="dd" aria-expanded="false" aria-label="最大跌幅上限說明">?</button></span><select id="dd"><option value="">不限</option><option value="10">10%</option><option value="15">15%</option><option value="20">20%</option><option value="25">25%</option><option value="30">30%</option></select></label>
