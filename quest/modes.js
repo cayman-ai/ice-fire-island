@@ -84,7 +84,7 @@ const ULV=[
  {n:'客棧老街',s:'台斤、兩、打、坪、英制',p:[...U.pool.tw,...U.pool.en]},
  {n:'天宮雲路',s:'全部單位大混合',cats:Object.keys(U.pool),max:.2},
 ];
-GAMES.units={nm:'單位換算王',tab:'單位',col:'#07704f',N:3,U,cats:UC,catT:'選想練的單位，會越來越快',tracks:[{n:'基礎',lv:ULV},{n:'進階',lv:ULV.map(l=>({...l,hard:1,max:.15}))}], endless:k=>({cats:k=='all'?Object.keys(U.pool):[k],max:.15,hard:Math.random()<.5}),
+GAMES.units={nm:'單位換算',tab:'單位換算',col:'#07704f',N:3,U,cats:UC,catT:'選想練的單位，會越來越快',tracks:[{n:'基礎',lv:ULV},{n:'進階',lv:ULV.map(l=>({...l,hard:1,max:.15}))}], endless:k=>({cats:k=='all'?Object.keys(U.pool):[k],max:.15,hard:Math.random()<.5}),
  get(L,p){const q=U.get(L,p);q.tab=q.cat;return q},
  bill(L){const id=L.p?pick(L.p):pick(L.cats.flatMap(c=>U.pool[c])),m=U.rule(id).match(/^(.+? [=≈]) (.+)$/);return[m[1],m[2]]},
  tab0:L=>L.p?U.P[L.p[0]][3]:'len', tabs:()=>UC.slice(1),
@@ -95,7 +95,7 @@ GAMES.units={nm:'單位換算王',tab:'單位',col:'#07704f',N:3,U,cats:UC,catT:
 TR.forEach((t,i)=>t.all=all(i));const every=TR.flatMap(t=>t.all);
 const cs=z=>new Set([...z].filter(c=>!'的使、（）了'.includes(c)));
 const near=(a,b)=>{const x=cs(a.z),y=cs(b.z);let n=0;x.forEach(c=>y.has(c)&&n++);return n>=2||n&&n/Math.min(x.size,y.size)>=.5||a.w.slice(0,5).toLowerCase()==b.w.slice(0,5).toLowerCase()};
-GAMES.words={nm:'英文單字王',tab:'單字',col:'#6b3fa0',N:3,speak:1,catT:'選程度，會越來越快',cats:[['0','國中基礎'],['1','國中進階'],['2','高中'],['all','全部']],
+GAMES.words={nm:'英文單字',tab:'英文單字',col:'#6b3fa0',N:3,speak:1,catT:'選程度，會越來越快',cats:[['0','國中基礎'],['1','國中進階'],['2','高中'],['all','全部']],
  tracks:TR.map(t=>({n:t.n,lv:[...t.th.map(a=>({n:a.n,s:a.slice(0,3).map(x=>x.z).join('、')+'…',w:a})),{n:'總複習',s:t.n+' '+t.all.length+' 個單字',w:t.all}]})),
  endless:k=>({w:k=='all'?every:TR[k].all}),
  get(L,p){const x=draw(L.w),o=(()=>{const o=[];for(const y of shuf(x.th))if(y!==x&&!near(x,y)&&!o.some(e=>near(e,y))&&o.push(y)==2)break;return o})(),en=Math.random()<(p<.35?.7:.4),f=y=>opt([en?y.z:y.w],y.w),ans=f(x);
@@ -127,7 +127,7 @@ const FT=EFACTS.map(([q,a,w,why])=>({q,a:by(a),w:set(w),why}));
 LVE.slice(9)[0].ty=['ns','sn','nz','zn','f','c','cp'];
 const LVA=[['必考元素','前 20 號加鐵、銅、鋅、銀…',['ns','sn','nz','zn'],set('H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Fe Cu Zn Ag Au Hg Sn Pb Ba I')],['四大家族','週期表觀念與族的特性',['kn']],['週期與族','在哪一族？誰和它同族？',['pp','fa']],['氧化物類','氧氣、二氧化碳、氧化鐵…',['cp'],0,CPG],['酸鹼鹽類','硫酸、氫氧化鈉、碳酸鈣…',['cp'],0,CPS],['常考俗名','生石灰、小蘇打、大理石…',['cn']],['離子','鈉離子、硫酸根離子…',['io']],['化學反應','產生什麼？係數多少？',['rx']],['過渡稀土','21 號以後的元素和新元素',['ns','sn'],[...rg(21,30),...rg(39,48),...rg(57,118)]],['總複習','進階題全部混合',['cp','cn','io','kn','rx','pp','fa','en','ns','sn'],E]].map(([n,s,ty,e,c])=>({n,s,ty,e,c}));
 const EX={a0:{n:'化學式',ty:['cp']},a1:LVA[6],a3:LVA[2],a4:{n:'英文名稱',ty:['en']},a5:LVA[0],a6:LVA[5],a7:LVA[7],a8:LVA[1],a9:LVA[9],8:{n:'稀土與新元素',ty:['ns','sn'],e:rg(55,118)}};
-GAMES.elements={nm:'化學元素王',tab:'元素',col:'#0b6c80',N:3,catT:'選想練的內容，會越來越快',cats:[['9','基礎全部'],['a9','進階全部'],['4','生活應用'],['a5','必考元素'],['a8','觀念題'],['a3','週期與族'],['a0','化學式'],['a6','俗名'],['a1','離子'],['a7','化學反應'],['a4','英文名稱'],['8','55～118']],tracks:[{n:'基礎',lv:LVE},{n:'進階',lv:LVA}],
+GAMES.elements={nm:'化學元素',tab:'化學元素',col:'#0b6c80',N:3,catT:'選想練的內容，會越來越快',cats:[['9','基礎全部'],['a9','進階全部'],['4','生活應用'],['a5','必考元素'],['a8','觀念題'],['a3','週期與族'],['a0','化學式'],['a6','俗名'],['a1','離子'],['a7','化學反應'],['a4','英文名稱'],['8','55～118']],tracks:[{n:'基礎',lv:LVE},{n:'進階',lv:LVA}],
  endless:k=>EX[k]||LVE[k]||LVE[9],
  get(L){let t=pick(L.ty);
   if(t=='f'){const f=draw(FT),o=e=>opt([e.n,e.s],e.s),ans=o(f.a);return{q:f.q,long:1,ans,opts:shuf([ans,...f.w.map(o)]),full:info(f.a),why:f.why,tab:'fact'}}
@@ -160,7 +160,7 @@ const blank=(x,ks)=>x.c.map((c,i)=>ks.includes(i)?'□':c).join(''), ch=(c,v)=>(
 const fill=(x,b,q,tag)=>{const ans=ch(x.c[b.k],1);return{q,sub:x.d,tag,ans,opts:shuf([ans,...b.x.map(c=>ch(c,0))]),full:x.w,why:x.d,tab:x.t+'.'+x.i,tile:1}};
 const uniq=x=>new Set(x.c).size==4;
 const TY=[['0','補一個字'],['1','挑錯字'],['2','補兩個字']];
-GAMES.idioms={nm:'成語大王',tab:'成語',col:'#8c2f63',N:4,catT:'選程度和題型，會越來越快',cats:['國中','高中'].flatMap((n,t)=>[[t+'.a',n+'全部'],...TY.map(([k,m])=>[t+'.'+k,n==='國中'?'國中'+m.replace('個',''):'高中'+m.replace('個','')])]),
+GAMES.idioms={nm:'國語成語',tab:'國語成語',col:'#8c2f63',N:4,catT:'選程度和題型，會越來越快',cats:['國中','高中'].flatMap((n,t)=>[[t+'.a',n+'全部'],...TY.map(([k,m])=>[t+'.'+k,n==='國中'?'國中'+m.replace('個',''):'高中'+m.replace('個','')])]),
  tracks:TR.map(t=>({n:t.n,lv:[...t.th.map(a=>({n:a.n,s:a.slice(0,2).map(x=>x.w).join('、')+'…',w:a})),{n:'總複習',s:t.n+' '+t.all.length+' 個成語',w:t.all}]})),
  endless:k=>{const[t,y]=k.split('.');return{w:(TR[t]||TR[0]).all,ty:y=='a'||y==null?null:+y}},
  get(L,p){const x=draw(L.w);let y=L.ty??(p<.35?0:p<.65?R(0,1):R(0,2));if(y==1&&!uniq(x))y=0;if(y==2&&x.b.length<2)y=0;
