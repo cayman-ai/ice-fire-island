@@ -58,8 +58,8 @@ function render(r,inp,amt){const dca=inp.mode==='dca',yr=inp.H,t=pct(inp.y,1),ho
  $('dist').innerHTML=`抱滿 ${yr} 年，${wan(inv)} 大概會變成：普通情況 <b>${wan(r.dist.p50*amt)}</b>；手氣差一點 ${wan(r.dist.p10*amt)}（10 次裡最差那次）；手氣好 ${wan(r.dist.p90*amt)}。`;
  F.cuts=[{h:0,p:r.prob},...r.cuts].map(c=>`<div class="row"><span>${c.h?'每年少賺 '+pct(c.h):'跟過去一樣好'}</span><span class="track"><i style="width:${pct(c.p,1)}"></i></span><b>${pct(c.p)}</b></div>`).join('');
  F.cutHow=`換句話說：要是以後每年都比 2018～2026 少賺 2、4、6 個百分點，達成 ${t} 的機會就會掉成這樣。這幾年行情太好，看「少賺」那幾格比較保險。`+(r.roll?`另外，2018 年以來隨便挑一段 ${yr} 年（共 ${r.roll.n} 段），有 ${pct(r.roll.p)} 達標。`:'');
- F.lText=`2004 年以來（2008 金融海嘯也算進去）只有 0050 的資料夠完整，所以只能拿「只買 0050」來比比看：同樣抱 ${yr} 年、要年化 ${t}，機會是 <b class="lp">${pct(r.long.prob)}</b>`+
-  (r.long.roll?`；真的一段一段去數（共 ${r.long.roll.n} 段），有 ${pct(r.long.roll.p)} 達標。`:'。')+`可是同樣只買 0050、只看 2018 年以來，卻有 ${pct(r.mkt)}。中間的落差就是這幾年大多頭灌的水，上面的機率記得打個折。`;
+ F.lText=`${r.long.period.replace('-','/').replace('～','～').replace(/(\d{4})-(\d{2})/g,'$1/$2')}（2008 金融海嘯也算進去）只有 0050 的資料夠完整，所以只能拿「只買 0050」來比比看：同樣抱 ${yr} 年、要年化 ${t}，用上面同一套洗牌法估是 <b class="lp">${pct(r.long.prob)}</b>`+
+  (r.long.roll?`；不洗牌、照真實順序一段一段數（共 ${r.long.roll.n} 段），有 ${pct(r.long.roll.p)} 達標。`:'。')+`可是同樣只買 0050、只看 2018 年以來，卻有 ${pct(r.mkt)}。中間的落差就是這幾年大多頭灌的水，上面的機率記得打個折。`;
  F.crash=`要是碰上 2008 那種大崩盤，這個配方粗估可能跌掉 ${Math.round(-r.long.mdd*r.beta*100)}% 左右（貝他 ${r.beta.toFixed(2)} × 0050 當年最多跌 ${pct(-r.long.mdd)}）。這是推估，不是真的有資料。`;
  F.meta=`資料到 ${DATA.asOf}；共比較 ${r.n.toLocaleString()} 種配方${r.found?'，其中 '+r.nFeas+' 種符合條件':''}。`;
  $('cuts').innerHTML=F.cuts;$('cutHow').textContent=F.cutHow;$('lText').innerHTML=F.lText;
