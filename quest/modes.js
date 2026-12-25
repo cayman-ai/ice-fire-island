@@ -73,16 +73,16 @@ const U=(()=>{
 
 const UC=[['all','全部'],['len','長度'],['wt','重量'],['vol','容量'],['time','時間'],['area','面積'],['cub','體積'],['sp','速度'],['tw','生活'],['en','英制']];
 const ULV=[
- {n:'河濱公園',s:'公尺、公分、毫米',p:['mcm','mcm','cmmm','mmm','mdm','dmcm']},
- {n:'城市大街',s:'公里、公尺、公分',p:['kmm','kmm','kmm','kmcm']},
- {n:'夕陽海岸',s:'公秉、公升、分公升、毫升',p:['lml','lml','kll','ldl']},
- {n:'楓葉山路',s:'公噸、公斤、公克、毫克',p:['kgg','kgg','tkg','gmg']},
- {n:'熱鬧夜市',s:'年、月、星期、天、時、分、秒',p:['hm','ms','hm','ms','dh','wd','ym','hs']},
- {n:'稻香農場',s:'平方公里、公頃、公畝、平方公尺',p:U.pool.area},
- {n:'雪地小鎮',s:'立方公尺、立方公分、公升',p:U.pool.cub},
- {n:'荒漠公路',s:'時速、分速、秒速',p:U.pool.sp},
- {n:'紅磚老街',s:'台斤、兩、打、坪、英制',p:[...U.pool.tw,...U.pool.en]},
- {n:'星空天路',s:'全部單位大混合',cats:Object.keys(U.pool),max:.2},
+ {n:'柳堤古道',s:'公尺、公分、毫米',p:['mcm','mcm','cmmm','mmm','mdm','dmcm']},
+ {n:'京城大街',s:'公里、公尺、公分',p:['kmm','kmm','kmm','kmcm']},
+ {n:'東海漁村',s:'公秉、公升、分公升、毫升',p:['lml','lml','kll','ldl']},
+ {n:'楓林山道',s:'公噸、公斤、公克、毫克',p:['kgg','kgg','tkg','gmg']},
+ {n:'元宵燈市',s:'年、月、星期、天、時、分、秒',p:['hm','ms','hm','ms','dh','wd','ym','hs']},
+ {n:'江南稻鄉',s:'平方公里、公頃、公畝、平方公尺',p:U.pool.area},
+ {n:'雪山小鎮',s:'立方公尺、立方公分、公升',p:U.pool.cub},
+ {n:'大漠古道',s:'時速、分速、秒速',p:U.pool.sp},
+ {n:'客棧老街',s:'台斤、兩、打、坪、英制',p:[...U.pool.tw,...U.pool.en]},
+ {n:'天宮雲路',s:'全部單位大混合',cats:Object.keys(U.pool),max:.2},
 ];
 GAMES.units={nm:'單位換算王',tab:'單位',col:'#07704f',N:3,U,cats:UC,catT:'選想練的單位，會越來越快',tracks:[{n:'基礎',lv:ULV},{n:'進階',lv:ULV.map(l=>({...l,hard:1,max:.15}))}], endless:k=>({cats:k=='all'?Object.keys(U.pool):[k],max:.15,hard:Math.random()<.5}),
  get(L,p){const q=U.get(L,p);q.tab=q.cat;return q},
@@ -111,8 +111,12 @@ const CL=[['稀有氣體','He Ne Ar Kr Xe Rn'],['鹵素','F Cl Br I'],['鹼金�
 CL.push({n:'金屬',e:set('Fe Cu Ag Au Al Zn Mg Na Ca Pb'),no:set('O N C S P Cl He Ne I')},{n:'非金屬',e:set('O N C S P Cl I H'),no:set('Fe Cu Ag Au Al Zn Mg Na Ca')},{n:'常溫下的液體',e:set('Hg Br'),no:set('Fe O Cu N Al He Na C')});
 const LVE=[['生活常見','氫、氧、鐵、銅、金…',set('H He C N O Na Mg Al Cl Ca Fe Cu Ag Au Zn'),['ns','sn']],['前20號','1～20 號元素的符號',rg(1,20),['ns','sn']],['原子序','1～20 號元素排第幾',rg(1,20),['nz','zn']],['常見金屬','鈦、鉻、鎳、鎢、鉑…',set('Li Al Ti Cr Mn Fe Co Ni Cu Zn Ag Sn Ba W Pt Au Hg Pb U'),['ns','sn']],['生活應用','它用在哪裡？',0,['f']],['元素分類','稀有氣體、鹵素、鹼金屬…',0,['c']],['第四週期','19～36 號',rg(19,36),['ns','sn']],['第五週期','37～54 號',rg(37,54),['ns','sn']],['六七週期','55～103 號',rg(55,103),['ns','sn']],['總複習','全部 118 個元素',E,['ns','sn','nz','zn','f','c']]].map(([n,s,e,ty])=>({n,s,e,ty}));
 // 化合物、離子、英文名稱
-const CP='水 H₂O;二氧化碳 CO₂;一氧化碳 CO;食鹽（氯化鈉） NaCl;氨 NH₃;甲烷 CH₄;臭氧 O₃;雙氧水（過氧化氫） H₂O₂;鹽酸（氯化氫） HCl;硫酸 H₂SO₄;硝酸 HNO₃;醋酸 CH₃COOH;酒精（乙醇） C₂H₅OH;葡萄糖 C₆H₁₂O₆;小蘇打（碳酸氫鈉） NaHCO₃;蘇打（碳酸鈉） Na₂CO₃;碳酸鈣 CaCO₃;氧化鈣（生石灰） CaO;氫氧化鈣（熟石灰） Ca(OH)₂;氫氧化鈉 NaOH;氯化鈣 CaCl₂;氧化鎂 MgO;氧化鐵 Fe₂O₃;氧化鋁 Al₂O₃;氧化銅 CuO;硫酸銅 CuSO₄;二氧化硫 SO₂;二氧化矽 SiO₂;二氧化錳 MnO₂;硝酸銀 AgNO₃;氯化銀 AgCl;硫酸鋇 BaSO₄;碳酸 H₂CO₃;次氯酸鈉 NaClO;氯化鉀 KCl;丙烷 C₃H₈'.split(';').map(t=>{const i=t.lastIndexOf(' ');return{n:t.slice(0,i),s:t.slice(i+1)}});
-const IO='氫離子 H⁺;鈉離子 Na⁺;鉀離子 K⁺;銀離子 Ag⁺;鎂離子 Mg²⁺;鈣離子 Ca²⁺;鋇離子 Ba²⁺;鋅離子 Zn²⁺;銅離子 Cu²⁺;亞鐵離子 Fe²⁺;鐵離子 Fe³⁺;鋁離子 Al³⁺;氯離子 Cl⁻;氟離子 F⁻;碘離子 I⁻;溴離子 Br⁻;氧離子 O²⁻;硫離子 S²⁻;氫氧根離子 OH⁻;硝酸根離子 NO₃⁻;硫酸根離子 SO₄²⁻;碳酸根離子 CO₃²⁻;碳酸氫根離子 HCO₃⁻;銨根離子 NH₄⁺;醋酸根離子 CH₃COO⁻;磷酸根離子 PO₄³⁻'.split(';').map(t=>{const i=t.lastIndexOf(' ');return{n:t.slice(0,i),s:t.slice(i+1)}});
+const CP='氧氣 O₂;氫氣 H₂;氮氣 N₂;氯氣 Cl₂;水 H₂O;二氧化碳 CO₂;一氧化碳 CO;食鹽（氯化鈉） NaCl;氨 NH₃;甲烷 CH₄;臭氧 O₃;雙氧水（過氧化氫） H₂O₂;鹽酸（氯化氫） HCl;硫酸 H₂SO₄;硝酸 HNO₃;醋酸 CH₃COOH;酒精（乙醇） C₂H₅OH;葡萄糖 C₆H₁₂O₆;小蘇打（碳酸氫鈉） NaHCO₃;蘇打（碳酸鈉） Na₂CO₃;碳酸鈣 CaCO₃;氧化鈣（生石灰） CaO;氫氧化鈣（熟石灰） Ca(OH)₂;氫氧化鈉 NaOH;氯化鈣 CaCl₂;氧化鎂 MgO;氧化鐵 Fe₂O₃;氧化鋁 Al₂O₃;氧化銅 CuO;硫酸銅 CuSO₄;二氧化硫 SO₂;二氧化矽 SiO₂;二氧化錳 MnO₂;硝酸銀 AgNO₃;氯化銀 AgCl;硫酸鋇 BaSO₄;碳酸 H₂CO₃;次氯酸鈉 NaClO;氯化鉀 KCl;丙烷 C₃H₈;亞硫酸 H₂SO₃;氫氧化鉀 KOH;硫酸鈣（石膏主成分） CaSO₄;蔗糖 C₁₂H₂₂O₁₁;二氧化氮 NO₂;一氧化氮 NO;氧化鈉 Na₂O;氧化鋅 ZnO;氯化鎂 MgCl₂;氫氧化鎂 Mg(OH)₂;硫酸鈉 Na₂SO₄;甲醇 CH₃OH;次氯酸 HClO;氯化鋅 ZnCl₂;硫酸鎂 MgSO₄;硫酸鋅 ZnSO₄;氯化銨 NH₄Cl;醋酸鈉 CH₃COONa;乙烷 C₂H₆;硝酸鉀 KNO₃;乙酸乙酯 CH₃COOC₂H₅;磷酸 H₃PO₄;硫酸銨 (NH₄)₂SO₄;過錳酸鉀 KMnO₄;鉻酸鉀 K₂CrO₄;重鉻酸鉀 K₂Cr₂O₇;硫代硫酸鈉 Na₂S₂O₃;磷酸鈣 Ca₃(PO₄)₂;碳酸氫鈣 Ca(HCO₃)₂;硝酸銅 Cu(NO₃)₂;硝酸亞鐵 Fe(NO₃)₂;溴化鐵 FeBr₃;氯化汞 HgCl₂;氯化亞汞 Hg₂Cl₂;二氧化鉛 PbO₂'.split(';').map(t=>{const i=t.lastIndexOf(' ');return{n:t.slice(0,i),s:t.slice(i+1)}});
+const IO='氫離子 H⁺;鈉離子 Na⁺;鉀離子 K⁺;銀離子 Ag⁺;鎂離子 Mg²⁺;鈣離子 Ca²⁺;鋇離子 Ba²⁺;鋅離子 Zn²⁺;銅離子 Cu²⁺;亞鐵離子 Fe²⁺;鐵離子 Fe³⁺;鋁離子 Al³⁺;氯離子 Cl⁻;氟離子 F⁻;碘離子 I⁻;溴離子 Br⁻;氧離子 O²⁻;硫離子 S²⁻;氫氧根離子 OH⁻;硝酸根離子 NO₃⁻;硫酸根離子 SO₄²⁻;碳酸根離子 CO₃²⁻;碳酸氫根離子 HCO₃⁻;銨根離子 NH₄⁺;醋酸根離子 CH₃COO⁻;磷酸根離子 PO₄³⁻;鋰離子 Li⁺;亞銅離子 Cu⁺;鉛離子 Pb²⁺;汞離子 Hg²⁺;亞汞離子 Hg₂²⁺;錫離子 Sn⁴⁺;亞錫離子 Sn²⁺;亞硫酸根離子 SO₃²⁻;亞硝酸根離子 NO₂⁻;硫代硫酸根離子 S₂O₃²⁻;過錳酸根離子 MnO₄⁻;鉻酸根離子 CrO₄²⁻;重鉻酸根離子 Cr₂O₇²⁻'.split(';').map(t=>{const i=t.lastIndexOf(' ');return{n:t.slice(0,i),s:t.slice(i+1)}});
+// 化學式分組：氣體與氧化物／酸鹼鹽與有機物；長得像的優先當錯誤選項
+const OX=/^(O₂|H₂|N₂|Cl₂|O₃|CO₂?|H₂O₂?|[SN]O₂?|SiO₂|MnO₂|PbO₂|(Ca|Mg|Cu|Zn|Na₂|Fe₂|Al₂)O₃?|NH₃|CH₄|C₂H₆|C₃H₈)$/,CPB=CP.slice(0,40),CPG=CP.filter(c=>OX.test(c.s)),CPS=CP.filter(c=>!OX.test(c.s)),at=s=>new Set(s.match(/[A-Z][a-z]?/g)),
+near2=(x,A)=>{const a=at(x.s),sc=e=>{const b=at(e.s);return[...b].filter(v=>a.has(v)).length*2-Math.abs(a.size-b.size)};return shuf(shuf(A.filter(e=>e!==x)).sort((p,q)=>sc(q)-sc(p)).slice(0,6)).slice(0,2)};
+const CNM=CHEM.CN.map(([u,n,s])=>({u,n,s})),QA=t=>t.map(([q,a,w,why])=>({q,a,w:w.split(','),why})),KN=QA(CHEM.KN),RX=QA(CHEM.RX);
 const EN='H Hydrogen;He Helium;Li Lithium;Be Beryllium;B Boron;C Carbon;N Nitrogen;O Oxygen;F Fluorine;Ne Neon;Na Sodium;Mg Magnesium;Al Aluminum;Si Silicon;P Phosphorus;S Sulfur;Cl Chlorine;Ar Argon;K Potassium;Ca Calcium;Ti Titanium;Cr Chromium;Mn Manganese;Fe Iron;Co Cobalt;Ni Nickel;Cu Copper;Zn Zinc;Br Bromine;Kr Krypton;Ag Silver;Sn Tin;I Iodine;Xe Xenon;Ba Barium;W Tungsten;Pt Platinum;Au Gold;Hg Mercury;Pb Lead;Rn Radon;Ra Radium;U Uranium'.split(';').map(t=>{const[a,b]=t.split(' ');return{e:by(a),en:b}});
 // 主族：1 2 13~18
 const FAM={1:'Li Na K Rb Cs',2:'Be Mg Ca Sr Ba',13:'B Al Ga In Tl',14:'C Si Ge Sn Pb',15:'N P As Sb Bi',16:'O S Se Te Po',17:'F Cl Br I At',18:'He Ne Ar Kr Xe Rn'},FM=Object.entries(FAM).flatMap(([g,t])=>set(t).map(e=>({e,g:+g})));
@@ -121,13 +125,16 @@ const nm=e=>`${e.n} ${e.s}`,info=e=>`${e.n} = ${e.s}，第 ${e.z} 號`;
 const like=(x,pool)=>{const a=shuf(rg(1,103).filter(e=>e!==x&&e.s[0]==x.s[0]&&Math.abs(e.z-x.z)<60)),b=shuf(pool.filter(e=>e!==x&&e.z<=103));return[...new Set([a[0],...b])].filter(Boolean).slice(0,2)};
 const FT=EFACTS.map(([q,a,w,why])=>({q,a:by(a),w:set(w),why}));
 LVE.slice(9)[0].ty=['ns','sn','nz','zn','f','c','cp'];
-const LVA=[['化合物','水、二氧化碳、食鹽…',['cp']],['離子','鈉離子、硫酸根離子…',['io']],['週期與族','它在週期表的哪裡？',['pp']],['同族元素','找出同一族的好朋友',['fa']],['英文名稱','Hydrogen、Iron、Gold…',['en']],['過渡金屬','21～30、39～48、72～80 號',['ns','sn'],[...rg(21,30),...rg(39,48),...rg(72,80)]],['鑭系元素','57～71 號',['ns','sn'],rg(57,71)],['錒系元素','89～103 號',['ns','sn'],rg(89,103)],['新元素','104～118 號的符號和原子序',['ns'],rg(104,118)],['總複習','進階題全部混合',['cp','io','pp','fa','en','ns','sn','f'],E]].map(([n,s,ty,e])=>({n,s,ty,e}));
-GAMES.elements={nm:'化學元素王',tab:'元素',col:'#0b6c80',N:3,catT:'選想練的內容，會越來越快',cats:[['9','基礎全部'],['a9','進階全部'],['4','生活應用'],['5','元素分類'],['1','前20號'],['a0','化合物'],['a1','離子'],['a3','同族元素'],['a4','英文名稱'],['8','55～103']],tracks:[{n:'基礎',lv:LVE},{n:'進階',lv:LVA}],
- endless:k=>(k[0]=='a'?LVA[k[1]]:LVE[k])||LVE[9],
+const LVA=[['必考元素','前 20 號加鐵、銅、鋅、銀…',['ns','sn','nz','zn'],set('H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Fe Cu Zn Ag Au Hg Sn Pb Ba I')],['四大家族','週期表觀念與族的特性',['kn']],['週期與族','在哪一族？誰和它同族？',['pp','fa']],['氧化物類','氧氣、二氧化碳、氧化鐵…',['cp'],0,CPG],['酸鹼鹽類','硫酸、氫氧化鈉、碳酸鈣…',['cp'],0,CPS],['常考俗名','生石灰、小蘇打、大理石…',['cn']],['離子','鈉離子、硫酸根離子…',['io']],['化學反應','產生什麼？係數多少？',['rx']],['過渡稀土','21 號以後的元素和新元素',['ns','sn'],[...rg(21,30),...rg(39,48),...rg(57,118)]],['總複習','進階題全部混合',['cp','cn','io','kn','rx','pp','fa','en','ns','sn'],E]].map(([n,s,ty,e,c])=>({n,s,ty,e,c}));
+const EX={a0:{n:'化學式',ty:['cp']},a1:LVA[6],a3:LVA[2],a4:{n:'英文名稱',ty:['en']},a5:LVA[0],a6:LVA[5],a7:LVA[7],a8:LVA[1],a9:LVA[9],8:{n:'稀土與新元素',ty:['ns','sn'],e:rg(55,118)}};
+GAMES.elements={nm:'化學元素王',tab:'元素',col:'#0b6c80',N:3,catT:'選想練的內容，會越來越快',cats:[['9','基礎全部'],['a9','進階全部'],['4','生活應用'],['a5','必考元素'],['a8','觀念題'],['a3','週期與族'],['a0','化學式'],['a6','俗名'],['a1','離子'],['a7','化學反應'],['a4','英文名稱'],['8','55～118']],tracks:[{n:'基礎',lv:LVE},{n:'進階',lv:LVA}],
+ endless:k=>EX[k]||LVE[k]||LVE[9],
  get(L){let t=pick(L.ty);
   if(t=='f'){const f=draw(FT),o=e=>opt([e.n,e.s],e.s),ans=o(f.a);return{q:f.q,long:1,ans,opts:shuf([ans,...f.w.map(o)]),full:info(f.a),why:f.why,tab:'fact'}}
   if(t=='c'){const c=draw(CL),x=pick(c.e),o=e=>opt([e.n,e.s],e.s),ans=o(x),bad=c.no||CL.slice(0,4).filter(d=>d!==c).flatMap(d=>d.e);return{q:c.no&&c.n[0]=='常'?'常溫下，哪一個是液體？':`哪一個是${c.n}？`,ans,opts:shuf([ans,...shuf(bad).slice(0,2).map(o)]),full:`${nm(x)} 是${c.n}`,why:c.no?`第 ${x.z} 號元素`:c.n+'：'+c.e.map(e=>e.n).join('、'),tab:'cls'}}
-  if(t=='cp'||t=='io'){const A=t=='cp'?CP:IO,x=draw(A),a=R(0,1),o=e=>opt([a?e.s:e.n.replace(/（.*/,'')],e.s),ans=o(x),short=x.n.replace(/（.*/,'');return{q:a?x.n:x.s,sub:a?(t=='cp'?'化學式是？':'怎麼寫？'):'這是什麼？',ans,opts:shuf([ans,...shuf(A.filter(e=>e!==x)).slice(0,2).map(o)]),full:`${short} = ${x.s}`,why:x.n,tab:t}}
+  if(t=='kn'||t=='rx'){const x=draw(t=='kn'?KN:RX),o=v=>opt([v],v),ans=o(x.a);return{q:x.q,long:1,ans,opts:shuf([ans,...x.w.map(o)]),full:x.a,why:x.why,tab:t}}
+  if(t=='cn'){const x=draw(CNM),a=R(0,1),o=e=>opt([a?e.s:e.u],e.s),ans=o(x);return{q:a?x.u:x.s,sub:a?'化學式是？':'俗名是？',ans,opts:shuf([ans,...near2(x,CNM).map(o)]),full:`${x.u} = ${x.s}`,why:x.n,tab:'cn'}}
+  if(t=='cp'||t=='io'){const A=t=='cp'?L.c||(LVE.includes(L)?CPB:CP):IO,x=draw(A),a=R(0,1),o=e=>opt([a?e.s:e.n.replace(/（.*/,'')],e.s),ans=o(x),short=x.n.replace(/（.*/,'');return{q:a?x.n:x.s,sub:a?(t=='cp'?'化學式是？':'怎麼寫？'):'這是什麼？',ans,opts:shuf([ans,...near2(x,A).map(o)]),full:`${short} = ${x.s}`,why:x.n,tab:t}}
   if(t=='pp'){const{e,g}=draw(FM),a=R(0,1),p=per(e.z),o=v=>opt(['第 '+v,a?'族':'週期'],v),ans=o(a?g:p),w=a?shuf(Object.keys(FAM).map(Number).filter(v=>v!=g)):shuf([1,2,3,4,5,6].filter(v=>v!=p));return{q:nm(e),sub:a?'在第幾族（直排）？':'在第幾週期（橫排）？',ans,opts:shuf([ans,...w.slice(0,2).map(o)]),full:`${nm(e)}：第 ${p} 週期、第 ${g} 族`,why:`原子序 ${e.z}`,tab:'tbl',el:0}}
   if(t=='fa'){const x=draw(FM),o=y=>opt([y.e.n,y.e.s],y.e.s),y=pick(FM.filter(m=>m.g==x.g&&m!==x)),ans=o(y);return{q:`和 ${nm(x.e)} 同一族的是？`,ans,opts:shuf([ans,...shuf(FM.filter(m=>m.g!=x.g)).slice(0,2).map(o)]),full:`${nm(x.e)} 和 ${nm(y.e)} 都是第 ${x.g} 族`,why:'同一族：'+FM.filter(m=>m.g==x.g).map(m=>m.e.n).join('、'),tab:'tbl'}}
   if(t=='en'){const x=draw(EN),a=R(0,1),o=y=>opt(a?[y.e.n,y.e.s]:[y.en],y.en),ans=o(x);return{q:a?x.en:nm(x.e),sub:a?'是哪一個元素？':'英文名稱是？',ans,opts:shuf([ans,...shuf(EN.filter(y=>y!==x)).slice(0,2).map(o)]),full:`${x.en} = ${nm(x.e)}`,why:`原子序 ${x.e.z}`,tab:'en',say:x.en}}
@@ -136,8 +143,9 @@ GAMES.elements={nm:'化學元素王',tab:'元素',col:'#0b6c80',N:3,catT:'選想
   const near=()=>shuf([1,2,3,-1,-2,-3,8,-8]).map(d=>E[x.z-1+d]).filter(e=>e&&(x.z>103?e.z>95:1)).slice(0,2);
   return t=='ns'?mk(x.n,'元素符號是？',S,like(x,L.e)):t=='sn'?mk(x.s,'是哪一個元素？',N,like(x,L.e)):t=='nz'?mk(nm(x),'原子序是幾號？',Z,near()):t=='zn'?mk(`第 ${x.z} 號`,'是哪一個元素？',e=>e.z>103?S(e):opt([e.n,e.s],e.s),near()):t=='sz'?mk(x.s,'原子序是幾號？',Z,near()):mk(`第 ${x.z} 號`,'元素符號是？',S,near())},
  bill(L){const e=pick(L.e||rg(1,36));return e.z>103?[e.s,`第 ${e.z} 號`]:[nm(e),`第 ${e.z} 號`]},
- tab0:L=>({f:'fact',c:'cls',cp:'cp',io:'io',en:'en'})[L.ty[0]]||'tbl', tabs:()=>[['tbl','週期表'],['cls','分類'],['fact','應用'],['cp','化合物'],['io','離子'],['en','英文']],
+ tab0:L=>({f:'fact',c:'cls',cp:'cp',io:'io',en:'en',kn:'kn',rx:'rx',cn:'cn'})[L.ty[0]]||'tbl', tabs:()=>[['tbl','週期表'],['cls','分類'],['kn','觀念'],['cp','化學式'],['cn','俗名'],['io','離子'],['rx','反應'],['fact','應用'],['en','英文']],
  sheet(k,L){if(k=='cls')return CL.map(c=>`<div class="hot"><h3>${c.n}</h3><p>${c.e.map(nm).join('、')}</p></div>`).join('');
+  if(k=='cn')return CNM.map(c=>`<div class="wd"><b>${c.u}</b>${c.s}<br>${c.n}</div>`).join('');if(k=='kn'||k=='rx')return(k=='kn'?KN:RX).map(f=>`<div class="hot"><p>${f.q}</p><p><b>${f.a}</b>　${f.why}</p></div>`).join('');
   if(k=='cp'||k=='io')return(k=='cp'?CP:IO).map(c=>`<div class="wd"><b>${c.s}</b>${c.n}</div>`).join('');
   if(k=='en')return EN.map(c=>`<button class="wd" data-say="${c.en}"><b>${c.en}</b>${nm(c.e)}</button>`).join('');
   if(k=='fact')return FT.map(f=>`<div class="hot"><p>${f.why}</p><p><b>${nm(f.a)}</b></p></div>`).join('');

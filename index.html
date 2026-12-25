@@ -298,11 +298,12 @@ td .n { display: block; color: var(--ink-soft); font-size: 12.5px; line-height: 
       tools: [['凌波微步', 'https://cayman-ai.github.io/futures-replay/']] }
     ,{ id: 'bamboo', learn: true, name: '學堂', title: '綠竹島', pos: [18.4, 4.9], R: 4.2, dock: 0.95, labelY: 5.6, ta: '#E3F3C9', tb: '#8CC255',
       tag: '竹林裡的學堂：學音樂、上課程。',
-      hot: ['學音樂', '學課程', '藏經閣'], hotDy: [0, 0, -1.2],
+      hot: ['學音樂', '學課程', '藏經閣', '神行百變'], hotDy: [0, 0, -1.2, 0],
       learnSec: [
         ['學音樂', '一鍵產生八小節旋律，也能練節奏與音階。', [['碧海潮生', 'melody/']]],
         ['學課程', '國中英文與國文自學練習（需要邀請碼）。', [['國中英文自學題庫', 'english/'], ['國文自學題庫', 'chinese/']]],
-        ['藏經閣', '每一招都用證交所資料試過，數字不說謊。', [['0050 定時定額回測', 'cangjingge/0050/'], ['配息 ETF 回測', 'cangjingge/dividend-etf/']]]
+        ['藏經閣', '每一招都用證交所資料試過，數字不說謊。', [['0050 定時定額回測', 'cangjingge/0050/'], ['配息 ETF 回測', 'cangjingge/dividend-etf/']]],
+        ['神行百變', '邊跑邊學：單位、單字、元素、成語。', [['進入', 'quest/']]]
       ] }
   ];
   var INVEST = ASSETS.filter(function (a) { return !a.learn; }); // 投資七島（比較表只列這七座）
