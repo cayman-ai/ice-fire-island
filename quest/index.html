@@ -209,7 +209,10 @@ const km=m=>{m=Math.floor(m);return m<1000?m+' 公尺':Math.floor(m/1000)+' 公�
 
 /* ───── 聲音 ───── */
 const A=(()=>{let c,out,roll,rg,beat=0,nextT=0;
- function init(){if(c){c.resume&&c.resume();return}try{c=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return}
+ function sess(){try{if(navigator.audioSession)navigator.audioSession.type=S.mute?'auto':'playback'}catch(e){}} // iPhone 靜音模式也要有聲音
+ function wake(){if(!c)init();else if(c.state!='running'&&c.state!='closed'){const p=c.resume();p&&p.catch&&p.catch(()=>{})}}
+ function init(){sess();if(c){wake();return}try{c=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return}
+  {const p=c.resume&&c.resume();p&&p.catch&&p.catch(()=>{})}try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}
   out=c.createGain();out.gain.value=S.mute?0:.5;out.connect(c.destination);
   const b=c.createBuffer(1,c.sampleRate*2,c.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<d.length;i++){l=l*.86+(Math.random()*2-1)*.14;d[i]=l*3}
   const s=c.createBufferSource();s.buffer=b;s.loop=true;roll=c.createBiquadFilter();roll.type='bandpass';roll.frequency.value=300;rg=c.createGain();rg.gain.value=0;s.connect(roll).connect(rg).connect(out);s.start()}
@@ -221,7 +224,7 @@ const A=(()=>{let c,out,roll,rg,beat=0,nextT=0;
   if(!play||S.mute){nextT=0;return}const sp=60/(104+lv*4.5)/2;if(!nextT||nextT<c.currentTime-.3)nextT=c.currentTime+.05;
   while(nextT<c.currentTime+.15){const t=nextT-c.currentTime,[bs,ch]=prog[(beat>>3)%4],i=beat%8;if([0,3,6].includes(i))tone(N(bs),t,.22,'triangle',.22);tone(N(ch[[0,1,2,1,2,1,0,2][i]]),t,.12,'square',.028);if(i%4==2)tone(5200,t,.03,'square',.02);if(i%4==0)tone(120,t,.12,'sine',.25,45);beat++;nextT+=sp}}
  let vs;const voice=async b=>{const d=await c.decodeAudioData(b);vs&&vs.stop();vs=c.createBufferSource();const v=c.createGain();v.gain.value=1.7;vs.buffer=d;vs.connect(v).connect(c.destination);out.gain.setTargetAtTime(.16,c.currentTime,.03);out.gain.setTargetAtTime(S.mute?0:.5,c.currentTime+d.duration,.15);vs.start()};
- return {init,sfx,tick,voice,mute(){if(out)out.gain.value=S.mute?0:.5}}
+ return {init,wake,get state(){return c?c.state:'none'},sfx,tick,voice,mute(){sess();if(out)out.gain.value=S.mute?0:.5}}
 })();
 
 /* ───── 3D ───── */
@@ -622,7 +625,8 @@ function leave(){if(!['run','count'].includes(g.st))return;g.was=g.st;g.st='paus
 $('bB').onclick=leave;
 function resume(){if(g.st!='pause')return;$('pause').hidden=$('leave').hidden=true;g.st=g.was;document.activeElement?.blur()}
 $('resume').onclick=$('stay').onclick=resume;$('bP').onclick=$('bC').onclick=pause;
-document.addEventListener('visibilitychange',()=>document.hidden&&pause());
+document.addEventListener('visibilitychange',()=>document.hidden?pause():A.state!='none'&&A.wake());
+for(const x of['touchend','click','keydown'])addEventListener(x,()=>A.wake(),{capture:true,passive:true});
 function hud(){$('score').textContent=g.score;$('hearts').innerHTML=[0,1,2,3,4].map(i=>`<svg viewBox="0 0 24 24" class="${i<g.hp?'':'off'}"><path d="M12 21C5 15.500 2 12 2 8a5 5 0 0 1 10-1.500A5 5 0 0 1 22 8c0 4-3 7.500-10 13z"/></svg>`).join('');$('hearts').setAttribute('aria-label',`剩 ${g.hp} 顆心`)}
 function muteIcon(){$('bM').innerHTML=`<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l6 5V4L7 9z"/><path fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" d="${S.mute?'M16.500 9.500l5 5M21.500 9.500l-5 5':'M16.500 8.500a5 5 0 0 1 0 7M19 5.500a9 9 0 0 1 0 13'}"/></svg>`}
 $('bM').onclick=()=>{S.mute=!S.mute;save();A.init();A.mute();muteIcon();$('bM').blur()};
@@ -719,7 +723,7 @@ addEventListener('resize',fit);
 /* 開始 */
 if(S.total<BD[S.bd].a)S.bd=0;
 makeRider(S.ch);setBoard(S.bd);muteIcon();setGame(location.hash.slice(1)||S.gm);document.fonts?.load?.(`900 40px "Noto Sans TC"`,'公里尺分斤克升毫噸小時鐘秒秉平方立頃畝天星期年個月台兩打坪英寸碼磅盎司速加油0123').catch(()=>{});
-let lt=0;window.__play={g,S,step,render:()=>ren.render(scene,cam),auto:true,startRun,setTheme,GAMES,setGame,get GM(){return GM},get NW(){return NW},folk,setVeh,petCome,get pet(){return walkIn},get LV(){return LV},thing,touchThing,LX};
+let lt=0;window.__play={g,S,step,render:()=>ren.render(scene,cam),auto:true,startRun,setTheme,GAMES,setGame,get GM(){return GM},get NW(){return NW},folk,setVeh,petCome,get pet(){return walkIn},get LV(){return LV},thing,touchThing,LX,A};
 function loop(t){requestAnimationFrame(loop);if(!window.__play.auto)return;const dt=Math.min(.05,(t-lt)/1000||0);lt=t;step(dt);ren.render(scene,cam)}
 requestAnimationFrame(loop);
 </script></body></html>
