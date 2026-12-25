@@ -362,7 +362,7 @@ td .n { display: block; color: var(--ink-soft); font-size: 12.5px; line-height: 
   function renderLearn(a, openIdx) {
     $('#sBody').innerHTML = '<div class="sh-head">' + tile(a) + '<div><div class="kick">學堂</div><h2>' + a.title + '</h2></div></div><p class="lead">' + a.tag + '</p>' +
       a.learnSec.map(function (c, i) {
-        return '<details class="sec' + (i === openIdx ? ' hl' : '') + '" id="sec' + i + '" open><summary><span class="num">' + (i + 1) + '</span>' + c[0] + '</summary><div class="body"><p>' + c[1] + '</p><div class="src" style="margin-top:8px">' +
+        return '<details class="sec' + (i === openIdx ? ' hl' : '') + '" id="sec' + i + '"><summary><span class="num">' + (i + 1) + '</span>' + c[0] + '</summary><div class="body"><p>' + c[1] + '</p><div class="src" style="margin-top:8px">' +
           c[2].map(function (l) { return '<a href="' + l[1] + '" target="_blank" rel="noopener">' + l[0] + ' ↗</a>'; }).join('') + '</div></div></details>';
       }).join('');
     $('#sBody').scrollTop = 0;
@@ -406,12 +406,19 @@ td .n { display: block; color: var(--ink-soft); font-size: 12.5px; line-height: 
     var a = byId[id]; if (!a) return;
     sel = id;
     closeModals(true);
-    renderSheet(a, 0);
+    renderSheet(a, -1); // 選單一律從全部關起來開始，不記上次狀態
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
     $('#sheet').classList.add('open');
     document.body.classList.add('sheet-open');
     if (world) world.focus(a);
     refreshLabels();
   }
+  function resetSecs() { // 網頁從快取還原（按上一頁、切回分頁）時，也把選單收回初始樣子
+    document.querySelectorAll('details.sec').forEach(function (d) { d.open = false; d.classList.remove('hl'); });
+    document.querySelectorAll('.hs').forEach(function (x) { x.classList.remove('on'); });
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  }
+  window.addEventListener('pageshow', function (e) { if (e.persisted) resetSecs(); });
   function deselect() {
     sel = null;
     $('#sheet').classList.remove('open');
