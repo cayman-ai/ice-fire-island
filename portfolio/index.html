@@ -14,17 +14,17 @@ input,select,button{font:inherit;font-size:16px;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--zhu);outline-offset:2px}
 .mtn{position:fixed;inset:auto 0 0 0;width:100%;height:45vh;z-index:0;pointer-events:none}
-.scroll{position:relative;z-index:1;margin:12px auto;max-width:1320px;padding:0 26px}
-.paper{position:relative;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='80'%3E%3Cpath d='M20 50q-12 0-12-10t12-10q2-12 16-12t16 12q12-2 14 8' fill='none' stroke='%239a7434' stroke-width='1.2' opacity='.18'/%3E%3Cpath d='M80 70q-8 0-8-7t8-7q2-8 11-8t11 8q8-1 9 6' fill='none' stroke='%239a7434' stroke-width='1' opacity='.14'/%3E%3C/svg%3E"),radial-gradient(circle at 20% 10%,#f8eed6,transparent 60%),radial-gradient(circle at 90% 90%,var(--paper2),transparent 55%),var(--paper);border-radius:4px;box-shadow:0 12px 40px rgba(0,0,0,.5);padding:14px 22px}
+.scroll{position:relative;z-index:1;margin:10px auto;max-width:1180px;padding:0 26px}
+.paper{position:relative;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='80'%3E%3Cpath d='M20 50q-12 0-12-10t12-10q2-12 16-12t16 12q12-2 14 8' fill='none' stroke='%239a7434' stroke-width='1.2' opacity='.18'/%3E%3Cpath d='M80 70q-8 0-8-7t8-7q2-8 11-8t11 8q8-1 9 6' fill='none' stroke='%239a7434' stroke-width='1' opacity='.14'/%3E%3C/svg%3E"),radial-gradient(circle at 20% 10%,#f8eed6,transparent 60%),radial-gradient(circle at 90% 90%,var(--paper2),transparent 55%),var(--paper);border-radius:4px;box-shadow:0 12px 40px rgba(0,0,0,.5);padding:10px 22px 14px}
 .paper::before,.paper::after{content:"";position:absolute;top:-8px;bottom:-8px;width:20px;border-radius:10px;background:linear-gradient(90deg,#3d2612,#8a5a2f 45%,#3d2612)}
 .paper::before{left:-22px}.paper::after{right:-22px}
-.head{display:flex;gap:16px;align-items:center;border-bottom:2px solid var(--ink);padding-bottom:8px;margin-bottom:10px}
-.head h1{flex:none;margin:0;text-shadow:1px 1px 0 rgba(0,0,0,.08);font-size:40px;line-height:1;font-weight:700;letter-spacing:6px;white-space:nowrap}
+.head{display:flex;gap:12px;align-items:center;border-bottom:2px solid var(--ink);padding-bottom:5px;margin-bottom:8px}.head .sp{flex:1}
+.head h1{flex:none;margin:0;text-shadow:1px 1px 0 rgba(0,0,0,.08);font-size:30px;line-height:1;font-weight:700;letter-spacing:6px;white-space:nowrap}
 .head .what{margin:0;font-size:15px;color:var(--ink2)}
 .head .what b{color:var(--ink)}
 .chop{flex:none;background:var(--zhu);color:#f7e6c4;font-size:13px;line-height:1.15;padding:4px 5px;border-radius:3px;font-weight:700;text-align:center;transform:rotate(4deg)}
 .disc{flex:none;border:2px solid var(--zhu);color:var(--zhu);padding:2px 8px;font-weight:700;font-size:14px;transform:rotate(-3deg)}
-.grid{display:grid;grid-template-columns:260px minmax(0,1fr) 300px;gap:18px}
+.grid{display:grid;grid-template-columns:270px minmax(0,1fr);gap:20px}
 .col h2{font-size:17px;margin:0 0 6px;font-weight:700;display:flex;align-items:center;gap:8px}
 .col h2::before{content:"";flex:none;width:9px;height:9px;background:var(--zhu);transform:rotate(45deg)}
 .box{border:1px solid #c7b184;border-radius:3px;padding:10px;background:rgba(255,250,235,.45)}
@@ -56,18 +56,18 @@ td small{color:var(--ink2);font-size:12.5px;margin-left:4px}
 .keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px;text-align:center}
 .keys div{border:1px solid #c7b184;border-radius:3px;padding:4px 2px;background:rgba(255,250,235,.5)}
 .keys span{display:block;font-size:12.5px;color:var(--ink2)}.keys b{font-size:21px}
-.dist{font-size:14px;margin:8px 0 0}
-.dist b{color:var(--zhu)}
+.dist{font-size:16px;margin:10px 0 0;background:#fbf0d6;border:1px solid #c7b184;border-left:5px solid var(--zhu);padding:7px 10px;font-weight:700}
+.dist .tag{color:var(--zhu)}.dist b{color:var(--zhu);font-size:18px}
 .side .box+.box{margin-top:10px}
 .side p{margin:4px 0;font-size:14px}
 .cuts .row{display:grid;grid-template-columns:minmax(0,1fr) 64px 40px;gap:6px;align-items:center;font-size:13.5px;margin:3px 0}
 .track{height:8px;background:#dccaa0}.track i{display:block;height:100%;background:var(--zhu)}
 .cuts b{text-align:right}
-.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.btns{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
 .btn{height:40px;border:1px solid var(--ink);background:rgba(255,250,235,.4);border-radius:3px;font-weight:700}
 .small{font-size:13px;color:var(--ink2)}
 .busy{font-size:13px;color:var(--ink2);margin:4px 0 0}
-.mbar,.mbtns,.closeInp{display:none}
+.mbar,.closeInp{display:none}
 .modal{position:fixed;inset:0;z-index:10;background:rgba(10,18,15,.65);display:grid;place-items:center;padding:16px}
 .sheet{position:relative;background:var(--paper);max-width:620px;width:100%;max-height:88vh;overflow:auto;border-radius:4px;padding:16px 18px;border-top:12px solid var(--wood);border-bottom:12px solid var(--wood)}
 .sheet h3{margin:0 40px 8px 0;font-size:20px}
@@ -80,9 +80,9 @@ td small{color:var(--ink2);font-size:12.5px;margin-left:4px}
 .gate form{display:grid;gap:10px}
 .gate input{height:46px;padding:6px 10px;border:1px solid #b79f6e;border-radius:3px;background:#fffaf0;text-align:center;font-size:22px;letter-spacing:6px}
 .gate button{height:46px;border:0;border-radius:3px;background:var(--zhu);color:#fff7e6;font-weight:700;letter-spacing:8px}
-@media(min-width:1000px){body{display:flex;align-items:center;min-height:100vh}.scroll,.gate{width:100%}}
-@media(min-width:1000px) and (max-height:780px){.head h1{font-size:34px}.head .what{font-size:14px}.seal{width:128px;height:128px}.seal .p{font-size:46px}.hint{min-height:64px}td{padding:3px 4px}.paper{padding:10px 20px}.keys{margin-top:6px}}
-@media(max-width:999px) and (min-width:701px){.grid{grid-template-columns:250px minmax(0,1fr)}.side{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:10px}.side .box+.box{margin-top:0}.btns{grid-column:1/-1}}
+
+@media(min-width:1000px) and (max-height:780px){.seal{width:128px;height:128px}.seal .p{font-size:46px}.hint{min-height:64px}td{padding:3px 4px}.paper{padding:10px 20px}.keys{margin-top:6px}}
+@media(max-width:999px) and (min-width:701px){.grid{grid-template-columns:250px minmax(0,1fr)}}
 @media(max-width:700px){
  .scroll{padding:0 14px;margin:8px auto}.paper{padding:10px 12px}.paper::before{left:-14px;width:12px}.paper::after{right:-14px;width:12px}
  .head{flex-wrap:wrap;gap:4px 10px;padding-bottom:6px;margin-bottom:8px}.head h1{font-size:30px;letter-spacing:4px}.head .what{font-size:13px;order:3;flex-basis:100%}
@@ -92,14 +92,40 @@ td small{color:var(--ink2);font-size:12.5px;margin-left:4px}
  .inp{display:none}.inp.open{display:block;position:fixed;inset:0;z-index:9;background:rgba(10,18,15,.65);padding:16px;overflow:auto}
  .inp.open .box{background:var(--paper)}
  .closeInp{display:block;width:100%;height:42px;margin-top:8px;border:1px solid var(--ink);background:none;border-radius:3px;font-weight:700}
- .side{display:none}
- .mbtns{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}.mbtns .btn{font-size:14px}
- .col>h2{display:none}
+ .btns{grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}.btns .btn{font-size:14px}
  .top{grid-template-columns:104px minmax(0,1fr);gap:10px}.seal{width:100px;height:100px;border-width:4px}.seal .p{font-size:34px}.seal .t{font-size:12px;letter-spacing:3px}
  .say{font-size:15.5px}.say small{font-size:12.5px}
  table{margin-top:6px}th{font-size:12px}td{padding:4px 3px;font-size:14px}td small{display:none}.bar{width:26px;margin-right:4px}
  .keys{gap:5px;margin-top:6px}.keys b{font-size:17px}.keys span{font-size:11.5px}
- .dist{font-size:13px;margin-top:6px}
+ .dist{font-size:14px;margin-top:6px;padding:6px 8px}.dist b{font-size:16px}
+}
+
+/* 由上往下排 */
+.stack{display:grid;gap:10px}
+.tell{border-left:5px solid var(--zhu)}
+.top{grid-template-columns:auto minmax(0,1fr);gap:18px}
+.seal{width:118px;height:118px}.seal .p{font-size:44px}.seal .t{font-size:14px;letter-spacing:5px}
+.dist{all:unset;display:block;font-size:20px;font-weight:700;line-height:1.45}
+.dist b{color:var(--zhu);font-size:23px}
+.say{font-size:16px;font-weight:400;margin:4px 0 0}
+.how{font-size:13px;color:var(--ink2);margin:2px 0 0}
+.mixwrap{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:16px;align-items:start}
+.mixwrap table{margin-top:0}
+.keys{grid-template-columns:1fr 1fr;margin-top:0}
+.btns{margin-top:0}
+@media(min-width:701px){
+ .form{grid-template-columns:repeat(6,minmax(0,1fr)) 110px;align-items:end}
+ .go{grid-column:auto;height:38px;letter-spacing:4px}
+ .hint{min-height:0;margin-top:6px;padding:4px 8px}
+}
+@media(min-width:701px) and (max-width:999px){.form{grid-template-columns:repeat(3,minmax(0,1fr))}.go{grid-column:1/-1}.mixwrap{grid-template-columns:minmax(0,1fr)}.keys{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:700px){
+ .stack{gap:8px}.col>.box>h2{font-size:15px;margin-bottom:4px}
+ .inp.open .form{grid-template-columns:1fr 1fr}
+ .top{grid-template-columns:92px minmax(0,1fr);gap:10px}.seal{width:88px;height:88px;border-width:4px}.seal .p{font-size:30px}.seal .t{font-size:11px;letter-spacing:2px}
+ .dist{font-size:15px}.dist b{font-size:17px}.say{font-size:13.5px}.how{display:none}
+ .mixwrap{grid-template-columns:minmax(0,1fr);gap:6px}.keys{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .btns{grid-template-columns:1fr 1fr}
 }
 @media(prefers-reduced-motion:no-preference){.bar i,.track i{transition:width .5s}}
 </style></head><body>
@@ -118,12 +144,12 @@ td small{color:var(--ink2);font-size:12.5px;margin-left:4px}
 <div id="app" class="scroll" hidden><div class="paper">
  <header class="head">
   <h1>百寶配方</h1><span class="chop" aria-hidden="true">錦囊<br>妙計</span>
-  <p class="what"><b>簡單講：</b>你告訴它想賺多少、能忍多少起伏、要放多久，它就從 9 檔台股 ETF 幫你配一組比例，再翻 2018 年以來證交所、櫃買中心的官方紀錄，看看照這樣配，過去有幾成機會達標。</p>
+  <span class="sp"></span>
   <span class="disc">歷史回測，不是投資建議</span>
  </header>
  <div class="mbar"><span id="sum"></span><button type="button" id="openInp">修改條件</button></div>
- <div class="grid">
-  <aside class="col inp" id="inp"><div class="box">
+ <div class="stack">
+  <section class="col inp" id="inp"><div class="box">
    <h2>錦囊：你的條件</h2>
    <form id="form" class="form">
     <label><span class="lab">目標年化報酬 %<button type="button" class="q" data-h="y" aria-expanded="false" aria-label="目標年化報酬率說明">?</button></span><input id="y" type="number" inputmode="decimal" step="0.5" min="0" max="50" value="10" required></label>
@@ -137,32 +163,32 @@ td small{color:var(--ink2);font-size:12.5px;margin-left:4px}
    <p id="err" class="err" role="alert"></p>
    <div class="hint" id="hint" aria-live="polite"></div>
    <button type="button" class="closeInp" id="closeInp">收起</button>
-  </div></aside>
+  </div></section>
 
-  <main class="col" id="out" aria-live="polite">
-   <h2>配方：建議比例</h2>
+  <section class="col" id="out" aria-live="polite"><div class="box tell">
+   <h2>直接跟你說</h2>
    <div class="top">
     <div class="seal"><span class="t">達成機率</span><span class="p" id="prob">—</span></div>
-    <p class="say"><span id="say"></span><small id="sayHow"></small></p>
+    <div><p class="dist" id="dist"></p><p class="say" id="say"></p><p class="how" id="sayHow"></p></div>
    </div>
    <p id="nf" class="nf" hidden></p>
    <p id="busy" class="busy" hidden>計算中…</p>
-   <table><thead><tr><th>代號</th><th>名稱</th><th class="num">比例</th><th class="num" id="mixHead">金額</th></tr></thead><tbody id="mix"></tbody></table>
-   <div class="keys">
-    <div><span>貝他值</span><b id="kBeta"></b></div>
-    <div><span>2018 年來年化</span><b id="kCagr"></b></div>
-    <div><span>最慘跌過</span><b id="kMdd"></b></div>
-    <div><span>投入總額</span><b id="kInv"></b></div>
-   </div>
-   <p class="dist" id="dist"></p>
-   <div class="mbtns"><button type="button" class="btn" data-m="mCut">沒這麼好賺時</button><button type="button" class="btn" data-m="mLong">長期參考</button><button type="button" class="btn" data-m="mRisk">風險說明</button></div>
-  </main>
+  </div></section>
 
-  <aside class="col side">
-   <div class="box" id="cutBox"><h2>萬一以後沒這麼好賺</h2><div id="cuts" class="cuts"></div><p class="small" id="cutHow"></p></div>
-   <div class="box" id="longBox"><h2>拉長到 2004 年來看</h2><p id="lText"></p></div>
-   <div class="btns"><button type="button" class="btn" data-m="mRisk">風險說明</button><button type="button" class="btn" data-m="mMethod">資料與算法</button></div>
-  </aside>
+  <section class="col"><div class="box">
+   <h2>配方：建議比例</h2>
+   <div class="mixwrap">
+    <table><thead><tr><th>代號</th><th>名稱</th><th class="num">比例</th><th class="num" id="mixHead">金額</th></tr></thead><tbody id="mix"></tbody></table>
+    <div class="keys">
+     <div><span>貝他值</span><b id="kBeta"></b></div>
+     <div><span>2018 年來年化</span><b id="kCagr"></b></div>
+     <div><span>最慘跌過</span><b id="kMdd"></b></div>
+     <div><span>投入總額</span><b id="kInv"></b></div>
+    </div>
+   </div>
+  </div></section>
+
+  <div class="btns"><button type="button" class="btn" data-m="mCut">萬一以後沒這麼好賺</button><button type="button" class="btn" data-m="mLong">拉長到 2004 年來看</button><button type="button" class="btn" data-m="mRisk">風險說明</button><button type="button" class="btn" data-m="mMethod">資料與算法</button></div>
  </div>
 </div></div>
 

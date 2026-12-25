@@ -20,7 +20,7 @@ const HINT={
  y:'<b>目標年化報酬率：</b>就是你希望「平均一年賺幾趴」，配息也算進去、利滾利。像 10% 的話，100 萬放 5 年大概會滾到 161 萬。',
  b:'<b>貝他值：</b>想成「跟大盤的黏度」就好。1 是大盤怎麼跳它就怎麼跳；0.7 是大盤跌 10%，它大概只跌 7%。越低越穩，不過通常也賺得比較少啦。',
  H:'<b>持有年數：</b>你打算抱幾年不動它（1～15 年）。抱越久，中間的上上下下越不會影響結果。',
- dd:'<b>最大跌幅上限：</b>從最高點往下掉，你最多吞得下幾趴。選 20%，就只挑 2018 年以來最慘也沒掉超過兩成的配方，晚上比較睡得著。',
+ dd:'<b>最大跌幅上限：</b>設得越高，組合越多，績效可能起伏越大，達成目標的機會不會更低。',
  mode:'<b>投入方式：</b>單筆就是一次全部放進去；定期定額就是每個月固定存一筆，像存錢筒那樣慢慢放。'};
 let cur='_';
 function hint(k){cur=k;$('hint').innerHTML=HINT[k];document.querySelectorAll('.q').forEach(q=>q.setAttribute('aria-expanded',q.dataset.h===k))}
@@ -46,7 +46,7 @@ function render(r,inp,amt){const dca=inp.mode==='dca',yr=inp.H,t=pct(inp.y,1),ho
  document.documentElement.dataset.v=r.prob>=0.8?'hi':r.prob>=0.5?'mid':'lo';
  $('prob').textContent=pct(r.prob);
  const n=tenth(r.prob);
- $('say').textContent=`照這個配方${how}抱 ${yr} 年，翻過去的紀錄，大概 10 次裡有 ${n} 次能做到年化 ${t}。`;
+ $('say').textContent=`照下面的配方${how}抱 ${yr} 年，翻過去的紀錄，大概 10 次裡有 ${n} 次能做到年化 ${t}。`;
  $('sayHow').textContent=(r.prob>=0.8?'機會不小！':r.prob>=0.5?'一半一半，有點看運氣。':'老實說，機會不大。')+'怎麼算的？把 2018～2026 的行情一年一年拆開、像洗牌一樣重排 1 萬次，數數看有幾次達標。';
  $('nf').hidden=r.found;
  if(!r.found)$('nf').textContent=r.why==='beta'?`貝他 ${inp.b.toFixed(2)} 這 9 檔配不出來喔（大概只能做到 ${Math.max(0,r.bRange[0]).toFixed(2)}～${r.bRange[1].toFixed(2)}），下面先給你最接近的一組。`
@@ -62,7 +62,7 @@ function render(r,inp,amt){const dca=inp.mode==='dca',yr=inp.H,t=pct(inp.y,1),ho
   (r.long.roll?`；不洗牌、照真實順序一段一段數（共 ${r.long.roll.n} 段），有 ${pct(r.long.roll.p)} 達標。`:'。')+`可是同樣只買 0050、只看 2018 年以來，卻有 ${pct(r.mkt)}。中間的落差就是這幾年大多頭灌的水，上面的機率記得打個折。`;
  F.crash=`要是碰上 2008 那種大崩盤，這個配方粗估可能跌掉 ${Math.round(-r.long.mdd*r.beta*100)}% 左右（貝他 ${r.beta.toFixed(2)} × 0050 當年最多跌 ${pct(-r.long.mdd)}）。這是推估，不是真的有資料。`;
  F.meta=`資料到 ${DATA.asOf}；共比較 ${r.n.toLocaleString()} 種配方${r.found?'，其中 '+r.nFeas+' 種符合條件':''}。`;
- $('cuts').innerHTML=F.cuts;$('cutHow').textContent=F.cutHow;$('lText').innerHTML=F.lText;
+ 
  const mo=inp.maxDD==null?'跌幅不限':'跌幅≤'+pct(inp.maxDD);
  $('sum').textContent=`年化 ${t}・貝他 ${inp.b}・${yr} 年・${wan(amt)}${dca?'／月':''}・${mo}`}
 
