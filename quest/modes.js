@@ -91,14 +91,29 @@ GAMES.units={nm:'單位換算',tab:'單位換算',col:'#07704f',N:3,U,cats:UC,ca
  sheet:k=>list(U.pool[k].map(U.rule))+[['大換小用乘，小換大用除','5 公里 → 5 × 1000 = 5000 公尺','3000 公分 → 3000 ÷ 100 = 30 公尺'],['兩個單位要補 0','6 公里 8 公尺 = 6008 公尺','不是 608，也不是 6800']].map(n=>`<div><h3>${n[0]}</h3><p>${n[1]}</p><p>${n[2]}</p></div>`).join('')+(k=='tw'||k=='en'?'<div class="wide"><p>≈ 表示大約。台斤、坪、英制不是法定單位，但生活中常看到。</p></div>':'')};
 
 /* ── 2 英文單字 ── */
-{const TR=WORDS.map(([n,th],t)=>({n,th:th.map(([m,ws],i)=>{const a=ws.map(([w,z])=>({w,z,t,i}));a.forEach(x=>x.th=a);a.n=m;return a})})), all=t=>TR[t].th.flat();
-TR.forEach((t,i)=>t.all=all(i));const every=TR.flatMap(t=>t.all);
+{const TR=[...WORDS,...(window.WORDS2||[])].map(([n,th],t)=>({n,th:th.map(([m,ws],i)=>{const a=ws.map(([w,z])=>({w,z,t,i}));a.forEach(x=>x.th=a);a.n=m;return a})})), all=t=>TR[t].th.flat();
+TR.forEach((t,i)=>t.all=all(i));const every=[...new Map(TR.flatMap(t=>t.all).map(x=>[x.w.toLowerCase(),x])).values()],DICT=new Set(every.map(x=>x.w.toLowerCase()));
 const cs=z=>new Set([...z].filter(c=>!'的使、（）了'.includes(c)));
 const near=(a,b)=>{const x=cs(a.z),y=cs(b.z);let n=0;x.forEach(c=>y.has(c)&&n++);return n>=2||n&&n/Math.min(x.size,y.size)>=.5||a.w.slice(0,5).toLowerCase()==b.w.slice(0,5).toLowerCase()};
-GAMES.words={nm:'英文單字',tab:'英文單字',col:'#6b3fa0',N:3,speak:1,catT:'選程度，會越來越快',cats:[['0','國中基礎'],['1','國中進階'],['2','高中'],['all','全部']],
+// 單字填空：挖掉 1～2 個連在一起的字母（第一個字母留著）
+const AB='abcdefghijklmnopqrstuvwxyz',VW='aeiou',LK={b:'dpv',c:'ksg',d:'bt',f:'vph',g:'jkc',h:'n',j:'gy',k:'cg',l:'r',m:'n',n:'m',p:'bf',q:'k',r:'l',s:'cz',t:'d',v:'fw',w:'v',x:'ks',y:'i',z:'s'};
+const alt1=c=>{const s=VW.includes(c)?VW+'y':(LK[c]||'')+'rstlnm';return shuf([...new Set(s)].filter(x=>x!=c)).concat(shuf([...AB]))};
+function fillQ(x,p){const W=x.w;if(!/^[A-Za-z]{3,}$/.test(W))return null;const n=W.length,k=n>=5&&Math.random()<(p<.35?.25:.6)?2:1,i=1+Math.floor(Math.random()*(n-k)),a=W.slice(i,i+k).toLowerCase();
+ const bad=new Set([a]),ws=[];const ok=v=>{if(bad.has(v))return;const t=(W.slice(0,i)+v+W.slice(i+k)).toLowerCase();if(DICT.has(t))return;bad.add(v);ws.push(v)};
+ if(k==1)for(const c of alt1(a)){if(ws.length==2)break;ok(c)}
+ else{ok(a[1]+a[0]);for(let t=0;t<40&&ws.length<2;t++){const j=Math.random()<.5?0:1,c=alt1(a[j])[Math.floor(Math.random()*3)];ok(j?a[0]+c:c+a[1])}}
+ if(ws.length<2)return null;const f=v=>opt([v],v),ans=f(a);
+ return{q:W.slice(0,i)+'_'.repeat(k)+W.slice(i+k),sub:x.z+'　缺了哪'+(k==2?'兩':'一')+'個字母？',tag:'單字填空',sp:1,ans,opts:shuf([ans,...ws.map(f)]),full:`${W} = ${x.z}`,why:x.th.n,say:W,tab:x.t+'.'+x.i}}
+// 聽音辨字：念出單字，從三個長得像的字裡找出來
+function earQ(x,pool){const L=x.w.toLowerCase(),sc=y=>{const b=y.w.toLowerCase();let s=-Math.abs(b.length-L.length);if(b[0]==L[0])s+=3;if(b.slice(-2)==L.slice(-2))s+=2;if(b.slice(0,2)==L.slice(0,2))s+=2;return s+Math.random()*2};
+ const o=shuf(pool.concat(x.th)).filter(y=>y.w.toLowerCase()!=L&&/^[A-Za-z]/.test(y.w)).slice(0,80).sort((a,b)=>sc(b)-sc(a));const two=[];for(const y of o){if(two.length==2)break;if(!two.some(e=>e.w.toLowerCase()==y.w.toLowerCase()))two.push(y)}
+ const f=y=>opt([y.w],y.w),ans=f(x);return{q:'按這裡再聽一次',sub:'聽發音，選出你聽到的單字（請開聲音）',tag:'聽音辨字',ear:x.w,ans,opts:shuf([ans,...two.map(f)]),full:`${x.w} = ${x.z}`,why:x.th.n,say:x.w,tab:x.t+'.'+x.i}}
+GAMES.words={nm:'英文單字',tab:'英文單字',col:'#6b3fa0',N:3,speak:1,catT:'選程度，會越來越快',cats:[['0','國中基礎'],['1','國中進階'],['2','高中'],['3','會考基本'],['4','會考進階'],['all','全部']],
+ ways:[['mean','選意思'],['fill','單字填空'],['ear','聽音辨字'],['mix','混合']],way:'mean',
  tracks:TR.map(t=>({n:t.n,lv:[...t.th.map(a=>({n:a.n,s:a.slice(0,3).map(x=>x.z).join('、')+'…',w:a})),{n:'總複習',s:t.n+' '+t.all.length+' 個單字',w:t.all}]})),
  endless:k=>({w:k=='all'?every:TR[k].all}),
- get(L,p){const x=draw(L.w),o=(()=>{const o=[];for(const y of shuf(x.th))if(y!==x&&!near(x,y)&&!o.some(e=>near(e,y))&&o.push(y)==2)break;return o})(),en=Math.random()<(p<.35?.7:.4),f=y=>opt([en?y.z:y.w],y.w),ans=f(x);
+ get(L,p){let w=this.way;if(w=='mix')w=pick(['mean','fill','ear']);if(w=='fill'){const q=fillQ(draw(L.w),p);if(q)return q;w='mean'}if(w=='ear')return earQ(draw(L.w),L.w);
+  const x=draw(L.w),o=(()=>{const o=[];for(const y of shuf(x.th))if(y!==x&&!near(x,y)&&!o.some(e=>near(e,y))&&o.push(y)==2)break;return o})(),en=Math.random()<(p<.35?.7:.4),f=y=>opt([en?y.z:y.w],y.w),ans=f(x);
   return{q:en?x.w:x.z,sub:en?'中文是什麼？':'英文是哪一個？',ans,opts:shuf([ans,...o.map(f)]),full:`${x.w} = ${x.z}`,why:x.th.n,say:x.w,tab:x.t+'.'+x.i}},
  bill:L=>{const x=pick(L.w);return[x.w,x.z]}, tab0:L=>L.w[0].t+'.'+L.w[0].i,
  tabs:k=>TR[+k.split('.')[0]].th.map((a,i)=>[k.split('.')[0]+'.'+i,a.n]),
