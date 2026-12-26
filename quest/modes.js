@@ -175,7 +175,7 @@ const blank=(x,ks)=>x.c.map((c,i)=>ks.includes(i)?'□':c).join(''), ch=(c,v)=>(
 const fill=(x,b,q,tag)=>{const ans=ch(x.c[b.k],1);return{q,sub:x.d,tag,ans,opts:shuf([ans,...b.x.map(c=>ch(c,0))]),full:x.w,why:x.d,tab:x.t+'.'+x.i,tile:1}};
 const uniq=x=>new Set(x.c).size==4;
 const TY=[['0','補一個字'],['1','挑錯字'],['2','補兩個字']];
-GAMES.idioms={nm:'國語成語',tab:'國語成語',col:'#8c2f63',N:4,catT:'選程度和題型，會越來越快',cats:['國中','高中'].flatMap((n,t)=>[[t+'.a',n+'全部',TR[t].all.length],...TY.map(([k,m])=>[t+'.'+k,n==='國中'?'國中'+m.replace('個',''):'高中'+m.replace('個','')])]),
+GAMES.idioms={nm:'國語成語',unit:'句',tab:'國語成語',col:'#8c2f63',N:4,catT:'選程度和題型，會越來越快',cats:['國中','高中'].flatMap((n,t)=>[[t+'.a',n+'全部',TR[t].all.length],...TY.map(([k,m])=>[t+'.'+k,n==='國中'?'國中'+m.replace('個',''):'高中'+m.replace('個','')])]),
  tracks:TR.map(t=>({n:t.n,c:t.all.length,lv:[...t.th.map(a=>({n:a.n,s:a.slice(0,2).map(x=>x.w).join('、')+'…',w:a})),{n:'總複習',s:t.n+' '+t.all.length+' 個成語',w:t.all}]})),
  endless:k=>{const[t,y]=k.split('.');return{w:(TR[t]||TR[0]).all,ty:y=='a'||y==null?null:+y}},
  get(L,p){const x=draw(L.w);let y=L.ty??(p<.35?0:p<.65?R(0,1):R(0,2));if(y==1&&!uniq(x))y=0;if(y==2&&x.b.length<2)y=0;
