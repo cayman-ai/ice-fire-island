@@ -47,7 +47,7 @@ h1,h2,h3,p{margin:0}
 .pads button{position:absolute;bottom:max(16px,env(safe-area-inset-bottom));border:3px solid #fff;color:#fff;background:rgba(20,35,31,.72);display:grid;place-items:center;font-weight:900;font-size:15px}
 .pads button.dn{filter:brightness(1.5);transform:scale(.94)}
 .pads svg{width:32px;height:32px}
-#bL,#bR{width:82px;height:82px;border-radius:50%}#bL{left:16px}#bR{right:16px}
+#bL,#bR{width:82px;height:82px;border-radius:50%}#bS{display:none;border-radius:999px;grid-template-columns:auto 1fr auto!important;padding:0 14px;touch-action:none}#bS i{height:60%;border-left:2px dashed rgba(255,255,255,.45);justify-self:center}body.touch #bS{display:grid}body.touch #bL,body.touch #bR{display:none}#bL{left:16px}#bR{right:16px}
 #bD,#bU{width:72px;height:72px;border-radius:16px;line-height:1.1}
 #bD{left:114px;background:rgba(196,48,35,.88)}#bU{right:114px;background:rgba(7,112,79,.9)}
 #pop{position:absolute;left:0;right:0;top:31%;text-align:center;font-weight:900;font-size:clamp(28px,6vw,52px);color:#fff;-webkit-text-stroke:8px var(--ink);paint-order:stroke fill;opacity:0}
@@ -90,6 +90,7 @@ h1,h2,h3,p{margin:0}
   <button id="bL" aria-label="往左"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4l-8 8 8 8"/></svg></button>
   <button id="bD"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6l7 6 7-6M5 13l7 6 7-6"/></svg>減速</button>
   <button id="bU"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 18l7-6 7 6M5 11l7-6 7 6"/></svg>加速</button>
+  <button id="bS" aria-label="左右：手指按左邊往左，按右邊往右，也可以左右滑"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4l-8 8 8 8"/></svg><i></i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4l8 8-8 8"/></svg></button>
   <button id="bR" aria-label="往右"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4l8 8-8 8"/></svg></button>
  </div>
 </div>
@@ -639,7 +640,7 @@ function trick(n,vy=6.6){g.vy=vy;g.y=Math.max(g.y,.01);g.air0=2*vy/17;g.trick={k
 function judge(){g.armed=false;const i=g.lane,q=g.cur,o=q.opts[i],right=o===q.ans,s=gate.s[i];
  if(right&&q.next){s.visible=false;puff(s.position.x,1.8,-1,24,CONF,6);A.sfx.star(3);say('對了！再一個');g.pend=q.next;q.next.root=q;g.fb=.45;$('ask').className='tile';$('askS').textContent='第一個字答對了';$('askQ').textContent=q.next.q;$('askX').textContent=q.sub;$('opts').hidden=true;return}
 g.near='';
- if(right){g.ok++;g.run++;g.combo++;S.total++;const fast=g.v>baseV()*1.15?50:0,p=100+Math.min(5,g.combo-1)*20+fast;g.score+=p;s.visible=false;puff(s.position.x,1.8,-1,46,CONF,7);A.sfx.ok();trick();say(g.combo>=3?`${g.combo} 連對！+${p}`:`答對！+${p}`);
+ if(right){g.ok++;g.run++;g.combo++;S.total++;const heal=g.combo%5==0&&g.hp<5;if(heal){g.hp++;hud()}const fast=g.v>baseV()*1.15?50:0,p=100+Math.min(5,g.combo-1)*20+fast;g.score+=p;s.visible=false;puff(s.position.x,1.8,-1,46,CONF,7);A.sfx.ok();trick();say((heal?'連對 5 題，補回一顆心！':'')+(g.combo>=3?`${g.combo} 連對！+${p}`:`答對！+${p}`));
   $('ask').className='ok';$('askS').textContent=fast?'加速過關，多 50 分':'答對了';g.fb=1.15;
   const ni=BD.findIndex(b=>b.a==S.total);if(ni>0){S.bd=ni;setBoard(ni);g.got=ni;setTimeout(()=>{toast(`得到新造型：${BD[ni].n}`);A.sfx.unlock()},700)}
   save()}
@@ -703,16 +704,17 @@ addEventListener('keydown',e=>{const k=e.key;if(k.startsWith('Arrow')&&g.st!='me
 addEventListener('keyup',e=>{if(e.key=='ArrowUp'||e.key=='w')g.up=false;if(e.key=='ArrowDown'||e.key=='s')g.down=false});
 addEventListener('blur',()=>{g.up=g.down=false});
 for(const[id,on,off]of[['bL',()=>steer(-1)],['bR',()=>steer(1)],['bU',()=>g.up=true,()=>g.up=false],['bD',()=>g.down=true,()=>g.down=false]]){const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();b.classList.add('dn');on()});for(const x of['pointerup','pointercancel','pointerleave'])b.addEventListener(x,()=>{b.classList.remove('dn');off&&off()});b.addEventListener('contextmenu',e=>e.preventDefault())}
+{const b=$('bS'),pick=e=>{if(!$('padset').hidden)return;const r=b.getBoundingClientRect(),f=(e.clientX-r.left)/r.width,n=Math.max(0,Math.min(NW-1,Math.floor(f*NW)));if(['run','count'].includes(g.st)&&n!=g.lane){g.lane=n;A.sfx.turn()}};let on=false;b.addEventListener('pointerdown',e=>{if(!$('padset').hidden)return;e.preventDefault();on=true;b.classList.add('dn');try{b.setPointerCapture(e.pointerId)}catch(_){}pick(e)});b.addEventListener('pointermove',e=>{if(on)pick(e)});for(const x of['pointerup','pointercancel'])b.addEventListener(x,()=>{on=false;b.classList.remove('dn')});b.addEventListener('contextmenu',e=>e.preventDefault())}
 {let sx=null;cv.addEventListener('pointerdown',e=>sx=e.clientX);cv.addEventListener('pointermove',e=>{if(sx!=null&&Math.abs(e.clientX-sx)>36){steer(Math.sign(e.clientX-sx));sx=null}});addEventListener('pointerup',()=>sx=null)}
 
 /* 手機按鈕位置（存在這台裝置；直拿、橫拿分開記） */
-const PADS=['bL','bR','bD','bU'],isTouch=()=>matchMedia('(pointer:coarse)').matches||innerWidth<=560;
+const PADS=['bS','bD','bU'],isTouch=()=>matchMedia('(pointer:coarse)').matches||innerWidth<=560;
 S.pad=Object.assign({l:'L',z:1,p:{}},S.pad);
 const ori=()=>innerWidth<innerHeight?'v':'h';
 function placePads(){const t=isTouch(),w=innerWidth,h=innerHeight,m=10;document.body.classList.toggle('touch',t);if(!t){PADS.forEach(i=>$(i).removeAttribute('style'));return}
  const z=Math.min(S.pad.z,(w-34)/296),A1=76*z,B1=66*z,gp=9,y=h-14-A1/2,near=(a,b)=>[m+a/2,m+a+gp+b/2];
- const[l1,l2]=near(A1,A1),[s1,s2]=near(B1,B1),pos=S.pad.l=='R'?{bD:s1,bU:s2,bL:w-l2,bR:w-l1}:S.pad.l=='S'?{bL:l1,bR:w-l1,bD:w<700?w/2-B1/2-5:l1+A1/2+gp+B1/2,bU:w<700?w/2+B1/2+5:w-l1-A1/2-gp-B1/2}:{bL:l1,bR:l2,bD:w-s2,bU:w-s1};
- const cu=S.pad.p[ori()]||{};for(const i of PADS){const r=i=='bL'||i=='bR',q=r?A1:B1,c=cu[i],x=c?c[0]*w:pos[i],yy=c?c[1]*h:y,cl=(v,mx)=>Math.max(q/2+4,Math.min(mx-q/2-4,v)),e=$(i).style;e.width=e.height=q+'px';e.left=cl(x,w)-q/2+'px';e.top=cl(yy,h)-q/2+'px';e.right=e.bottom='auto';e.fontSize=Math.round(14*z)+'px';$(i).firstElementChild.style.width=$(i).firstElementChild.style.height=Math.round((r?32:26)*z)+'px'}}
+ const W2=A1*2+gp,[s1,s2]=near(B1,B1),pos=S.pad.l=='R'?{bD:s1,bU:s2,bS:w-m-W2/2}:S.pad.l=='S'?{bS:w/2,bD:m+B1/2,bU:w-m-B1/2}:{bS:m+W2/2,bD:w-s2,bU:w-s1};
+ const cu=S.pad.p[ori()]||{};for(const i of PADS){const r=i=='bS',q=r?A1:B1,qw=r?W2:B1,c=cu[i],x=c?c[0]*w:pos[i],yy=c?c[1]*h:y,cl=(v,mx,qq)=>Math.max(qq/2+4,Math.min(mx-qq/2-4,v)),e=$(i).style;e.width=qw+'px';e.height=q+'px';e.left=cl(x,w,qw)-qw/2+'px';e.top=cl(yy,h,q)-q/2+'px';e.right=e.bottom='auto';e.fontSize=Math.round(14*z)+'px';$(i).querySelectorAll('svg').forEach(v=>v.style.width=v.style.height=Math.round((r?32:26)*z)+'px')}}
 function padUI(){for(const[id,v]of[['sndS',S.mute?'0':'1'],['padL',Object.keys(S.pad.p[ori()]||{}).length?'':S.pad.l],['padZ',String(S.pad.z)]])$(id).querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v==v));placePads()}
 let padFrom='';function openPads(){padFrom=$('pause').hidden?'menu':'pause';$('pause').hidden=true;$('padset').hidden=false;if(isTouch()){$('hud').classList.add('setp');$('hud').hidden=false}padUI()}
 function closePads(){if($('padset').hidden)return;$('padset').hidden=true;$('hud').classList.remove('setp');if(padFrom=='menu')$('hud').hidden=true;else $('pause').hidden=false;save()}
