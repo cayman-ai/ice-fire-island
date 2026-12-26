@@ -108,9 +108,9 @@ function fillQ(x,p){const W=x.w;if(!/^[A-Za-z]{3,}$/.test(W))return null;const n
 function earQ(x,pool){const L=x.w.toLowerCase(),sc=y=>{const b=y.w.toLowerCase();let s=-Math.abs(b.length-L.length);if(b[0]==L[0])s+=3;if(b.slice(-2)==L.slice(-2))s+=2;if(b.slice(0,2)==L.slice(0,2))s+=2;return s+Math.random()*2};
  const o=shuf(pool.concat(x.th)).filter(y=>y.w.toLowerCase()!=L&&/^[A-Za-z]/.test(y.w)).slice(0,80).sort((a,b)=>sc(b)-sc(a));const two=[];for(const y of o){if(two.length==2)break;if(!two.some(e=>e.w.toLowerCase()==y.w.toLowerCase()))two.push(y)}
  const f=y=>opt([y.w],y.w),ans=f(x);return{q:'按這裡再聽一次',sub:'聽發音，選出你聽到的單字（請開聲音）',tag:'聽音辨字',ear:x.w,ans,opts:shuf([ans,...two.map(f)]),full:`${x.w} = ${x.z}`,why:x.th.n,say:x.w,tab:x.t+'.'+x.i}}
-GAMES.words={nm:'英文單字',tab:'英文單字',col:'#6b3fa0',N:3,speak:1,catT:'選程度，會越來越快',cats:[['0','國中基礎'],['1','國中進階'],['2','高中'],['3','會考基本'],['4','會考進階'],['all','全部']],
+GAMES.words={nm:'英文單字',tab:'英文單字',col:'#6b3fa0',N:3,speak:1,catT:'選程度，會越來越快',cats:[...TR.map((t,i)=>[String(i),t.n,t.all.length]),['all','全部',every.length]],
  ways:[['mean','選意思'],['fill','單字填空'],['ear','聽音辨字'],['mix','混合']],way:'mean',
- tracks:TR.map(t=>({n:t.n,lv:[...t.th.map(a=>({n:a.n,s:a.slice(0,3).map(x=>x.z).join('、')+'…',w:a})),{n:'總複習',s:t.n+' '+t.all.length+' 個單字',w:t.all}]})),
+ tracks:TR.map(t=>({n:t.n,c:t.all.length,lv:[...t.th.map(a=>({n:a.n,s:a.slice(0,3).map(x=>x.z).join('、')+'…',w:a})),{n:'總複習',s:t.n+' '+t.all.length+' 個單字',w:t.all}]})),
  endless:k=>({w:k=='all'?every:TR[k].all}),
  get(L,p){let w=this.way;if(w=='mix')w=pick(['mean','fill','ear']);if(w=='fill'){const q=fillQ(draw(L.w),p);if(q)return q;w='mean'}if(w=='ear')return earQ(draw(L.w),L.w);
   const x=draw(L.w),o=(()=>{const o=[];for(const y of shuf(x.th))if(y!==x&&!near(x,y)&&!o.some(e=>near(e,y))&&o.push(y)==2)break;return o})(),en=Math.random()<(p<.35?.7:.4),f=y=>opt([en?y.z:y.w],y.w),ans=f(x);
