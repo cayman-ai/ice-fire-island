@@ -739,7 +739,7 @@ function step(dt){
  // 世界往後退
  for(const c of chunks){c.position.z+=mv;if(c.position.z>CH+14)c.position.z-=NC*CH}
  bill.position.z+=mv;if(bill.position.z>8){bill.position.z-=170;if(g.st!='menu')newBill()}
- g.ph=(g.ph||0)+mv;{const a=uA.value,l=LAND[curTh],m=g.st=='menu',q=calm?.45:1,f=m?1:Math.min(1,dt*1.2);a.x+=((m?0:l[0]*q)-a.x)*f;a.y+=((m?0:l[1]*q)-a.y)*f;a.z+=((m?0:l[2]*q)-a.z)*f;uD.value=g.ph;if(F1R&&!m)f1tick();g.slope=Hs(g.ph,a);const cs=Cs(g.ph,a);uO.value.set(Hy(g.ph,a),g.slope*KEEP,Cx(g.ph,a),cs);skyM.map.offset.x=-cs*.4775;sky.position.y=150-g.slope*KEEP*300;
+ g.ph=(g.ph||0)+mv;{const a=uA.value,l=LAND[curTh],m=g.st=='menu',q=calm?.45:1,f=m?1:Math.min(1,dt*1.2);a.x+=((m?0:l[0]*q*1.5)-a.x)*f;a.y+=((m?0:l[1]*q*1.5)-a.y)*f;a.z+=((m?0:l[2]*q)-a.z)*f;uD.value=g.ph;if(F1R&&!m)f1tick();g.slope=Hs(g.ph,a);const cs=Cs(g.ph,a);uO.value.set(Hy(g.ph,a),g.slope*KEEP,Cx(g.ph,a),cs);skyM.map.offset.x=-cs*.4775;sky.position.y=150-g.slope*KEEP*300;
   // 顛簸：路面抖動＋減速丘／土堆
   const ro=m||calm?0:l[3],p=g.ph;let h=ro*(.022*Math.sin(p*2.1)+.016*Math.sin(p*3.7+1)),d=0;for(const c of chunks)for(const z of c.bumps||[]){const e=(c.position.z+z)/.62;if(e>-3&&e<3){const k=.19*Math.exp(-e*e);h+=k;d+=k*e*1.6;if(e>-.4&&e<.5&&!c.hit){c.hit=1;if(!m&&!calm){A.sfx.thud();g.shake=Math.max(g.shake,.14)}}}else if(e<-3)c.hit=0}g.gy=m?0:Math.max(0,h);g.tilt=m?0:d+ro*.012*Math.sin(p*2.6)}
  if(g.st!='pause'){
