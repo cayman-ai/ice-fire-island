@@ -111,7 +111,7 @@ h1,h2,h3,p{margin:0}
 #boards button.lock canvas{filter:grayscale(1);opacity:.28}
 #boards i{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;font-weight:900;font-size:13px;white-space:nowrap}
 #lvls{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
-#lvls .pick{padding:4px 1px;line-height:1.3;font-size:17px}#mode{display:grid;gap:6px}#mode small,#cats small{display:block;font-size:11px;font-weight:700;opacity:.85;line-height:1.1}#wm{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}#wm button{min-height:44px;border-radius:10px;background:var(--mist);font-weight:900;font-size:15px}#wm button.on{background:var(--green);color:#fff}#wmN{color:#b92b1e;font-weight:900}#ask.sp #askQ{letter-spacing:.14em}#ask.ear{pointer-events:auto;cursor:pointer}#mode .pick{padding:4px 2px;font-size:15px}
+#lvls .pick{padding:4px 1px;line-height:1.3;font-size:17px}#mode{display:grid;gap:6px}#pcTip{display:none;position:fixed;z-index:4;left:14px;bottom:calc(79% + 8px);margin:0;font-size:13px;font-weight:700;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.9),0 0 2px rgba(0,0,0,.9);pointer-events:none}body.touch #pcTip{display:block}body:has(#menu[hidden]) #pcTip{display:none}#mode small,#cats small{display:block;font-size:11px;font-weight:700;opacity:.85;line-height:1.1}#wm{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}#wm button{min-height:44px;border-radius:10px;background:var(--mist);font-weight:900;font-size:15px}#wm button.on{background:var(--green);color:#fff}#wmN{color:#b92b1e;font-weight:900}#ask.sp #askQ{letter-spacing:.14em}#ask.ear{pointer-events:auto;cursor:pointer}#mode .pick{padding:4px 2px;font-size:15px}
 #nav{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:var(--mist);border-radius:14px;padding:4px}#nav a{display:grid;place-items:center;min-height:44px;border-radius:11px;color:var(--ink);text-decoration:none;font-weight:900;font-size:17px}#nav a.on{background:var(--c);color:#fff}
 #cats.few,.tabs.few{grid-template-columns:repeat(auto-fit,minmax(0,1fr));grid-auto-flow:column;grid-auto-columns:1fr;grid-template-columns:none}#cats.four{grid-template-columns:repeat(4,1fr)}#cats.four button{font-size:13px}#cats button,.tabs button{padding:2px;line-height:1.2}
 .tabs button{font-size:14px!important;white-space:pre-line}.card:has(.pt){width:min(940px,100%)}.ky{white-space:nowrap}
@@ -126,6 +126,7 @@ h1,h2,h3,p{margin:0}
 @media(orientation:portrait){#menu{top:auto;right:0;width:100%;max-height:79%;justify-content:flex-start;border-right:0;border-top:4px solid var(--ink);border-radius:24px 24px 0 0;background:rgba(255,255,255,.985);padding:10px 14px;gap:8px}#boards button{height:54px}#boards canvas{height:42px;width:13px}#menu h1{font-size:30px}}
 @media(max-height:560px) and (orientation:landscape){#menu{justify-content:flex-start;gap:8px;padding:10px 14px}#menu h1{font-size:28px}#boards button{height:60px}#boards canvas{height:46px;width:14px}}
 </style>
+<p id="pcTip">建議使用電腦遊玩。</p>
 <div id="menu">
 <div id="mb">
  <nav id="nav" aria-label="四個遊戲頁面"></nav>
@@ -687,6 +688,8 @@ function setLv(){LV=SCN.map((s,i)=>({...s,...GM.tracks[trk()].lv[i]}))}
 function setGame(id){if(!GAMES[id])id='units';if(GM===GAMES[id])return;S.gm=id;GM=GAMES[id];if(id=='words')vload();NW=GM.N;LANE=NW==4?2.45:3.1;gate.s.forEach(s=>s.visible=false);gate.s=gate.sets[NW];selLv=0;setLv();selLv=Math.min(PG().open,NL)-1;
  document.documentElement.style.setProperty('--green',GM.col);document.title=GM.nm+'｜練武功';$('opts').innerHTML='<span></span>'.repeat(NW);$('opts').style.gridTemplateColumns=`repeat(${NW},1fr)`;save();toMenu()}
 addEventListener('hashchange',()=>setGame(location.hash.slice(1)));
+// 「建議使用電腦遊玩。」貼在選單上緣正上方
+{const t=$('pcTip'),m=$('menu'),f=()=>{const r=m.getBoundingClientRect();if(r.top<40){t.style.left=r.right+14+'px';t.style.bottom='14px'}else{t.style.left='14px';t.style.bottom=innerHeight-r.top+8+'px'}};try{new ResizeObserver(f).observe(m)}catch(e){}addEventListener('resize',f);f()}
 $('ask').addEventListener('pointerdown',e=>{const c=g.cur;if(c&&c.ear&&g.armed){e.stopPropagation();speak(c.ear)}});
 function menu(){$('ttl').textContent=GM.nm;$('nav').innerHTML=Object.entries(GAMES).map(([k,v])=>`<a href="#${k}" class="${k==S.gm?'on':''}" style="--c:${v.col}">${v.tab}</a>`).join('');$('nav').querySelectorAll('a').forEach(a=>a.onclick=()=>setGame(a.hash.slice(1)));
  document.querySelectorAll('#who [data-c]').forEach(b=>{b.classList.toggle('on',b.dataset.c==S.ch);b.onclick=()=>{S.ch=b.dataset.c;save();makeRider(S.ch);menu()}});fitMenu();
