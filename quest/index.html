@@ -731,11 +731,11 @@ function step(dt){
  if(toastT>0&&(toastT-=dt)<=0)$('toast').hidden=true;
  // 速度
  g.upT=run&&g.up&&!g.down?Math.min(3,(g.upT||0)+dt):Math.max(0,(g.upT||0)-dt*2);let tv=0;if(run){tv=b*(g.up?2.2*(1+.35*g.upT/3):g.down?.45:1)*(1-Math.max(-.2,Math.min(.2,g.slope||0))*.75);if(g.boost>0&&!g.down)tv=Math.max(tv,b*1.8);if(g.slow>0){g.slow-=dt;tv=b*.4}}else if(g.st=='count')tv=b*.25;else if(g.st=='end'&&g.win)tv=5;
- tv=Math.min(tv,160/3.6); // 最高 160 km/h，到了再按加速也不會更快
+ tv=Math.min(tv,150/3.6); // 最高 150 km/h，到了再按加速也不會更快
  if(g.st!='pause')g.v+=(tv-g.v)*Math.min(1,dt*(g.st=='crash'?3:tv>g.v?2.2:4.5));
  const mv=g.st=='pause'?0:g.v*dt;
  if(run){g.dist+=mv;$('dist').textContent=km(g.dist)}
- {const k=Math.max(0,g.v)*3.6,n=Math.round(k);$('ndl').style.transform=`rotate(${Math.min(160,k)*1.125-90}deg)`;if(n!==g.kn){g.kn=n;$('kmh').textContent=n}}
+ {const k=Math.max(0,g.v)*3.6,n=Math.round(k);$('ndl').style.transform=`rotate(${Math.min(150,k)*1.2-90}deg)`;if(n!==g.kn){g.kn=n;$('kmh').textContent=n}}
  // 世界往後退
  for(const c of chunks){c.position.z+=mv;if(c.position.z>CH+14)c.position.z-=NC*CH}
  bill.position.z+=mv;if(bill.position.z>8){bill.position.z-=170;if(g.st!='menu')newBill()}
