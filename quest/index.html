@@ -730,7 +730,7 @@ function step(dt){
  if(g.st=='count'){const o=Math.ceil(g.ct);g.ct-=dt;const n=Math.ceil(g.ct);if(n!=o&&n>0&&n<4){say(n);A.sfx.cnt()}if(g.ct<=0){g.st='run';ask();say('出發！');A.sfx.go()}}
  if(toastT>0&&(toastT-=dt)<=0)$('toast').hidden=true;
  // 速度
- g.upT=run&&g.up&&!g.down?Math.min(3,(g.upT||0)+dt):Math.max(0,(g.upT||0)-dt*2);let tv=0;if(run){tv=b*(g.up?2.2*(1+.35*g.upT/3):g.down?.45:1)*(1-Math.max(-.2,Math.min(.2,g.slope||0))*.75);if(g.boost>0&&!g.down)tv=Math.max(tv,b*2.4);if(g.slow>0){g.slow-=dt;tv=b*.4}}else if(g.st=='count')tv=b*.25;else if(g.st=='end'&&g.win)tv=5;
+ g.upT=run&&g.up&&!g.down?Math.min(3,(g.upT||0)+dt):Math.max(0,(g.upT||0)-dt*2);let tv=0;if(run){tv=b*(g.up?2.2*(1+.35*g.upT/3):g.down?.45:1)*(1-Math.max(-.2,Math.min(.2,g.slope||0))*.75);if(g.boost>0&&!g.down)tv=Math.max(tv,b*2);if(g.slow>0){g.slow-=dt;tv=b*.4}}else if(g.st=='count')tv=b*.25;else if(g.st=='end'&&g.win)tv=5;
  if(g.st!='pause')g.v+=(tv-g.v)*Math.min(1,dt*(g.st=='crash'?3:tv>g.v?2.2:4.5));
  const mv=g.st=='pause'?0:g.v*dt;
  if(run){g.dist+=mv;$('dist').textContent=km(g.dist)}
