@@ -31,10 +31,6 @@
 @media(orientation:landscape) and (max-height:480px){#menu{gap:6px!important;padding:8px 14px!important}#menu>#mb{gap:6px}#menu>#start{min-height:42px}#fits img{height:34px}#mb #nav a{min-height:36px}#mb #boards button{height:40px}#mb #boards canvas{height:32px;width:11px}}
 /* 週期表：淺色格子用深色字；本關的元素加紅框 */
 .sB .pt div,.sB .pt small,.sB .pt b,.sB .ky{color:#11231d}.sB .ky{padding:1px 6px;border-radius:6px}.sB .pt .on{border-color:#d8432f}
-/* 回冰火島：只在選單畫面出現 */
-#isle{position:fixed;z-index:4;top:12px;right:12px;min-height:44px;padding:0 16px;display:flex;align-items:center;border-radius:22px;border:1.5px solid #d9c27a;background:rgba(9,28,23,.88);color:#f3e6ae;font-weight:900;font-size:16px;text-decoration:none}#isle:hover{background:#1d4a3e}
-body:has(#menu[hidden]) #isle{display:none}
-@media(orientation:portrait){#isle{right:auto;left:10px;top:10px;font-size:15px;padding:0 13px}}
 #hearts.hit{animation:hit .5s}@keyframes hit{0%,50%{transform:scale(1.08)}25%,75%{transform:translateX(-3px)}}@media(prefers-reduced-motion:reduce){#hearts.hit{animation:none}}
 .sB #hearts svg:not(.off){color:#ff6a5a}
 #mb #nav a{font-size:16px;white-space:nowrap}@media(max-width:380px){#mb #nav a{font-size:14px}}
