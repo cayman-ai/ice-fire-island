@@ -622,7 +622,7 @@ function startRun(lv,keep){A.init();g.end=lv==NL;g.lv=g.end?0:lv;setTheme(g.end?
  $('menu').hidden=$('end').hidden=$('pause').hidden=true;$('hud').hidden=false;$('ask').className='';$('askS').textContent=g.end?'無限挑戰':`第 ${lv+1} 關　${conf().s}`;$('askQ').textContent=conf().n;$('askX').textContent=g.end?'看你能走多遠':`答對 ${NEED} 題抵達終點`;$('opts').hidden=true;hud();fit();newBill();seedFolk();f1start(lv)}
 function newBill(){drawSign(bill.m,GM.bill(conf()),'#1267c9')}
 function ask(){const L=conf(),two=g.pend;const lf=NEED-g.ok,due=!two&&g.redo.length&&(g.redo[0].in<=0||!g.end&&lf<=g.redo.length)?g.redo.shift().q:null;if(!two)g.redo.forEach(x=>x.in--);g.cur=g.pend||due||GM.get(L,g.end?Math.min(1,g.ok/20):g.ok/NEED);g.pend=null;const c=g.cur;c.opts.forEach((o,i)=>{const s=gate.s[i];c.tile?drawTile(s.m,o.t,GM.col):drawSign(s.m,o.ls,GM.col);s.visible=true;s.position.set(LX(i),0,0);s.rotation.set(0,0,0);s.fly=null;$('opts').children[i].textContent=o.t});
- gate.position.z=-baseV()*L.t*(two?.62:g.end?1:1-.15*Math.min(1,g.ok/NEED));gate.visible=true;$('ask').className=(c.long?'long ':'')+(c.tile?'tile':'')+(c.sp?' sp':'')+(c.ear?' ear':'');$('askS').textContent=(g.end?`答對 ${g.ok} 題`:`第 ${g.lv+1} 關　${g.ok} / ${NEED}`)+(c.again?'　再試一次':'')+(c.tag?'　'+c.tag:c.again?'':nextB());$('askQ').textContent=c.q;$('askX').textContent=c.sub||'';$('opts').hidden=false;g.hot=null;g.armed=true;if(c.ear){speak(c.ear);setTimeout(()=>{if(g.cur===c&&g.armed)speak(c.ear)},2600)}if(!two&&(g.ok+g.miss>0&&Math.random()<.45||g.ok+g.miss==1))petCome(gate.position.z*.55,anyLane());if(!two)dropThings()}
+ gate.position.z=-baseV()*L.t*(two?.62:g.end?1:1-.15*Math.min(1,g.ok/NEED));gate.visible=true;$('ask').className=(c.long?'long ':'')+(c.tile?'tile':'')+(c.sp?' sp':'')+(c.ear?' ear':'');$('askS').textContent=(g.end?`答對 ${g.ok} 題`:`第 ${g.lv+1} 關　${g.ok} / ${NEED}`)+(c.again?'　再試一次':'')+(c.tag?'　'+c.tag:c.again?'':nextB());$('askQ').textContent=c.q;$('askX').textContent=c.sub||'';$('opts').hidden=false;g.hot=null;g.armed=true;if(c.ear){speak(c.ear);setTimeout(()=>{if(g.cur===c&&g.armed)speak(c.ear)},3000)}if(!two&&(g.ok+g.miss>0&&Math.random()<.45||g.ok+g.miss==1))petCome(gate.position.z*.55,anyLane());if(!two)dropThings()}
 const nextB=()=>{const b=BD.find(b=>b.a>S.total);return b?`　再答對 ${b.a-S.total} 題得新造型`:''};
 function dropThings(){ // 題目跑到一半的路上：香蕉皮、加速器、光環
  things.forEach(t=>t.visible=false);const D=gate.position.z,put=(k,f)=>{const t=thing[k];t.visible=true;t.on=true;t.fly=0;t.rotation.set(0,0,0);t.position.set(LX(anyLane()),.02,D*f)};
@@ -647,7 +647,7 @@ g.near='';
   const ni=BD.findIndex(b=>b.a==S.total);if(ni>0){S.bd=ni;setBoard(ni);g.got=ni;setTimeout(()=>{toast(`得到新造型：${BD[ni].n}`);A.sfx.unlock()},700)}
   save()}
  else{g.miss++;g.runMiss++;g.combo=0;g.hp--;g.wrong.push(q);{const o=q.root||q;g.redo.push({in:Math.random()<.5?2:3,q:{...o,again:1,opts:o.tag=='挑出錯字'?o.opts:o.opts.slice().sort(()=>Math.random()-.5)}})}g.boost=0;s.fly={vx:(Math.random()-.5)*5,vy:7,r:6};puff(s.position.x,1.4,-1,18,['#f4503f','#fff','#07704f'],5);A.sfx.no();pose.wob=1;g.shake=.5;g.slow=1.6;$('ask').className='no';$('askS').textContent=`撞到「${o.t}」`;g.fb=3.4}
- $('askQ').textContent=(right?'':'正確：')+q.full;$('askX').textContent=q.why;if(q.say)speak(q.say);$('opts').hidden=true;hud();
+ $('askQ').textContent=(right?'':'正確：')+q.full;$('askX').textContent=q.why;if(q.say&&!q.ear)speak(q.say);$('opts').hidden=true;hud();
  if(g.hp<=0){g.st='crash';g.ct=2.2;return}
  if(!g.end&&g.ok>=NEED){g.fin=true;folk.forEach((f,i)=>{if(f.z<-26&&!f.dog)place(f,i,f.z)});fin.visible=true;fin.position.z=-g.v*1.6-46;drawSign(fin.m,['終點　'+LV[g.lv].n],GM.col);return}
  if(g.end&&right&&g.ok%10==0){g.swap=1.0;toast('換場景，速度再加快！')}
@@ -668,7 +668,7 @@ let vbuf,vask;const vload=()=>vask??=fetch('voice.mp3').then(r=>r.ok?r.arrayBuff
 function speak(w){if(S.mute)return;const v=(window.VOICE||{})[w];A.init();if(v){vload().then(()=>vbuf?A.voice(vbuf.slice(v[0],v[0]+v[1])).catch(()=>tts(w)):tts(w))}else enA(w).catch(()=>tts(w))}
 // 沒在 voice.mp3 裡的字：用英文題庫網站的發音檔（檔名是文字的雜湊）
 function akey(s){let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507);h1^=Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507);h2^=Math.imul(h1^(h1>>>13),3266489909);return(4294967296*(2097151&h2)+(h1>>>0)).toString(16).padStart(14,'0')}
-const enA=w=>{const k=akey(w);return fetch(`../english/a/${k.slice(-2)}/${k}.mp3?v=1`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>A.voice(b))};
+const ENA=/github\.io$/.test(location.host)?'../english/a/':'https://cayman-ai.github.io/ice-fire-island/english/a/',enA=w=>{const k=akey(w);return fetch(`${ENA}${k.slice(-2)}/${k}.mp3?v=1`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>A.voice(b))};
 function tts(w){try{const u=new SpeechSynthesisUtterance(w);u.lang='en-US';u.rate=.9;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
 function pause(){if(!['run','count'].includes(g.st))return;g.was=g.st;g.st='pause';g.up=g.down=false;const c=g.cur&&g.armed?g.cur:null;$('now').hidden=!c;if(c)$('now').textContent=c.q+(c.sub?'　'+c.sub:'');
  cheat(g.cur?.tab||GM.tab0(conf()));$('pause').hidden=false;$('resume').focus({preventScroll:true})}
