@@ -112,7 +112,6 @@ h1,h2,h3,p{margin:0}
 #boards i{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;font-weight:900;font-size:13px;white-space:nowrap}
 #lvls{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
 #lvls .pick{padding:4px 1px;line-height:1.3;font-size:17px}#mode{display:grid;gap:6px}#mode small,#cats small{display:block;font-size:11px;font-weight:700;opacity:.85;line-height:1.1}#wm{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}#wm button{min-height:44px;border-radius:10px;background:var(--mist);font-weight:900;font-size:15px}#wm button.on{background:var(--green);color:#fff}#wmN{color:#b92b1e;font-weight:900}#ask.sp #askQ{letter-spacing:.14em}#ask.ear{pointer-events:auto;cursor:pointer}#mode .pick{padding:4px 2px;font-size:15px}
-#fxS{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}#fxS .pick{min-height:40px;font-size:14px;padding:2px}
 #lookB{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:44px;font-size:15px;text-align:left}#lookB b{white-space:nowrap}#lk{display:grid;gap:8px}#lk[hidden]{display:none}
 #nav{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:var(--mist);border-radius:14px;padding:4px}#nav a{display:grid;place-items:center;min-height:44px;border-radius:11px;color:var(--ink);text-decoration:none;font-weight:900;font-size:17px}#nav a.on{background:var(--c);color:#fff}
 #cats.few,.tabs.few{grid-template-columns:repeat(auto-fit,minmax(0,1fr));grid-auto-flow:column;grid-auto-columns:1fr;grid-template-columns:none}#cats.four{grid-template-columns:repeat(4,1fr)}#cats.four button{font-size:13px}#cats button,.tabs button{padding:2px;line-height:1.2}
@@ -132,7 +131,6 @@ h1,h2,h3,p{margin:0}
 <div id="mb">
  <nav id="nav" aria-label="四個遊戲頁面"></nav>
  <div class="hd"><div><p id="brand">練武功</p><h1 id="ttl">單位換算</h1></div><div id="who"><button class="pick" data-c="boy">男</button><button class="pick" data-c="girl">女</button><button class="pick" id="gear" data-pads aria-label="設定"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.500v3M12 18.500v3M2.500 12h3M18.500 12h3M5.300 5.300l2.100 2.100M16.600 16.600l2.100 2.100M5.300 18.700l2.100-2.100M16.600 7.400l2.100-2.100"/><circle cx="12" cy="12" r="6.600"/></svg></button></div></div>
- <div id="fxB"><h3><span>無敵特效（試看）</span><small id="fxN">點一下，角色身上會出現 3 秒</small></h3><div id="fxS"><button class="pick" data-v="0">原本</button><button class="pick" data-v="a">一 金星</button><button class="pick" data-v="b">二 光柱</button><button class="pick" data-v="c">三 拖尾</button></div></div>
  <button class="pick" id="lookB" aria-expanded="false"></button>
  <div id="lk" hidden>
  <div id="fits"></div>
@@ -606,26 +604,14 @@ const BOOST=4,HALO=8,thing={},things=[];
   const st=new T3.Mesh(new T3.CylinderGeometry(.06,.1,.3,8),M('#8a6a22'));st.position.y=.54;sp.add(st);const b=new T3.Mesh(blobG,blobM);b.scale.setScalar(1.9);b.position.y=.01;g.add(b);g.scale.setScalar(1.25);add('banana',g)}
  {const g=new T3.Group(),a=sign(2.1,3,256,366),c=a.cv.getContext('2d');c.fillStyle='#0b6f78';rr2(c,4,4,248,358,30);c.fill();c.strokeStyle='#fff';c.lineWidth=9;rr2(c,12,12,232,342,24);c.stroke();c.lineCap=c.lineJoin='round';for(let i=0;i<3;i++){c.strokeStyle=['#ffd02e','#6ff3e0','#ffffff'][i];c.lineWidth=30;const q=62+i*94;c.beginPath();c.moveTo(56,q+58);c.lineTo(128,q);c.lineTo(200,q+58);c.stroke()}a.tx.needsUpdate=true;a.rotation.x=-Math.PI/2;a.position.y=.05;g.add(a);const m=bend(new T3.MeshBasicMaterial({color:'#6ff3e0'}));g.ar=[];for(let i=0;i<3;i++){const s=new T3.Shape();s.moveTo(-.55,-.1);s.lineTo(0,.35);s.lineTo(.55,-.1);s.lineTo(.55,.16);s.lineTo(0,.61);s.lineTo(-.55,.16);const o=new T3.Mesh(new T3.ExtrudeGeometry(s,{depth:.1,bevelEnabled:false}),i==1?bend(new T3.MeshBasicMaterial({color:'#ffd02e'})):m);o.position.set(0,.55+i*.5,-.4);g.add(o);g.ar.push(o)}add('boost',g)}
  {const g=new T3.Group(),y=bend(new T3.MeshBasicMaterial({color:'#ffd84a'})),o=new T3.Mesh(new T3.TorusGeometry(.85,.13,12,36),y);o.position.y=1.25;g.add(o);const n=new T3.Mesh(new T3.TorusGeometry(.62,.05,8,30),bend(new T3.MeshBasicMaterial({color:'#fffbe0'})));n.position.y=1.25;g.add(n);g.ring=[o,n];const b=new T3.Mesh(blobG,blobM);b.scale.setScalar(1.8);b.position.y=.02;g.add(b);add('halo',g)}}
-// 角色身上的效果：頭上光環＋保護罩、加速火焰
-const aura=new T3.Group();{const y=new T3.MeshBasicMaterial({color:'#ffd84a'}),o=new T3.Mesh(new T3.TorusGeometry(.36,.05,10,32),y);o.rotation.x=Math.PI/2;aura.ring=o;const bub=new T3.Mesh(new T3.SphereGeometry(1.25,24,16),new T3.MeshBasicMaterial({color:'#ffe88a',transparent:true,opacity:.2,depthWrite:false}));bub.position.y=1.05;bub.scale.set(.9,1.05,1.1);aura.bub=bub;aura.add(o,bub);aura.visible=false;hero.add(aura)}
-// 無敵特效三版（試玩頁試看用）：S.fx = '0' 原本、'a' 金星繞身、'b' 金光護體、'c' 流光拖尾
+// 角色身上的效果：加速火焰（無敵特效在下面的 FX）
+// 無敵特效：流光拖尾（身上一圈柔光，身後拖一條金色光點）
 const FX=(()=>{const cv=document.createElement('canvas');cv.width=cv.height=64;const x=cv.getContext('2d'),gr=x.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.25,'rgba(255,246,200,.9)');gr.addColorStop(.6,'rgba(255,214,90,.35)');gr.addColorStop(1,'rgba(255,200,60,0)');x.fillStyle=gr;x.fillRect(0,0,64,64);
  const glow=new T3.CanvasTexture(cv),AB=T3.AdditiveBlending,sp=(c,o=1)=>new T3.Sprite(new T3.SpriteMaterial({map:glow,color:c,transparent:true,opacity:o,depthWrite:false,blending:AB}));
- // A 金星繞身：五顆小金星繞著身體轉，身後一團柔光
- const A=new T3.Group();A.st=[];{const m=new T3.MeshBasicMaterial({color:'#ffd23a'});for(let i=0;i<5;i++){const st=new T3.Mesh(starG,m);st.scale.setScalar(.7);const h=sp('#fff2a8',.9);h.scale.setScalar(.9);st.add(h);A.add(st);A.st.push(st)}A.gl=sp('#ffd860',.55);A.gl.scale.set(2.6,3,1);A.gl.position.set(0,1.1,.3);A.add(A.gl)}
- // B 金光護體：腳下金色光圈＋往上淡掉的光柱，光點往上飄
- const B=new T3.Group();{const c2=document.createElement('canvas');c2.width=8;c2.height=64;const y=c2.getContext('2d'),g2=y.createLinearGradient(0,64,0,0);g2.addColorStop(0,'rgba(255,225,110,.75)');g2.addColorStop(.5,'rgba(255,235,150,.25)');g2.addColorStop(1,'rgba(255,240,180,0)');y.fillStyle=g2;y.fillRect(0,0,8,64);
-  const col=new T3.Mesh(new T3.CylinderGeometry(.95,1.05,2.8,28,1,true),new T3.MeshBasicMaterial({map:new T3.CanvasTexture(c2),transparent:true,depthWrite:false,blending:AB,side:T3.DoubleSide}));col.position.y=1.4;B.col=col;
-  const ring=new T3.Mesh(new T3.RingGeometry(.75,1.15,40),new T3.MeshBasicMaterial({color:'#ffd84a',transparent:true,opacity:.8,depthWrite:false,blending:AB,side:T3.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.position.y=.04;B.ring=ring;
-  B.sp=[];for(let i=0;i<14;i++){const q=sp(i%3?'#ffe27a':'#ffffff',.9);q.u=Math.random();q.a=Math.random()*6.3;B.add(q);B.sp.push(q)}B.add(col,ring)}
- // C 流光拖尾：身上一圈柔光，身後拖一條金色光點
  const C=new T3.Group();C.gl=sp('#ffe58a',.6);C.gl.scale.set(2.4,2.8,1);C.gl.position.set(0,1.1,0);C.add(C.gl);
  const tr=[];for(let i=0;i<40;i++){const q=sp(i%4?'#ffd24a':'#ffffff',0);q.visible=false;q.frustumCulled=false;scene.add(q);tr.push({s:q,l:0})}let ti=0,acc=0;
- [A,B,C].forEach(o=>{o.visible=false;o.traverse(m=>m.frustumCulled=false);hero.add(o)});
- return{upd(k,dt,t,mv){A.visible=k=='a';B.visible=k=='b';C.visible=k=='c';
-  if(k=='a')A.st.forEach((st,i)=>{const a=t*2.4+i*Math.PI*2/5,r=1.05;st.position.set(Math.cos(a)*r,.75+i*.17+Math.sin(t*3+i)*.12,Math.sin(a)*r);st.rotation.set(0,-a+t*3,Math.sin(t*4+i)*.3)});
-  if(k=='a')A.gl.material.opacity=.45+Math.sin(t*6)*.12;
-  if(k=='b'){B.col.rotation.y=t*.8;B.col.material.opacity=.8+Math.sin(t*7)*.2;const p=1+Math.sin(t*6)*.08;B.ring.scale.set(p,p,p);B.ring.material.opacity=.65+Math.sin(t*6)*.2;B.sp.forEach(q=>{q.u=(q.u+dt*.55)%1;const r=.85;q.position.set(Math.cos(q.a+q.u*2)*r,.1+q.u*2.6,Math.sin(q.a+q.u*2)*r);const z=.35*(1-q.u)+.08;q.scale.set(z,z,1);q.material.opacity=1-q.u})}
+ C.visible=false;C.traverse(m=>m.frustumCulled=false);hero.add(C);
+ return{upd(k,dt,t,mv){C.visible=k=='c';
   if(k=='c'){C.gl.material.opacity=.5+Math.sin(t*7)*.12;acc+=dt;while(acc>.03){acc-=.03;const p=tr[ti];ti=(ti+1)%tr.length;p.l=1;p.s.visible=true;p.s.position.set(hero.position.x+(Math.random()-.5)*.9,hero.position.y+.4+Math.random()*1.4,.4+Math.random()*.3)}}
   for(const p of tr){if(p.l<=0)continue;p.l-=dt*1.6;if(p.l<=0||k!='c'){p.l=0;p.s.visible=false;continue}p.s.position.z+=(mv||0)+dt*1.5;p.s.position.y+=dt*.3;const z=.55*p.l+.06;p.s.scale.set(z,z,1);p.s.material.opacity=p.l*.9}}}})();
 const jet=new T3.Group();for(const x of[-.2,.2]){const f=new T3.Mesh(new T3.ConeGeometry(.13,.9,10),new T3.MeshBasicMaterial({color:x<0?'#ffb52e':'#ff7a2f',transparent:true,opacity:.9}));f.rotation.x=Math.PI/2;f.position.set(x,.35,0);jet.add(f)}jet.visible=false;hero.add(jet);
@@ -753,7 +739,6 @@ function placePads(){const t=isTouch(),w=innerWidth,h=innerHeight,m=10;document.
 function padUI(){for(const[id,v]of[['sndS',S.mute?'0':'1'],['padL',Object.keys(S.pad.p[ori()]||{}).length?'':S.pad.l],['padZ',String(S.pad.z)]])$(id).querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v==v));placePads()}
 let padFrom='';function openPads(){padFrom=$('pause').hidden?'menu':'pause';$('pause').hidden=true;$('padset').hidden=false;if(isTouch()){$('hud').classList.add('setp');$('hud').hidden=false}padUI()}
 function closePads(){if($('padset').hidden)return;$('padset').hidden=true;$('hud').classList.remove('setp');if(padFrom=='menu')$('hud').hidden=true;else $('pause').hidden=false;save()}
-{const fu=()=>$('fxS').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v==(S.fx||'0')));fu();$('fxS').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.fx=b.dataset.v;save();fu();g.fxP=3;$('fxN').textContent={0:'原本：頭上光環＋半透明保護罩',a:'一 金星繞身：五顆小金星繞著轉',b:'二 金光護體：腳下光圈、金光往上飄',c:'三 流光拖尾：身後拖一條金色光點'}[S.fx]})}
 document.querySelectorAll('[data-pads]').forEach(b=>b.onclick=openPads);$('padOk').onclick=closePads;
 $('sndS').onclick=e=>{const v=e.target.dataset.v;if(!v)return;S.mute=v=='0';save();A.init();A.mute();muteIcon();padUI();if(!S.mute)A.sfx.star(2)};$('padL').onclick=e=>{const v=e.target.dataset.v;if(v){S.pad.l=v;delete S.pad.p[ori()];save();padUI()}};$('padZ').onclick=e=>{const v=e.target.dataset.v;if(v){S.pad.z=+v;save();padUI()}};
 for(const i of PADS){const b=$(i);let d=null;b.addEventListener('pointerdown',e=>{if($('padset').hidden)return;const r=b.getBoundingClientRect();d=[e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2];b.setPointerCapture(e.pointerId)});
@@ -797,7 +782,7 @@ function step(dt){
  if(run){for(const k of['boost','halo'])if(g[k]>0&&(g[k]-=dt)<=0){g[k]=0;A.sfx.off()}}
  if(g.slip>0&&g.st!='pause')g.slip=Math.max(0,g.slip-dt*1.15);
  {const bl=g.boost>0||g.halo>0?Math.ceil(g.boost)+'_'+Math.ceil(g.halo):'';if(bl!==g.bl){g.bl=bl;$('buf').innerHTML=(g.boost>0?`<span class="bo">加速 <b>${Math.ceil(g.boost)}</b> 秒</span>`:'')+(g.halo>0?`<span class="ha">無敵 <b>${Math.ceil(g.halo)}</b> 秒</span>`:'')}}
- if(g.fxP>0)g.fxP-=dt;{const on=(g.halo>0&&g.st!='menu'&&(g.halo>1.6||Math.sin(g.halo*22)>-.2))||g.fxP>0,k=S.fx||'0';aura.visible=on&&k=='0';FX.upd(on?k:null,dt,pose.t,g.st=='pause'?0:mv)}aura.ring.position.set(body.head.position.x,body.head.position.y+.48+Math.sin(pose.t*4)*.03,body.head.position.z);aura.bub.material.opacity=.17+Math.sin(pose.t*6)*.05;
+ {const on=g.halo>0&&g.st!='menu'&&(g.halo>1.6||Math.sin(g.halo*22)>-.2);FX.upd(on?'c':null,dt,pose.t,g.st=='pause'?0:mv)}
  jet.visible=g.boost>0&&g.st!='menu';jet.position.z={board:1.15,bike:1.3,run:.75,car:1.95}[S.vh];jet.scale.z=.8+Math.random()*.6;
  hero.position.set(g.x,g.y+(g.y>0?0:g.gy||0),0);hero.rotation.x=g.st=='menu'||g.y>0?0:g.tilt||0;{const u=1-g.slip,sl=g.slip>0&&g.st!='menu';hero.rotation.y=(hero.userData.s||0)-pose.lean*.28+(sl?u*u*(3-2*u)*Math.PI*2:0)}
  hero.rotation.z=pose.lean*({bike:-.34,car:.05,run:-.12}[S.vh]||0);if(g.slip>0&&S.vh!='car'){const k=Math.sin(Math.PI*(1-g.slip));hero.rotation.z+=k*1.05;hero.position.y+=k*.12}if(g.st=='menu')hero.rotation.set(0,S.vh=='board'?0:.25,0);
