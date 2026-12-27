@@ -692,7 +692,7 @@ function touchThing(t){t.on=false;
 function extras(){ // 看解答的空檔放星星或跳台
  const lane=anyLane();if(Math.random()<.4){ramp.visible=true;ramp.scale.x=LANE/3.1;ramp.position.set(LX(lane),.02,-24-g.v*.5);ramp.on=true}else items.slice(0,4).forEach((m,i)=>{m.visible=true;m.position.set(LX(lane),.95,-20-g.v*.5-i*2.6)})}
 function trick(n,vy=6.6){g.vy=vy;g.y=Math.max(g.y,.01);g.air0=2*vy/17;g.trick={k:Math.floor(Math.random()*3),n};A.sfx.jump()}
-function judge(){g.armed=false;const i=g.lane,q=g.cur,o=q.opts[i],right=o===q.ans,s=gate.s[i];
+function judge(){if(g.lm&&!g.go)return noAns();g.armed=false;const i=g.lane,q=g.cur,o=q.opts[i],right=o===q.ans,s=gate.s[i];
  if(right&&q.next){s.visible=false;puff(s.position.x,1.8,-1,24,CONF,6);A.sfx.star(3);say('對了！再一個',1);g.pend=q.next;q.next.root=q;g.fb=.45;$('ask').className='tile';$('askS').textContent='第一個字答對了';$('askQ').textContent=q.next.q;$('askX').textContent=q.sub;$('opts').hidden=true;return}
 g.near='';
  if(right){recA(q.root||q,1);g.ok++;g.run++;g.combo++;if(!g.lm)S.total++;{const r=wbRight(q.root||q);if(r==2)setTimeout(()=>toast('學會了！移出錯題本'),300)}const heal=!g.lm&&g.combo%5==0&&g.hp<5;if(heal){g.hp++;hud()}const fast=g.v>baseV()*1.15?50:0,p=100+Math.min(5,g.combo-1)*20+fast;g.score+=p;s.visible=false;puff(s.position.x,1.8,-1,46,CONF,7);A.sfx.ok();trick();say((heal?'補回一顆心！':'')+(g.combo>=3?`${g.combo} 連對 +${p}`:`答對 +${p}`),1);
@@ -705,6 +705,13 @@ g.near='';
  if(g.set?g.set.i>=g.set.n&&!g.redo.length:!g.end&&g.ok>=NEED){g.fin=true;folk.forEach((f,i)=>{if(f.z<-26&&!f.dog)place(f,i,f.z)});fin.visible=true;fin.position.z=-g.v*1.6-46;drawSign(fin.m,[g.set?g.set.t+'完成':'終點　'+LV[g.lv].n],GM.col);return}
  if(g.end&&right&&g.ok%10==0){g.swap=1.0;toast(g.lm?'換場景！':'換場景，速度再加快！')}
  lmB();if(!g.lm)extras()}
+// 學習模式走到牌子還沒按確定：當「未作答」，給看正確答案，等按「下一題」；不算答錯、不放錯題本，這一輪稍後再考一次
+function noAns(){g.armed=false;const q=g.cur,o=q.root||q;gate.s.forEach(s=>{if(!s.fly)s.visible=false});A.sfx.turn();
+ if(!o.again&&!q.again)g.redo.push({in:2,q:{...o,again:1,opts:o.tag=='挑出錯字'?o.opts:o.opts.slice().sort(()=>Math.random()-.5)}});
+ $('ask').className='no';$('askS').textContent='還沒作答，先看正確答案　看懂後按「下一題」';$('askQ').textContent='正確：'+o.full;$('askX').textContent=o.why||'';if(o.say&&!o.ear)speak(o.say);$('opts').hidden=true;
+ g.wait=true;g.fb=1e9;g.slow=0;g.shake=0;
+ if(g.set&&g.set.i>=g.set.n&&!g.redo.length){g.fin=true;fin.visible=true;fin.position.z=-g.v*1.6-46;drawSign(fin.m,[g.set.t+'完成'],GM.col);return}
+ lmB()}
 function finish(win){g.st='end';g.boost=g.halo=0;const n=g.end,lv=g.lv;g.dist=Math.floor(g.dist);let st=0;gate.visible=false;
  if(g.lm){win?A.sfx.win():A.sfx.lose()}else if(win){st=g.miss==0?3:g.miss<=3?2:1;PG().stars[lv]=Math.max(PG().stars[lv],st);PG().open=Math.max(PG().open,Math.min(NL,lv+2));g.score+=st*100;A.sfx.win()}else A.sfx.lose();
  const rec=!g.lm&&g.score>PG().best;if(!g.lm)PG().best=Math.max(PG().best,g.score);save();
@@ -850,7 +857,7 @@ function step(dt){
  if(toastT>0&&(toastT-=dt)<=0)$('toast').hidden=true;
  if(popT>0&&(popT-=dt)<=0&&popQ!=null){const q=popQ;popQ=null;showPop(q)}
  // 速度
- g.upT=run&&g.up&&!g.down?Math.min(3,(g.upT||0)+dt):Math.max(0,(g.upT||0)-dt*2);if(g.brk>0)g.brk-=dt;const dn=g.down||g.brk>0;let tv=0;if(run&&g.lm){tv=g.fin?12:g.armed&&!g.go?(gate.position.z>-11?1.5:4):g.armed?8:7}/* 學習模式：還沒按確定慢慢走（到牌子前只剩很慢、牌子停在前面等你），按確定後快一點 */else if(run){tv=b*(g.up&&!dn?2.2*(1+.35*g.upT/3):dn?.3:1)*(1-Math.max(-.2,Math.min(.2,g.slope||0))*.75);if(g.boost>0&&!dn)tv=Math.max(tv,b*1.8);if(g.slow>0){g.slow-=dt;tv=b*.4}}else if(g.st=='count')tv=b*.25;else if(g.st=='end'&&g.win)tv=5;
+ g.upT=run&&g.up&&!g.down?Math.min(3,(g.upT||0)+dt):Math.max(0,(g.upT||0)-dt*2);if(g.brk>0)g.brk-=dt;const dn=g.down||g.brk>0;let tv=0;if(run&&g.lm){tv=g.fin?12:g.armed&&!g.go?4:g.armed?8:7}/* 學習模式：牌子不動，還沒按確定慢慢走，按確定後快一點；走到牌子還沒按就算「未作答」 */else if(run){tv=b*(g.up&&!dn?2.2*(1+.35*g.upT/3):dn?.3:1)*(1-Math.max(-.2,Math.min(.2,g.slope||0))*.75);if(g.boost>0&&!dn)tv=Math.max(tv,b*1.8);if(g.slow>0){g.slow-=dt;tv=b*.4}}else if(g.st=='count')tv=b*.25;else if(g.st=='end'&&g.win)tv=5;
  tv=Math.min(tv,150/3.6);if(g.lm)g.up=g.down=false,g.brk=0; // 最高 150 km/h，到了再按加速也不會更快
  if(g.st!='pause')g.v+=(tv-g.v)*Math.min(1,dt*(g.st=='crash'?3:tv>g.v?2.2:dn?7:4.5));
  const mv=g.st=='pause'?0:g.v*dt;
@@ -883,7 +890,7 @@ function step(dt){
  hero.position.set(g.x,g.y+(g.y>0?0:g.gy||0),0);hero.rotation.x=g.st=='menu'||g.y>0?0:g.tilt||0;{const u=1-g.slip,sl=g.slip>0&&g.st!='menu';hero.rotation.y=(hero.userData.s||0)-pose.lean*.28+(sl?u*u*(3-2*u)*Math.PI*2:0)}
  hero.rotation.z=pose.lean*({bike:-.34,car:.05,run:-.12}[S.vh]||0);if(g.slip>0&&S.vh!='car'){const k=Math.sin(Math.PI*(1-g.slip));hero.rotation.z+=k*1.05;hero.position.y+=k*.12}if(g.st=='menu')hero.rotation.set(0,S.vh=='board'?0:.25,0);
  if(run||g.st=='crash'){
-  gate.position.z+=mv;if(g.lm&&g.armed&&!g.go)gate.position.z=Math.min(gate.position.z,-8);gate.s.forEach(s=>{if(s.fly){s.fly.vy-=14*dt;s.position.x+=s.fly.vx*dt;s.position.y+=s.fly.vy*dt;s.position.z-=(g.v+5)*dt;s.rotation.x-=s.fly.r*dt;s.rotation.z+=dt*4}});
+  gate.position.z+=mv;gate.s.forEach(s=>{if(s.fly){s.fly.vy-=14*dt;s.position.x+=s.fly.vx*dt;s.position.y+=s.fly.vy*dt;s.position.z-=(g.v+5)*dt;s.rotation.x-=s.fly.r*dt;s.rotation.z+=dt*4}});
   if(g.armed){const h=g.lane;if(g.hot!==h){g.hot=h;[...$('opts').children].forEach((e,i)=>e.classList.toggle('on',i==h))}if(g.cur.tile)gate.s.forEach((s,i)=>{if(!s.fly){s.m.position.y=1.75+Math.sin(pose.t*3+i*1.7)*.22;s.m.rotation.z=Math.sin(pose.t*2.2+i)*.09;s.m.position.x=Math.sin(pose.t*1.6+i*2)*.1}});if(run&&gate.position.z>=-1)judge()}
   else if(gate.position.z>3.2)gate.visible=false;
   items.forEach((m,i)=>{if(!m.visible)return;m.position.z+=mv;m.rotation.y+=dt*4;if(Math.abs(m.position.z)<.9&&Math.abs(m.position.x-g.x)<LANE*.42&&g.y<1.3){m.visible=false;g.score+=10;hud();puff(m.position.x,1,0,6,['#ffd02e','#fff'],3,.1,.5);A.sfx.star(i)}if(m.position.z>5)m.visible=false});
