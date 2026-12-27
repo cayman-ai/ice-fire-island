@@ -850,7 +850,7 @@ function step(dt){
  if(toastT>0&&(toastT-=dt)<=0)$('toast').hidden=true;
  if(popT>0&&(popT-=dt)<=0&&popQ!=null){const q=popQ;popQ=null;showPop(q)}
  // 速度
- g.upT=run&&g.up&&!g.down?Math.min(3,(g.upT||0)+dt):Math.max(0,(g.upT||0)-dt*2);if(g.brk>0)g.brk-=dt;const dn=g.down||g.brk>0;let tv=0;if(run&&g.lm){tv=g.fin?12:g.armed&&!g.go&&gate.position.z>-11?0:7}else if(run){tv=b*(g.up&&!dn?2.2*(1+.35*g.upT/3):dn?.3:1)*(1-Math.max(-.2,Math.min(.2,g.slope||0))*.75);if(g.boost>0&&!dn)tv=Math.max(tv,b*1.8);if(g.slow>0){g.slow-=dt;tv=b*.4}}else if(g.st=='count')tv=b*.25;else if(g.st=='end'&&g.win)tv=5;
+ g.upT=run&&g.up&&!g.down?Math.min(3,(g.upT||0)+dt):Math.max(0,(g.upT||0)-dt*2);if(g.brk>0)g.brk-=dt;const dn=g.down||g.brk>0;let tv=0;if(run&&g.lm){tv=g.fin?12:g.armed&&!g.go?(gate.position.z>-11?1.5:4):g.armed?8:7}/* 學習模式：還沒按確定慢慢走（到牌子前只剩很慢、牌子停在前面等你），按確定後快一點 */else if(run){tv=b*(g.up&&!dn?2.2*(1+.35*g.upT/3):dn?.3:1)*(1-Math.max(-.2,Math.min(.2,g.slope||0))*.75);if(g.boost>0&&!dn)tv=Math.max(tv,b*1.8);if(g.slow>0){g.slow-=dt;tv=b*.4}}else if(g.st=='count')tv=b*.25;else if(g.st=='end'&&g.win)tv=5;
  tv=Math.min(tv,150/3.6);if(g.lm)g.up=g.down=false,g.brk=0; // 最高 150 km/h，到了再按加速也不會更快
  if(g.st!='pause')g.v+=(tv-g.v)*Math.min(1,dt*(g.st=='crash'?3:tv>g.v?2.2:dn?7:4.5));
  const mv=g.st=='pause'?0:g.v*dt;
