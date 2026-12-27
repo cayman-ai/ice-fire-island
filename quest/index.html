@@ -330,6 +330,12 @@ function f1at(arr,s){if(!F1R)return 0;const N=F1N;let f=((s-uTk.value.z)/F1R.Lc)
 function f1set(ci,Lc,ph){F1i=ci;F1C=F1[ci];F1R=f1road(F1C,Lc);f1tex(F1R);uTk.value.set(Lc,1,ph);f1draw(0,true);$('mmN').textContent=F1C.n}
 function f1off(){F1R=null;uTk.value.y=0}
 const mmC=document.getElementById('mmC'),mmX=mmC.getContext('2d');
+// 小地圖：跟題目框左右重疊時，放到題目框下方（題目變長就跟著往下）；放不下、會壓到加速鈕就先藏起來
+function mmPos(){const m=document.getElementById('mm'),q=document.getElementById('ask'),u=document.getElementById('bU');if(!m||!q)return;m.style.top='';m.style.visibility='';
+ const a=q.getBoundingClientRect();if(!a.height||document.getElementById('hud').hidden)return;let r=m.getBoundingClientRect();if(r.left>a.right||r.right<a.left)return;
+ const p=m.offsetParent?m.offsetParent.getBoundingClientRect().top:0,t=Math.max(r.top,a.bottom+8);m.style.top=(t-p)+'px';r=m.getBoundingClientRect();
+ if(u){const b=u.getBoundingClientRect();if(b.height&&r.left<b.right&&r.right>b.left&&r.bottom>b.top-6)m.style.visibility='hidden'}}
+try{new ResizeObserver(mmPos).observe(document.getElementById('ask'))}catch(e){}addEventListener('resize',mmPos);
 function f1draw(u,full){if(!F1C)return;const P=f1pts(F1C),W=mmC.width,H=mmC.height,pd=W*.08;let x0=1,y0=1,x1=0,y1=0;for(const[a,b]of P){x0=Math.min(x0,a);y0=Math.min(y0,b);x1=Math.max(x1,a);y1=Math.max(y1,b)}
  const sc=Math.min((W-pd*2)/(x1-x0||1),(H-pd*2)/(y1-y0||1)),ox=(W-(x1-x0)*sc)/2,oy=(H-(y1-y0)*sc)/2,X=a=>ox+(a-x0)*sc,Y=b=>oy+(b-y0)*sc;
  mmX.clearRect(0,0,W,H);mmX.lineJoin=mmX.lineCap='round';mmX.beginPath();P.forEach(([a,b],i)=>i?mmX.lineTo(X(a),Y(b)):mmX.moveTo(X(a),Y(b)));mmX.closePath();mmX.strokeStyle='rgba(10,28,23,.75)';mmX.lineWidth=W*.075;mmX.stroke();mmX.strokeStyle='#f3ecd8';mmX.lineWidth=W*.035;mmX.stroke();
