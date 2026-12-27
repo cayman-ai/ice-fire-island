@@ -247,8 +247,8 @@ const S=Object.assign({ch:'boy',vh:'board',bd:0,total:0,mute:false},(()=>{try{re
 if(!S.pg){let st=S.stars||[];if(st.length==6)st=[...st.slice(0,5),0,0,0,0,st[5]];while(st.length<NL)st.push(0);S.pg={'units.0':{open:S.open||1,stars:st,best:S.best||0}};S.gm='units';S.tk={};S.cat={}}
 let selLv=0;const trk=()=>Math.min(S.tk[S.gm]||0,GM.tracks.length-1);
 const PG=()=>S.pg[S.gm+'.'+(selLv==NL?'e':trk())]??={open:1,stars:Array(NL).fill(0),best:0};
-// 名字有「進階」的組：每一關都能直接選（不用一關一關解鎖）；其他組照舊
-const OPN=()=>/進階/.test(GM.tracks[trk()].n)?NL:PG().open;
+// 每一組、每一關都能直接選（不用一關一關解鎖）；PG().open 只記玩到哪
+const OPN=()=>NL;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 /* ───── 錯題本＋今日任務（只存在這台裝置） ─────
    答錯的題放進錯題本；隔 1 天、3 天、7 天各考一次，三次都答對才移出；複習時答錯就從頭算。
