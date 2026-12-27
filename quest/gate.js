@@ -32,7 +32,8 @@ const css=`
 #gt .g-dy{display:flex;gap:6px}
 #gt .g-dy button{flex:1;min-height:44px;border-radius:12px;border:1.5px solid #4c7a69;background:rgba(9,28,23,.7);font-weight:700;font-size:14px;line-height:1.15}
 #gt .g-dy small{display:block;font-size:13px;color:#d9c27a}#gt .g-dy small:empty{display:none}
-#gt .g-note{font-size:13px;color:#a9c2b0;text-align:center}#gt .g-note a{color:#d9c27a}
+#gt .g-cr{justify-self:center;min-height:32px;padding:0 10px;font-size:13px;color:#a9c2b0;text-decoration:underline}
+#gt .g-crt{font-size:13px;color:#cfe0cd;background:rgba(9,28,23,.94);border:1.5px solid #4c7a69;border-radius:12px;padding:8px 12px}#gt .g-crt a{color:#d9c27a}
 #gt #g-snd{margin-top:8px;min-height:40px;padding:0 14px;border-radius:20px;border:1.5px solid #d9c27a;background:rgba(9,28,23,.8);font-weight:700;font-size:14px;color:#f3e6ae;display:inline-flex;align-items:center;gap:6px}
 #gt #g-snd svg{width:18px;height:18px}#gt #g-snd[aria-pressed=true]{background:#d9c27a;color:#11231d}
 #gt .g-sway{transform-box:fill-box;transform-origin:50% 0;animation:g-sway 3.2s ease-in-out infinite alternate}
@@ -55,7 +56,6 @@ const css=`
  #gt .g-ui{max-width:none;display:grid;grid-template-columns:minmax(0,1fr) 400px;grid-template-rows:auto minmax(0,1fr);column-gap:5vw;row-gap:16px;padding:60px 6vw 40px;align-content:center}
  #gt .g-hd{grid-column:2;grid-row:1}#gt .g-ctl{grid-column:2;grid-row:2;align-self:start}#gt .g-sp{display:none}
  #gt .g-shade{left:auto;top:0;height:auto;width:46%;background:linear-gradient(90deg,transparent,rgba(8,24,20,.8) 30%,rgba(8,24,20,.92))}
- #g-moon{transform:translateX(-260px)}
 }`;
 
 const ICON={U:'<rect x="3" y="11" width="26" height="10" rx="2" fill="#d9c27a" stroke="#5a4a20" stroke-width="1.5"/><path d="M8 11v5M13 11v3M18 11v5M23 11v3" stroke="#5a4a20" stroke-width="1.5"/>',
@@ -91,18 +91,18 @@ const FAIRY=`<path d="M684 288h20l-3 15h-14Z" fill="#8a6a52"/><ellipse cx="694" 
 
 const LANT=x=>`<g class="g-sway"><line x1="${x}" y1="438" x2="${x}" y2="500" stroke="#2a1c16" stroke-width="2"/><circle cx="${x}" cy="520" r="44" fill="url(#g-lglow)"/><ellipse cx="${x}" cy="522" rx="15" ry="20" fill="#d8432f"/><rect x="${x-6}" y="500" width="12" height="4" fill="#d9c27a"/><rect x="${x-6}" y="540" width="12" height="4" fill="#d9c27a"/></g>`;
 
-const svg=`<svg class="g-bg" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+const svg=`<svg class="g-bg" id="g-svg" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
 <defs><radialGradient id="g-glow"><stop offset="0" stop-color="#f3e6ae" stop-opacity=".45"/><stop offset="1" stop-color="#f3e6ae" stop-opacity="0"/></radialGradient>
 <radialGradient id="g-eglow"><stop offset="0" stop-color="#ffe14a" stop-opacity=".35"/><stop offset="1" stop-color="#ffe14a" stop-opacity="0"/></radialGradient>
 <radialGradient id="g-lglow"><stop offset="0" stop-color="#ff9a5a" stop-opacity=".6"/><stop offset="1" stop-color="#ff9a5a" stop-opacity="0"/></radialGradient>
 <linearGradient id="g-night" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#06150f"/><stop offset=".7" stop-color="#1f4f43"/><stop offset="1" stop-color="#16382f"/></linearGradient>
 <clipPath id="g-mclip"><path id="g-mcp"/></clipPath></defs>
-<rect width="1000" height="1000" fill="url(#g-night)"/><g id="g-st"></g>
+<rect x="-3000" y="-200" width="7000" height="1400" fill="url(#g-night)"/><g id="g-st"></g>
 <g id="g-moon"><circle id="g-mhalo" cx="650" cy="235" r="190" fill="url(#g-glow)"/><circle cx="650" cy="235" r="78" fill="#2a4a40" opacity=".55"/><path id="g-mlit" fill="#f3e6ae"/>
 <g clip-path="url(#g-mclip)"><circle cx="618" cy="212" r="13" fill="#e6d79a"/><circle cx="604" cy="252" r="7" fill="#e6d79a"/><circle cx="670" cy="196" r="6" fill="#e6d79a"/><circle cx="690" cy="260" r="10" fill="#e6d79a"/></g>
 <g id="g-fairy">${FAIRY}</g></g>
-<path d="M0 520 Q120 380 240 470 Q330 340 470 450 Q600 330 720 440 Q860 350 1000 470 V1000H0Z" fill="#2f5f52" opacity=".75"/>
-<path d="M0 600 Q160 470 300 560 Q420 480 520 560 Q680 450 820 560 Q920 500 1000 560 V1000H0Z" fill="#1d443a"/>
+<path d="M-3000 470 L-200 470 Q-100 420 0 520 Q120 380 240 470 Q330 340 470 450 Q600 330 720 440 Q860 350 1000 470 Q1120 380 1240 450 L4000 450 V1200H-3000Z" fill="#2f5f52" opacity=".75"/>
+<path d="M-3000 560 L-160 560 Q-80 520 0 600 Q160 470 300 560 Q420 480 520 560 Q680 450 820 560 Q920 500 1000 560 Q1100 500 1200 560 L4000 560 V1200H-3000Z" fill="#1d443a"/>
 <ellipse cx="500" cy="600" rx="520" ry="40" fill="#cfe8d8" opacity=".07"/>
 <g id="g-bm"></g><g id="g-ey"></g>
 <path d="M430 640 H570 L640 760 H360Z" fill="#3b4a44"/><path d="M430 640H570L580 657H420Z" fill="#5d6e66"/>
@@ -129,7 +129,7 @@ el.innerHTML=svg+`<div class="g-shade"></div><div class="g-ui">
 <div class="g-ctl"><div class="g-sub">${SUB.map(([k,n,c,i])=>`<button data-k="${k}"><svg viewBox="0 0 32 32" aria-hidden="true">${ICON[i]}</svg><span><b>${n}</b><small>${c}</small></span></button>`).join('')}</div>
 <button class="g-go" id="g-go">入山門</button>
 <div class="g-dy"><button data-b="dyT">今日任務<small data-s="dyTs"></small></button><button data-b="dyW">錯題本<small data-s="dyWs"></small></button><button data-b="dyR">修煉日誌<small data-s="dyRs"></small></button></div>
-<p class="g-note">蛙鳴：<a href="https://commons.wikimedia.org/wiki/File:Microhyla_laterite_call_(10.1371-journal.pone.0149727).wav" target="_blank" rel="noopener">Seshadri KS 等（2016）PLoS ONE</a>，<a href="https://creativecommons.org/licenses/by/4.0" target="_blank" rel="noopener">CC BY 4.0</a>，經 Wikimedia Commons，已剪輯</p>
+<button class="g-cr" id="g-cr" aria-expanded="false">音效出處</button><p class="g-crt" id="g-crt" hidden>蛙鳴：<a href="https://commons.wikimedia.org/wiki/File:Microhyla_laterite_call_(10.1371-journal.pone.0149727).wav" target="_blank" rel="noopener">Seshadri KS 等（2016）PLoS ONE</a>，<a href="https://creativecommons.org/licenses/by/4.0" target="_blank" rel="noopener">CC BY 4.0</a>，經 Wikimedia Commons，已剪輯。鳥叫為程式合成。</p>
 </div></div>`;
 document.body.appendChild(el);
 const q=s=>el.querySelector(s);
@@ -139,10 +139,10 @@ const rnd=(s=>()=>(s=(s*16807)%2147483647)/2147483647)(7);
 const bam=(x,top,w,col,lc)=>{let o=`<rect x="${x}" y="${top}" width="${w}" height="${1000-top}" fill="${col}"/>`;for(let y=top+60+rnd()*40;y<1000;y+=70+rnd()*30)o+=`<rect x="${x-1}" y="${y}" width="${w+2}" height="3" fill="${lc}"/>`;
  for(let k=0;k<4;k++){const y=top+40+rnd()*380,d=rnd()<.5?-1:1,L=50+rnd()*40;o+=`<path d="M${x+w/2} ${y} q${d*L*.5} -14 ${d*L} 6 q${-d*L*.5} 4 ${-d*L} -6Z" fill="${lc}"/>`}return o};
 const grove=(xs,col,lc,top)=>xs.map(x=>bam(x,top+rnd()*80,10+rnd()*8,col,lc)).join('');
-q('#g-st').innerHTML=Array.from({length:26},()=>`<circle class="g-tw" style="animation-delay:${(rnd()*2.4).toFixed(2)}s" cx="${(rnd()*1000).toFixed(0)}" cy="${(rnd()*330).toFixed(0)}" r="${(1+rnd()*2).toFixed(1)}" fill="#f3e6ae"/>`).join('');
-q('#g-bm').innerHTML=grove([40,110,170,240,300,750,820,880,950],'#163a31','#1f4f43',250);
-q('#g-ey').innerHTML=[[332,548,0],[668,580,1.3],[304,630,2.6],[712,468,3.4],[160,560,.7],[860,620,2],[930,470,4.1]].map(([x,y,dl],i)=>{const c=i%2?'#b6ff7a':'#ffe14a';return `<g class="g-blink" style="animation-delay:${dl}s;animation-duration:${4.5+i%3}s"><circle cx="${x}" cy="${y}" r="26" fill="url(#g-eglow)"/>${[-9,9].map(o=>`<ellipse cx="${x+o}" cy="${y}" rx="5.5" ry="6.5" fill="${c}"/><ellipse cx="${x+o}" cy="${y}" rx="1.6" ry="5" fill="#11231d"/>`).join('')}</g>`}).join('');
-q('#g-bf').innerHTML=grove([-10,60,140,890,960],'#0a1f1a','#123229',120);
+q('#g-st').innerHTML=Array.from({length:70},()=>`<circle class="g-tw" style="animation-delay:${(rnd()*2.4).toFixed(2)}s" cx="${(rnd()*3000-1000).toFixed(0)}" cy="${(rnd()*330).toFixed(0)}" r="${(1+rnd()*2).toFixed(1)}" fill="#f3e6ae"/>`).join('');
+q('#g-bm').innerHTML=grove([-640,-520,-400,-280,-160,-60,40,110,170,240,300,750,820,880,950,1060,1170,1290,1410,1530,1660],'#163a31','#1f4f43',250);
+q('#g-ey').innerHTML=[[332,548,0],[668,580,1.3],[304,630,2.6],[712,468,3.4],[160,560,.7],[860,620,2],[930,470,4.1],[-150,600,1.8],[-380,520,3],[1150,560,.4]].map(([x,y,dl],i)=>{const c=i%2?'#b6ff7a':'#ffe14a';return `<g class="g-blink" style="animation-delay:${dl}s;animation-duration:${4.5+i%3}s"><circle cx="${x}" cy="${y}" r="26" fill="url(#g-eglow)"/>${[-9,9].map(o=>`<ellipse cx="${x+o}" cy="${y}" rx="5.5" ry="6.5" fill="${c}"/><ellipse cx="${x+o}" cy="${y}" rx="1.6" ry="5" fill="#11231d"/>`).join('')}</g>`}).join('');
+q('#g-bf').innerHTML=grove([-720,-590,-470,-330,-210,-90,-10,60,140,890,960,1070,1190,1320,1450,1590,1720],'#0a1f1a','#123229',120);
 
 /* 月相：台灣日期當晚 9 點的日月角距；月圓前後一晚才有嫦娥和玉兔 */
 {const r=Math.PI/180,s=x=>Math.sin(x*r),ds=new Date(Date.now()+8*36e5).toISOString().slice(0,10),d=Date.parse(ds+'T21:00:00+08:00')/864e5-10957.5;
@@ -169,8 +169,16 @@ const unlock=()=>{if(AC)return true;try{AC=new(window.AudioContext||window.webki
 q('#g-snd').addEventListener('click',()=>{if(!AC){if(unlock())snd=true}else{snd=!snd;if(snd){AC.resume();play()}}upd()});
 el.addEventListener('pointerdown',e=>{if(AC||e.target.closest('#g-snd,button,a'))return;if(unlock()){snd=true;upd()}});
 
+/* 音效出處 */
+q('#g-cr').addEventListener('click',()=>{const t=q('#g-crt'),o=t.hidden;t.hidden=!o;q('#g-cr').setAttribute('aria-expanded',o)});
+
+/* 電腦寬螢幕：整座山門放進畫面，置中在右側選單左邊的空間 */
+const WIDE=matchMedia('(min-width:900px) and (min-aspect-ratio:4/3)'),sv=q('#g-svg');
+const fit=()=>{if(WIDE.matches){const W=innerWidth,H=innerHeight,Y0=40,VH=960,s=H/VH,free=W-W*.06-400-W*.025,x0=500-(free/2)/s;sv.setAttribute('viewBox',`${x0.toFixed(1)} ${Y0} ${(W/s).toFixed(1)} ${VH}`);sv.setAttribute('preserveAspectRatio','none')}else{sv.setAttribute('viewBox','0 0 1000 1000');sv.setAttribute('preserveAspectRatio','xMidYMin slice')}};
+fit();addEventListener('resize',fit);
+
 /* 進遊戲 */
-const close=then=>{on=false;el.classList.add('out');try{AC&&AC.close()}catch(e){}setTimeout(()=>{el.remove();st.remove()},500);if(then)then()};
+const close=then=>{on=false;removeEventListener('resize',fit);el.classList.add('out');try{AC&&AC.close()}catch(e){}setTimeout(()=>{el.remove();st.remove()},500);if(then)then()};
 q('#g-go').addEventListener('click',()=>close());
 el.querySelectorAll('[data-k]').forEach(b=>b.addEventListener('click',()=>close(()=>{try{window.__play?.setGame(b.dataset.k)}catch(e){}})));
 el.querySelectorAll('[data-b]').forEach(b=>b.addEventListener('click',()=>close(()=>document.getElementById(b.dataset.b)?.click())));
