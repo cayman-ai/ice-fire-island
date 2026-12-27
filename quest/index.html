@@ -112,7 +112,7 @@ h1,h2,h3,p{margin:0}
 #boards i{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;font-weight:900;font-size:13px;white-space:nowrap}
 #lvls{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
 #lvls .pick{padding:4px 1px;line-height:1.3;font-size:17px}#mode{display:grid;gap:6px}#mode small,#cats small{display:block;font-size:11px;font-weight:700;opacity:.85;line-height:1.1}#wm{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}#wm button{min-height:44px;border-radius:10px;background:var(--mist);font-weight:900;font-size:15px}#wm button.on{background:var(--green);color:#fff}#wmN{color:#b92b1e;font-weight:900}#ask.sp #askQ{letter-spacing:.14em}#ask.ear{pointer-events:auto;cursor:pointer}#mode .pick{padding:4px 2px;font-size:15px}
-#pm,#dy{display:grid;grid-template-columns:1fr 1fr;gap:6px}#dy .pick{min-height:44px;line-height:1.15;font-size:16px;padding:3px 4px}#dy small{display:block;font-size:11px;font-weight:700;opacity:.85}#dyX{display:flex;gap:6px;align-items:center;justify-content:center;font-size:12px;font-weight:700;opacity:.8}#dyX[hidden]{display:none}#dyX button{min-height:30px;padding:2px 10px;border-radius:8px;background:var(--mist);font-weight:900;font-size:12px}#pm .pick{min-height:44px;line-height:1.15;font-size:16px;padding:3px 4px}#pm small{display:block;font-size:11px;font-weight:700;opacity:.85}#hud.lm #hearts,#hud.lm .lab,#hud.lm #score,#hud.lm #bD,#hud.lm #buf{display:none!important}#lmS{display:none;font-weight:900}.stat{min-width:0;overflow:hidden;flex-shrink:1}#lmS b{font-size:inherit}@media(max-width:560px){#lmS .lmT{display:none}}#hud.lm #lmS{display:inline}#hud.lm #opts span{pointer-events:auto;cursor:pointer}#hud.lm #bU{font-size:17px!important}#hud.lm #bU svg{display:none}#lookB{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:44px;font-size:15px;text-align:left}#lookB b{white-space:nowrap}#lk{display:grid;gap:8px}#lk[hidden]{display:none}
+#pm,#dy{display:grid;grid-template-columns:1fr 1fr;gap:6px}#dy .pick{min-height:44px;line-height:1.15;font-size:16px;padding:3px 4px}#dy small{display:block;font-size:11px;font-weight:700;opacity:.85}#dy{grid-template-columns:1fr 1fr 1fr}#dy .pick{font-size:15px}#dyX{display:flex;gap:6px;align-items:center;justify-content:center;font-size:12px;font-weight:700;opacity:.8}#dyX[hidden]{display:none}#dyX button{min-height:30px;padding:2px 10px;border-radius:8px;background:var(--mist);font-weight:900;font-size:12px}#pm .pick{min-height:44px;line-height:1.15;font-size:16px;padding:3px 4px}#pm small{display:block;font-size:11px;font-weight:700;opacity:.85}#hud.lm #hearts,#hud.lm .lab,#hud.lm #score,#hud.lm #bD,#hud.lm #buf{display:none!important}#lmS{display:none;font-weight:900}.stat{min-width:0;overflow:hidden;flex-shrink:1}#lmS b{font-size:inherit}@media(max-width:560px){#lmS .lmT{display:none}}#hud.lm #lmS{display:inline}#hud.lm #opts span{pointer-events:auto;cursor:pointer}#hud.lm #bU{font-size:17px!important}#hud.lm #bU svg{display:none}#lookB{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:44px;font-size:15px;text-align:left}#lookB b{white-space:nowrap}#lk{display:grid;gap:8px}#lk[hidden]{display:none}
 #nav{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:var(--mist);border-radius:14px;padding:4px}#nav a{display:grid;place-items:center;min-height:44px;border-radius:11px;color:var(--ink);text-decoration:none;font-weight:900;font-size:17px}#nav a.on{background:var(--c);color:#fff}
 #cats.few,.tabs.few{grid-template-columns:repeat(auto-fit,minmax(0,1fr));grid-auto-flow:column;grid-auto-columns:1fr;grid-template-columns:none}#cats.four{grid-template-columns:repeat(4,1fr)}#cats.four button{font-size:13px}#cats button,.tabs button{padding:2px;line-height:1.2}
 .tabs button{font-size:14px!important;white-space:pre-line}.card:has(.pt){width:min(940px,100%)}.ky{white-space:nowrap}
@@ -132,7 +132,7 @@ h1,h2,h3,p{margin:0}
  <nav id="nav" aria-label="四個遊戲頁面"></nav>
  <div class="hd"><div><p id="brand">練武功</p><h1 id="ttl">單位換算</h1></div><div id="who"><button class="pick" data-c="boy">男</button><button class="pick" data-c="girl">女</button><button class="pick" id="gear" data-pads aria-label="設定"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.500v3M12 18.500v3M2.500 12h3M18.500 12h3M5.300 5.300l2.100 2.100M16.600 16.600l2.100 2.100M5.300 18.700l2.100-2.100M16.600 7.400l2.100-2.100"/><circle cx="12" cy="12" r="6.600"/></svg></button></div></div>
  <div id="pm" role="group" aria-label="模式"><button class="pick" data-m="0">競速模式<small>計時、有障礙、扣心</small></button><button class="pick" data-m="1">學習模式<small>不計時、答錯看解答</small></button></div>
- <div id="dy" role="group" aria-label="每天練習"><button class="pick" id="dyT">今日任務<small id="dyTs"></small></button><button class="pick" id="dyW">錯題本<small id="dyWs"></small></button></div>
+ <div id="dy" role="group" aria-label="每天練習"><button class="pick" id="dyT">今日任務<small id="dyTs"></small></button><button class="pick" id="dyW">錯題本<small id="dyWs"></small></button><button class="pick" id="dyR">修煉日誌<small id="dyRs"></small></button></div>
  <p id="dyX" hidden></p>
  <button class="pick" id="lookB" aria-expanded="false"></button>
  <div id="lk" hidden>
@@ -166,6 +166,11 @@ h1,h2,h3,p{margin:0}
 .card{max-height:calc(100dvh - 24px)}
 .card.cs{display:flex;flex-direction:column;overflow:hidden;gap:10px}.cs .sc{flex:1 1 auto;min-height:0;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;display:grid;gap:13px;align-content:start;padding-bottom:4px}.cs .acts{position:static;margin:0;padding:0;flex:none}
 .more{text-align:center;font-weight:900;font-size:14px;color:var(--mute);position:sticky;bottom:0;margin:0;pointer-events:none}.more.no{visibility:hidden}
+#rpW,#rpN{font-weight:700;color:var(--mute);font-size:14px;margin-top:-6px}#rpN{margin:0}
+#rpD{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}#rpD div{border-radius:9px;background:var(--mist);padding:3px 0;font-weight:900;font-size:15px}#rpD div.on{background:var(--green);color:#fff}#rpD div.fu{opacity:.45}#rpD small{display:block;font-size:11px;font-weight:700}
+#rpS div{padding:6px 2px}#rpS small{display:block;font-size:12px}#rpG{display:grid;gap:7px}#rpG details{background:var(--mist);border-radius:12px;padding:7px 12px}#rpG summary{font-weight:900;font-size:17px;cursor:pointer}#rpG summary small{font-weight:700;font-size:13px;color:var(--mute);margin-left:6px}#rpG p,#rpG li{font-weight:700;font-size:15px;margin-top:3px}#rpG ol{margin:0 0 0 1.4em}#rpG li small{color:var(--mute);font-size:12px}
+#rpSh{display:grid;gap:6px;background:var(--mist);border-radius:12px;padding:8px 12px;font-weight:700;font-size:14px}#rpSh[hidden]{display:none}#rpL{width:100%;font:600 12px/1.3 monospace;border:2px solid var(--ink);border-radius:8px;padding:5px;resize:none}#rpSh div{display:flex;gap:6px;flex-wrap:wrap}#rpSh button{min-height:36px;padding:3px 12px;border-radius:9px;background:#fff;border:2px solid var(--ink);font-weight:900;font-size:14px}
+#rpt.par{background:rgba(10,28,23,.94)}
 #wrong{display:grid;gap:5px;font-weight:700}#wrong p{border-top:2px solid var(--mist);padding-top:5px}#wrong b{font-weight:900}
 </style>
 <div class="veil" id="pause" hidden><div class="card cs">
@@ -186,6 +191,12 @@ h1,h2,h3,p{margin:0}
  <h2 id="endT"></h2><div id="stars"></div><p id="endS" style="font-weight:700"></p>
  <div class="nums" id="nums"></div><div id="wrong"></div>
  <div class="acts"><button class="big" id="next"></button><button class="big alt" id="race" hidden>用競速模式挑戰</button><button class="big alt" id="home">回選單</button></div>
+</div></div>
+<div class="veil" id="rpt" hidden><div class="card cs">
+ <h2>修煉日誌</h2><p id="rpW"></p>
+ <div class="sc" id="rpC"><div id="rpD"></div><div class="nums" id="rpS"></div><div id="rpG"></div><p id="rpN"></p>
+ <div id="rpSh" hidden><span id="rpM"></span><textarea id="rpL" rows="3" readonly></textarea><div><button id="rpCp">複製連結</button><button id="rpV">看家長看到的樣子</button></div></div></div>
+ <div class="acts"><button class="big" id="rpB">產生分享連結給家長</button><button class="big alt" id="rpX">回選單</button></div>
 </div></div>
 
 <script src="three.min.js"></script>
@@ -256,6 +267,10 @@ const streak=()=>{const d=W.dy,t=today();return d.last==t||d.last==addD(t,-1)?d.
 const dayDone=()=>W.dd.d==today()&&W.dd.g.includes(S.gm);
 function markDay(){const t=today(),d=W.dy,first=d.last!=t;if(first){d.n=d.last==addD(t,-1)?d.n+1:1;d.last=t;d.best=Math.max(d.best||0,d.n)}if(W.dd.d!=t)W.dd={d:t,g:[]};if(!W.dd.g.includes(S.gm))W.dd.g.push(S.gm);saveW();return first}
 const dayPlan=()=>{const n=Math.min(wbDue().length,12);return{due:n,nw:Math.max(3,10-n)}};
+/* ───── 修煉日誌：每天每科答對、答錯、錯了哪幾題（只存在這台裝置，留 60 天） ───── */
+if(!W.h){W.h={};W.h0=today()}
+function recA(o,ok){const t=today(),x=(W.h[t]??={})[S.gm]??={o:0,x:0,m:{}};if(ok)x.o++;else{x.x++;const k=String(wbKey(o)).slice(0,60);x.m[k]=(x.m[k]||0)+1}
+ const old=addD(t,-60);for(const d in W.h)if(d<old)delete W.h[d];saveW()}
 const $=i=>document.getElementById(i);
 const km=m=>{m=Math.floor(m);return m<1000?m+' 公尺':Math.floor(m/1000)+' 公里 '+(m%1000)+' 公尺'};
 
@@ -680,11 +695,11 @@ function trick(n,vy=6.6){g.vy=vy;g.y=Math.max(g.y,.01);g.air0=2*vy/17;g.trick={k
 function judge(){g.armed=false;const i=g.lane,q=g.cur,o=q.opts[i],right=o===q.ans,s=gate.s[i];
  if(right&&q.next){s.visible=false;puff(s.position.x,1.8,-1,24,CONF,6);A.sfx.star(3);say('對了！再一個',1);g.pend=q.next;q.next.root=q;g.fb=.45;$('ask').className='tile';$('askS').textContent='第一個字答對了';$('askQ').textContent=q.next.q;$('askX').textContent=q.sub;$('opts').hidden=true;return}
 g.near='';
- if(right){g.ok++;g.run++;g.combo++;if(!g.lm)S.total++;{const r=wbRight(q.root||q);if(r==2)setTimeout(()=>toast('學會了！移出錯題本'),300)}const heal=!g.lm&&g.combo%5==0&&g.hp<5;if(heal){g.hp++;hud()}const fast=g.v>baseV()*1.15?50:0,p=100+Math.min(5,g.combo-1)*20+fast;g.score+=p;s.visible=false;puff(s.position.x,1.8,-1,46,CONF,7);A.sfx.ok();trick();say((heal?'補回一顆心！':'')+(g.combo>=3?`${g.combo} 連對 +${p}`:`答對 +${p}`),1);
+ if(right){recA(q.root||q,1);g.ok++;g.run++;g.combo++;if(!g.lm)S.total++;{const r=wbRight(q.root||q);if(r==2)setTimeout(()=>toast('學會了！移出錯題本'),300)}const heal=!g.lm&&g.combo%5==0&&g.hp<5;if(heal){g.hp++;hud()}const fast=g.v>baseV()*1.15?50:0,p=100+Math.min(5,g.combo-1)*20+fast;g.score+=p;s.visible=false;puff(s.position.x,1.8,-1,46,CONF,7);A.sfx.ok();trick();say((heal?'補回一顆心！':'')+(g.combo>=3?`${g.combo} 連對 +${p}`:`答對 +${p}`),1);
   $('ask').className='ok';$('askS').textContent=fast?'加速過關，多 50 分':'答對了';g.fb=1.15;
   const ni=g.lm?-1:BD.findIndex(b=>b.a==S.total);if(ni>0){S.bd=ni;setBoard(ni);g.got=ni;setTimeout(()=>{toast(`得到新造型：${BD[ni].n}`);A.sfx.unlock()},700)}
   save()}
- else{g.miss++;g.runMiss++;g.combo=0;if(!g.lm)g.hp--;g.wrong.push(q);wbWrong(q.root||q);{const o=q.root||q;g.redo.push({in:Math.random()<.5?2:3,q:{...o,again:1,opts:o.tag=='挑出錯字'?o.opts:o.opts.slice().sort(()=>Math.random()-.5)}})}g.boost=0;s.fly={vx:(Math.random()-.5)*5,vy:7,r:6};puff(s.position.x,1.4,-1,18,['#f4503f','#fff','#07704f'],5);A.sfx.no();pose.wob=1;g.shake=.5;g.slow=1.6;$('ask').className='no';$('askS').textContent=g.lm?`你選了「${o.t}」，答錯了　看懂後按「下一題」`:`撞到「${o.t}」`;g.fb=3.4;if(g.lm){g.wait=true;g.fb=1e9;g.slow=0;g.shake=0}}
+ else{recA(q.root||q,0);g.miss++;g.runMiss++;g.combo=0;if(!g.lm)g.hp--;g.wrong.push(q);wbWrong(q.root||q);{const o=q.root||q;g.redo.push({in:Math.random()<.5?2:3,q:{...o,again:1,opts:o.tag=='挑出錯字'?o.opts:o.opts.slice().sort(()=>Math.random()-.5)}})}g.boost=0;s.fly={vx:(Math.random()-.5)*5,vy:7,r:6};puff(s.position.x,1.4,-1,18,['#f4503f','#fff','#07704f'],5);A.sfx.no();pose.wob=1;g.shake=.5;g.slow=1.6;$('ask').className='no';$('askS').textContent=g.lm?`你選了「${o.t}」，答錯了　看懂後按「下一題」`:`撞到「${o.t}」`;g.fb=3.4;if(g.lm){g.wait=true;g.fb=1e9;g.slow=0;g.shake=0}}
  $('askQ').textContent=(right?'':'正確：')+q.full;$('askX').textContent=q.why;if(q.say&&!q.ear)speak(q.say);$('opts').hidden=true;hud();
  if(g.hp<=0){g.st='crash';g.ct=2.2;return}
  if(g.set?g.set.i>=g.set.n&&!g.redo.length:!g.end&&g.ok>=NEED){g.fin=true;folk.forEach((f,i)=>{if(f.z<-26&&!f.dog)place(f,i,f.z)});fin.visible=true;fin.position.z=-g.v*1.6-46;drawSign(fin.m,[g.set?g.set.t+'完成':'終點　'+LV[g.lv].n],GM.col);return}
@@ -715,7 +730,44 @@ function setEnd(){const st=g.set,t=today(),L=wbL(),du=wbDue().length;let m='';
 function dyMenu(){const t=today(),p=dayPlan(),s=streak(),d=wbDue().length,L=wbL();
  $('dyTs').textContent=(dayDone()?'完成 ✓':`${p.due+p.nw} 題`)+`・連續 ${s} 天`;$('dyT').classList.toggle('on',dayDone());$('dyT').onclick=()=>startSet('day');
  $('dyWs').textContent=L.length?`今天複習 ${d}・共 ${L.length} 題`:'還沒有錯題';$('dyW').onclick=()=>startSet('wb');
+ {const mo=wkMon(t);let n=0;for(let i=0;i<7;i++){const h=W.h[addD(mo,i)];if(h&&Object.values(h).some(e=>e.o+e.x))n++}$('dyRs').textContent=`本週 ${n} 天`;$('dyR').onclick=rpOpen}
  const x=$('dyX');x.hidden=/github\.io$/.test(location.host);if(!x.hidden){x.innerHTML=`測試用日期 ${t.slice(5).replace('-','/')}${W.off?`（+${W.off} 天）`:''}<button id="dyP">過一天</button><button id="dyZ">回今天</button>`;$('dyP').onclick=()=>{W.off=(W.off||0)+1;saveW();menu()};$('dyZ').onclick=()=>{W.off=0;saveW();menu()}}}
+/* 修煉日誌：本週（週一到週日）、四科各一區；分享連結把這一刻的成績放在網址 # 後面，不用登入、不經過伺服器 */
+const RG=['words','units','idioms','elements'],WD='日一二三四五六',LIVE='https://cayman-ai.github.io/ice-fire-island/quest/';
+const mdD=d=>+d.slice(5,7)+'/'+ +d.slice(8,10),hE=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const wkMon=t=>addD(t,-((new Date(t+'T00:00:00Z').getUTCDay()+6)%7));
+function rpData(){const t=today(),mo=wkMon(t),wk=[...Array(7)].map((_,i)=>W.h[addD(mo,i)]||{}),g={};
+ for(const id of RG){if(!GAMES[id])continue;let o=0,x=0;const m={};for(const h of wk){const e=h[id];if(!e)continue;o+=e.o;x+=e.x;for(const k in e.m)m[k]=(m[k]||0)+e.m[k]}
+  const L=W.b[id]||[];g[id]=[o,x,Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,3),L.length,L.filter(e=>e.d<=t).length]}
+ return{v:1,t,at:new Date(Date.now()+8*36e5).toISOString().slice(11,16),mo,dy:wk.map(h=>Object.values(h).some(e=>e.o+e.x)?1:0),s:streak(),b:W.dy.best||0,h0:W.h0||t,g}}
+const b64e=s=>{let b='';for(const c of new TextEncoder().encode(s))b+=String.fromCharCode(c);return btoa(b).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const b64d=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)));
+const rpCode=D=>b64e(JSON.stringify(D));
+// 讀分享連結：每個欄位都檢查，壞掉的連結回傳 null
+function rpRead(c){try{const D=JSON.parse(b64d(c)),dt=/^\d{4}-\d\d-\d\d$/,n=v=>Math.max(0,Math.floor(+v||0));if(!D||D.v!=1||!dt.test(D.t)||!dt.test(D.mo))return null;const g={};
+  for(const id of RG){const a=D.g&&D.g[id];if(!Array.isArray(a))continue;g[id]=[n(a[0]),n(a[1]),(Array.isArray(a[2])?a[2]:[]).slice(0,5).map(e=>[String(e[0]).slice(0,60),n(e[1])]),n(a[3]),n(a[4])]}
+  return{v:1,t:D.t,at:/^\d\d:\d\d$/.test(D.at)?D.at:'',mo:D.mo,dy:[...Array(7)].map((_,i)=>Array.isArray(D.dy)&&D.dy[i]?1:0),s:n(D.s),b:n(D.b),h0:dt.test(D.h0)?D.h0:D.mo,g}}catch(e){return null}}
+function rpShow(D,par){const days=D.dy.reduce((a,b)=>a+b,0);let o=0,x=0;for(const k in D.g){o+=D.g[k][0];x+=D.g[k][1]}const n=o+x;
+ $('rpW').textContent=`本週 ${mdD(D.mo)}（一）～${mdD(addD(D.mo,6))}（日）`+(par?`・${mdD(D.t)}${D.at?' '+D.at:''} 的成績`:'');
+ $('rpD').innerHTML=D.dy.map((p,i)=>{const d=addD(D.mo,i);return`<div class="${p?'on':d>D.t?'fu':''}">${WD[(i+1)%7]}<small>${mdD(d)}</small></div>`}).join('');
+ $('rpS').innerHTML=`<div>本週玩了<b>${days} 天</b><small>共 7 天</small></div><div>連續<b>${D.s} 天</b><small>${D.b>D.s?`最高 ${D.b} 天`:'做完今日任務才算'}</small></div><div>正確率<b>${n?Math.round(o*100/n)+'%':'—'}</b><small>${n?`本週答 ${n} 題`:'本週還沒答題'}</small></div>`;
+ $('rpG').innerHTML=RG.filter(k=>D.g[k]).map(k=>{const[a,b,top,wb,due]=D.g[k],c=a+b;return`<details${c?' open':''}><summary>${hE(GAMES[k].nm)}<small>${c?`答 ${c} 題・正確率 ${Math.round(a*100/c)}%`:'本週沒玩'}${wb?`・錯題本 ${wb} 題`:''}</small></summary>`
+  +(c?`<p>答對 ${a} 題，答錯 ${b} 題</p>`:'')+(top.length?`<p>常錯的題</p><ol>${top.map(([q,m])=>`<li>${hE(q)}<small>　錯 ${m} 次</small></li>`).join('')}</ol>`:c?'<p>本週沒有答錯的題</p>':'')
+  +`<p>錯題本：${wb?`還有 ${wb} 題，今天要複習 ${due} 題`:'沒有錯題'}</p></details>`}).join('');
+ $('rpN').textContent=(par?'這是孩子按下分享那一刻的成績，不會自動更新；想看最新的，請孩子再傳一次。':'成績只存在這台裝置。')+(D.h0>D.mo?`從 ${mdD(D.h0)} 開始記錄，之前玩的沒有算進來。`:'');
+ $('rpt').classList.toggle('par',!!par);$('rpB').hidden=!!par;$('rpX').textContent=par?'關閉':'回選單';$('rpSh').hidden=true;$('rpt').hidden=false;$('rpC').scrollTop=0}
+function rpOpen(){rpShow(rpData(),false);$('rpt').dataset.m='me';$('rpB').focus({preventScroll:true})}
+$('rpB').onclick=async()=>{const D=rpData(),u=LIVE+'#rp='+rpCode(D);$('rpL').value=u;$('rpSh').hidden=false;$('rpt').dataset.u=u;
+ $('rpM').textContent='把這個連結傳給家長（LINE、訊息都可以），家長用手機打開就能看。';
+ setTimeout(()=>{$('rpC').scrollTop=$('rpC').scrollHeight},0);
+ if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({title:'練武功修煉日誌',text:'練武功修煉日誌（'+mdD(D.t)+'）',url:u});return}catch(e){}}
+ rpCopy()};
+async function rpCopy(){const u=$('rpL').value;let ok=false;try{await navigator.clipboard.writeText(u);ok=true}catch(e){try{$('rpL').select();ok=document.execCommand('copy')}catch(e){}}
+ $('rpM').textContent=ok?'連結已複製，貼給家長就可以了（LINE、訊息都可以）。':'請長按下面的連結全選、複製，再貼給家長。'}
+$('rpCp').onclick=rpCopy;
+$('rpV').onclick=()=>{const D=rpRead($('rpt').dataset.u.split('#rp=')[1]);if(D){rpShow(D,true);$('rpt').dataset.m='pv'}};
+$('rpX').onclick=()=>{const m=$('rpt').dataset.m;if(m=='pv'){rpOpen();return}$('rpt').hidden=true;if(m=='par'){history.replaceState(null,'',location.pathname+location.search);menu()}};
+function rpHash(){if(!location.hash.startsWith('#rp='))return false;const D=rpRead(location.hash.slice(4));if(D){rpShow(D,true);$('rpt').dataset.m='par'}else{rpShow(rpData(),false);$('rpt').dataset.m='par';$('rpW').textContent='這個分享連結打不開，可能沒有複製完整，請孩子再傳一次。'}return true}
 $('race').onclick=()=>{if($('end').hidden)return;S.lm=false;save();selLv=Math.min(g.lv,PG().open-1);startRun(selLv)};
 $('next').onclick=()=>{if($('end').hidden)return;if(g.set){startSet('wb');return}if(g.win&&g.lm){selLv=g.lv+1;startRun(g.lv+1)}else if(g.win){g.hp=Math.min(5,g.hp+1);selLv=g.lv+1;startRun(g.lv+1,true)}else startRun(g.end?NL:g.lv)};
 function toMenu(){g.st='menu';$('hud').classList.remove('lm');g.boost=g.halo=g.slip=0;pose.menu=1;pose.push=pose.air=pose.wob=pose.flip=pose.spin=pose.lean=0;g.x=g.y=0;g.v=0;gate.visible=fin.visible=ramp.visible=false;[...items,...things].forEach(m=>m.visible=false);$('hud').hidden=$('end').hidden=$('pause').hidden=$('leave').hidden=true;$('menu').hidden=false;if(!S.lm&&selLv<NL&&selLv>=PG().open)selLv=PG().open-1;if(walkIn){walkIn.m.visible=false;walkIn=null}menu();setTheme(LV[selLv%NL].th);seedFolk();fit()}
@@ -744,7 +796,7 @@ $('bM').onclick=()=>{S.mute=!S.mute;save();A.init();A.mute();muteIcon();$('bM').
 function setLv(){LV=SCN.map((s,i)=>({...s,...GM.tracks[trk()].lv[i]}))}
 function setGame(id){if(!GAMES[id])id='units';if(GM===GAMES[id])return;S.gm=id;GM=GAMES[id];if(id=='words')vload();NW=GM.N;LANE=NW==4?2.45:3.1;gate.s.forEach(s=>s.visible=false);gate.s=gate.sets[NW];selLv=0;setLv();selLv=Math.min(PG().open,NL)-1;
  document.documentElement.style.setProperty('--green',GM.col);document.title=GM.nm+'｜練武功';$('opts').innerHTML='<span></span>'.repeat(NW);$('opts').style.gridTemplateColumns=`repeat(${NW},1fr)`;save();toMenu()}
-addEventListener('hashchange',()=>setGame(location.hash.slice(1)));
+addEventListener('hashchange',()=>{if(!rpHash())setGame(location.hash.slice(1))});
 $('opts').addEventListener('click',e=>{if(!g.lm||g.st!='run'||!g.armed||g.go)return;const i=[...$('opts').children].indexOf(e.target.closest('span'));if(i<0)return;if(i!=g.lane){g.lane=i;A.sfx.turn()}lmGo()});
 $('ask').addEventListener('pointerdown',e=>{const c=g.cur;if(c&&c.ear&&g.armed){e.stopPropagation();speak(c.ear)}});
 function menu(){$('ttl').textContent=GM.nm;dyMenu();$('pm').querySelectorAll('button').forEach(b=>{b.classList.toggle('on',(b.dataset.m=='1')==!!S.lm);b.onclick=()=>{S.lm=b.dataset.m=='1';save();if(!S.lm&&selLv<NL&&selLv>=PG().open){selLv=PG().open-1;setTheme(LV[selLv].th)}menu()}});$('nav').innerHTML=Object.entries(GAMES).map(([k,v])=>`<a href="#${k}" class="${k==S.gm?'on':''}" style="--c:${v.col}">${v.tab}</a>`).join('');$('nav').querySelectorAll('a').forEach(a=>a.onclick=()=>setGame(a.hash.slice(1)));
@@ -861,8 +913,8 @@ addEventListener('resize',fit);
 
 /* 開始 */
 if(S.total<BD[S.bd].a)S.bd=0;
-applySkin('B',1);makeRider(S.ch);setBoard(S.bd);muteIcon();placePads();setGame(location.hash.slice(1)||S.gm);document.fonts?.load?.(`900 40px "Noto Sans TC"`,'公里尺分斤克升毫噸小時鐘秒秉平方立頃畝天星期年個月台兩打坪英寸碼磅盎司速加油0123').catch(()=>{});
-let lt=0;window.__play={g,S,get W(){return W},startSet,today,ask,judge,finish,toMenu,menu,step,render:()=>ren.render(scene,cam),auto:true,startRun,setTheme,GAMES,setGame,get GM(){return GM},get NW(){return NW},folk,setVeh,petCome,get pet(){return walkIn},get LV(){return LV},thing,touchThing,LX,A};
+applySkin('B',1);makeRider(S.ch);setBoard(S.bd);muteIcon();placePads();setGame(location.hash.startsWith('#rp=')?S.gm:location.hash.slice(1)||S.gm);rpHash();document.fonts?.load?.(`900 40px "Noto Sans TC"`,'公里尺分斤克升毫噸小時鐘秒秉平方立頃畝天星期年個月台兩打坪英寸碼磅盎司速加油0123').catch(()=>{});
+let lt=0;window.__play={g,S,get W(){return W},rpData,rpRead,rpCode,rpShow,rpOpen,startSet,today,ask,judge,finish,toMenu,menu,step,render:()=>ren.render(scene,cam),auto:true,startRun,setTheme,GAMES,setGame,get GM(){return GM},get NW(){return NW},folk,setVeh,petCome,get pet(){return walkIn},get LV(){return LV},thing,touchThing,LX,A};
 function loop(t){requestAnimationFrame(loop);if(!window.__play.auto)return;const dt=Math.min(.05,(t-lt)/1000||0);lt=t;step(dt);ren.render(scene,cam)}
 requestAnimationFrame(loop);
 
