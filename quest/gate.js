@@ -156,18 +156,24 @@ q('#g-bf').innerHTML=grove([-720,-590,-470,-330,-210,-90,-10,60,140,890,960,1070
 const sync=()=>el.querySelectorAll('[data-s]').forEach(x=>{const m=document.getElementById(x.dataset.s);x.textContent=m?m.textContent.trim():''});
 sync();setTimeout(sync,600);
 
-/* 偶爾蛙鳴（真錄音 frog.mp3）、鳥叫（程式合成），7～16 秒一次；瀏覽器規定要先點一下 */
-let AC=null,snd=false,FB=null,on=true;
+/* 聲音預設開：一打開先蛙鳴一聲，之後蛙鳴（真錄音 frog.mp3）或鳥叫（程式合成）7～16 秒隨機一次；關掉會記住 */
+let AC=null,FB=null,on=true,first=false,snd=true;try{snd=localStorage.getItem('gt-snd')!=='0'}catch(e){}
+const save=()=>{try{localStorage.setItem('gt-snd',snd?'1':'0')}catch(e){}};
 const upd=()=>{const b=q('#g-snd');b.setAttribute('aria-pressed',snd);b.querySelector('span').textContent=snd?'關聲音':'開聲音'};
 const tone=(t,f0,f1,dur,vol)=>{const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+dur+.02)};
 const bird=()=>{let t=AC.currentTime+.05;const n=2+Math.random()*4|0,b=2400+Math.random()*900;for(let i=0;i<n;i++){tone(t,b,b*1.6,.09,.05);t+=.13+Math.random()*.06}};
 const frog=()=>{if(!FB)return bird();const s=AC.createBufferSource(),g=AC.createGain();s.buffer=FB;s.playbackRate.value=.92+Math.random()*.16;g.gain.value=.7;s.connect(g).connect(AC.destination);s.start(AC.currentTime+.05)};
-const play=()=>{if(!on||!snd||!AC||document.hidden)return;if(AC.state=='suspended')AC.resume();(Math.random()<.5?frog:bird)()};
+const ok=()=>on&&snd&&AC&&AC.state==='running'&&!document.hidden;
+const play=()=>{if(ok())(Math.random()<.5?frog:bird)()};
 const tick=()=>setTimeout(()=>{if(!on)return;play();tick()},(7+Math.random()*9)*1000);
-const unlock=()=>{if(AC)return true;try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){return false}
- fetch('frog.mp3').then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>AC.decodeAudioData(b,ok,no))).then(b=>{FB=b}).catch(()=>{});setTimeout(play,1500);tick();return true};
-q('#g-snd').addEventListener('click',()=>{if(!AC){if(unlock())snd=true}else{snd=!snd;if(snd){AC.resume();play()}}upd()});
-el.addEventListener('pointerdown',e=>{if(AC||e.target.closest('#g-snd,button,a'))return;if(unlock()){snd=true;upd()}});
+/* 第一聲：一打開就蛙鳴；瀏覽器擋自動播放時，等第一次點擊或按鍵立刻補叫 */
+const kick=()=>{el.dataset.as=AC?AC.state:'none';if(first||!FB||!ok())return;first=true;el.dataset.first='1';frog();tick()};
+try{AC=new(window.AudioContext||window.webkitAudioContext)();AC.onstatechange=kick}catch(e){}
+if(AC){fetch('frog.mp3').then(r=>r.arrayBuffer()).then(b=>new Promise((y,n)=>AC.decodeAudioData(b,y,n))).then(b=>{FB=b;kick()}).catch(()=>{});AC.resume().then(kick).catch(()=>{})}
+const wake=()=>{if(AC&&on)AC.resume().then(kick).catch(()=>{})},EV=['pointerdown','touchstart','keydown'];
+EV.forEach(t=>addEventListener(t,wake,{capture:true,passive:true}));
+upd();
+q('#g-snd').addEventListener('click',()=>{snd=!snd;save();upd();if(snd&&AC)AC.resume().then(()=>{if(first)frog();else kick()}).catch(()=>{})});
 
 /* 音效出處 */
 q('#g-cr').addEventListener('click',()=>{const t=q('#g-crt'),o=t.hidden;t.hidden=!o;q('#g-cr').setAttribute('aria-expanded',o)});
@@ -178,7 +184,7 @@ const fit=()=>{if(WIDE.matches){const W=innerWidth,H=innerHeight,Y0=40,VH=960,s=
 fit();addEventListener('resize',fit);
 
 /* 進遊戲 */
-const close=then=>{on=false;removeEventListener('resize',fit);el.classList.add('out');try{AC&&AC.close()}catch(e){}setTimeout(()=>{el.remove();st.remove()},500);if(then)then()};
+const close=then=>{on=false;removeEventListener('resize',fit);EV.forEach(t=>removeEventListener(t,wake,{capture:true}));el.classList.add('out');try{AC&&AC.close()}catch(e){}setTimeout(()=>{el.remove();st.remove()},500);if(then)then()};
 q('#g-go').addEventListener('click',()=>close());
 el.querySelectorAll('[data-k]').forEach(b=>b.addEventListener('click',()=>close(()=>{try{window.__play?.setGame(b.dataset.k)}catch(e){}})));
 el.querySelectorAll('[data-b]').forEach(b=>b.addEventListener('click',()=>close(()=>document.getElementById(b.dataset.b)?.click())));
