@@ -111,6 +111,7 @@ function earQ(x,pool){const L=x.w.toLowerCase(),sc=y=>{const b=y.w.toLowerCase()
 GAMES.words={nm:'英文單字',tab:'英文單字',col:'#6b3fa0',N:3,speak:1,catT:'選程度，會越來越快',cats:[...TR.map((t,i)=>[String(i),t.n,t.all.length]),['all','全部',every.length]],
  ways:[['mean','選意思'],['fill','單字填空'],['ear','聽音辨字'],['mix','混合']],way:'mean',
  soon:[['口語英文','100 句・準備中']],
+ gram:[['國一','準備中'],['國二','準備中'],['國三','準備中']],
  tracks:TR.map(t=>({n:t.n,c:t.all.length,lv:[...t.th.map(a=>({n:a.n,s:a.slice(0,3).map(x=>x.z).join('、')+'…',w:a})),{n:'總複習',s:t.n+' '+t.all.length+' 個單字',w:t.all}]})),
  endless:k=>({w:k=='all'?every:TR[k].all}),
  get(L,p){let w=this.way;if(w=='mix')w=pick(['mean','fill','ear']);if(w=='fill'){const q=fillQ(draw(L.w),p);if(q)return q;w='mean'}if(w=='ear')return earQ(draw(L.w),L.w);
