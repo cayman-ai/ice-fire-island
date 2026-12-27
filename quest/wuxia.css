@@ -7,9 +7,9 @@
 .sB #menu h1,.sB .card h2{color:#f3e6ae}.sB #brand{color:#d9c27a}
 .sB .pick{background:#163a31;border:1.5px solid #4c7a69;color:#eef3dc}.sB .pick.on,.sB .big,.sB #boards button.on,.sB .notes .hot,.sB #opts span.on,.sB .cheat,.sB #toast{color:#11231d!important}.sB .pick.on{border-color:#fff4c4;background:#d9c27a}.sB #lvls .on small{color:#11231d}
 .sB .big{border:2px solid #fff1bd;border-radius:26px;box-shadow:0 5px 0 #7d6a2c}.sB .big.alt{background:#1d4a3e;color:#eef3dc!important;border-color:#7fae98;box-shadow:0 5px 0 #0a1c17}
-.sB #lvls .lock{color:#86a596}.sB #boards button.lock canvas{opacity:.45}.sB #nav a{color:#cfe0cd}.sB #nav a.on{box-shadow:0 0 0 1.5px #d9c27a inset;color:#fff}
+.sB #lvls .lock{color:#a9c2b0}.sB #boards button.lock canvas{opacity:.45}.sB #nav a{color:#cfe0cd}.sB #nav a.on{box-shadow:0 0 0 1.5px #d9c27a inset;color:#fff}
 .sB .card{border:2px solid #d9c27a;box-shadow:0 0 0 5px #0f2a24,0 0 0 6.5px #6f8f5a}.sB .acts{background:#0f2a24}
-.sB #ask{background:rgba(13,42,36,.94);border:2px solid #d9c27a;outline:4px solid rgba(13,42,36,.94);border-radius:22px}.sB #askS{color:#d9c27a}.sB #opts span{border-radius:16px;border:1.5px solid #7fae98;background:rgba(120,190,160,.16)}.sB #opts span.on{border-color:#fff4c4}.sB #ask.ok{background:#1b5a6a;outline-color:#1b5a6a}.sB #ask.no{background:#7c2a24;outline-color:#7c2a24}
+.sB #ask{background:rgba(13,42,36,.94);border:2px solid #d9c27a;outline:4px solid rgba(13,42,36,.94);border-radius:22px}.sB #askS{color:#d9c27a}.sB #opts span{border-radius:16px;border:1.5px solid #7fae98;background:rgba(120,190,160,.16)}.sB #opts span.on{border-color:#fff4c4}.sB #ask.ok{background:#1b5a6a;outline-color:#1b5a6a}.sB #ask.ok #askS{color:#f3e6ae}.sB #mode .soon,.sB #gr .soon{color:#a9c2b0}.sB #ask.no{background:#7c2a24;outline-color:#7c2a24}
 .sB .sq,.sB .stat,.sB #spd{background:rgba(9,28,23,.92)!important;border:1.5px solid #d9c27a!important;color:#fff}.sB .cheat{background:#d9c27a!important}.sB .pads button{background:rgba(9,28,23,.72);border-color:#d9c27a}.sB #bD{background:rgba(120,40,34,.86)}.sB #bU{background:rgba(28,96,74,.92)}
 .sB #pop{color:#fbf0c0;-webkit-text-stroke-color:#0b211c}.sB #buf span{color:#11231d;border-color:#0b211c}
 @media(orientation:portrait){.sB #menu{border-width:3px 0 0!important;background:#0f2a24}}
