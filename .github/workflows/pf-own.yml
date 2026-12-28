@@ -1,10 +1,15 @@
-name: pf-own 聚寶盆自己的組合（試用分支）
+name: pf-own 聚寶盆「算自己的組合」資料更新
 on:
+  schedule:
+    - cron: '30 9 * * 5'    # 每週五 17:30（台灣時間，在 portfolio-calc 更新月底日期之後）
+    - cron: '30 12 * * 5'   # 每週五 20:30 補跑
+  workflow_dispatch:
   push:
     branches: [pf-own]
-    paths: ['portfolio/own/fetch.py', '.github/workflows/pf-own.yml']
+    paths: ['portfolio/own/fetch.py', 'portfolio/own/build.py', '.github/workflows/pf-own.yml']
 permissions:
   contents: write
+  issues: write
 concurrency: { group: pf-own, cancel-in-progress: false }
 jobs:
   run:
@@ -17,10 +22,23 @@ jobs:
       - name: 抓全市場月底收盤與事件（只補缺的）
         run: python portfolio/own/fetch.py
         env: { BUDGET_MIN: '150' }
+      - name: 取料敵機先預估、重做網頁資料
+        run: |
+          curl -sSfL --retry 3 -o "$RUNNER_TEMP/stocks.json" https://raw.githubusercontent.com/cayman-ai/tw-stock-data/main/data/site/stocks.json || echo "料敵機先資料抓不到，沿用上一次"
+          python portfolio/own/build.py "$RUNNER_TEMP/stocks.json"
       - name: commit
         if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898300+github-actions[bot]@users.noreply.github.com"
-          git add portfolio/own/raw
-          git diff --cached --quiet || (git commit -m "聚寶盆試用：全市場歷史資料 [skip ci]" && git pull --rebase && git push)
+          git add portfolio/own/raw portfolio/own/data
+          git diff --cached --quiet || (git commit -m "聚寶盆自己的組合：資料更新 [skip ci]" && git pull --rebase && git push)
+      - name: 失敗時開 issue
+        if: failure() && github.ref == 'refs/heads/main'
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          T="聚寶盆「算自己的組合」資料自動更新失敗"
+          U="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          N=$(gh issue list --state open --search "$T in:title" --json number -q '.[0].number')
+          if [ -n "$N" ]; then gh issue comment "$N" --body "又失敗一次：$U"
+          else gh issue create --title "$T" --body "排程或手動執行失敗，網頁維持上一次的資料。紀錄：$U"; fi

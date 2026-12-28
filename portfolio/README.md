@@ -8,3 +8,9 @@
 - 自動更新：`.github/workflows/portfolio-calc.yml` 每週五 16:30、19:30 跑 `update.py`（證交所 FMTQIK、MI_INDEX、TWT49U；櫃買 dailyQuotes、exDailyQ_result）。失敗會開 issue，網頁維持上一次資料。
 - 分割、減資：build.py 看到單月 -40% 以下或 +80% 以上會停下，要把事件補進 `data/splits.csv`。
 - 算法在 `engine.js`，畫面在 `index.html`、`app.js`。
+
+## 算自己的組合（own.html）
+- 輸入手上的股票、ETF、債券 ETF（上市＋上櫃）和自己買的債券，算預期年化（洗牌中間值）、貝他、最慘跌過、達成機率。同一組邀請碼。
+- 資料：`own/raw/`（官方原始：月底收盤、除權息／減資／面額變更／ETF 分割事件）→ `own/build.py` → `own/data/`（meta.json、h/*.json 依代號分包、est.json 料敵機先預估）。
+- 來源：證交所 MI_INDEX、TWT49U、TWTAUU、TWTB8U、TWTCAU；櫃買 dailyQuotes、bulletin/exDailyQ、revivt、etfSplit。櫃買股價 2007 年 7 月起才有；官方減資表上市 2011、上櫃 2013 起才有，之前用較嚴的斷點規則（單月 +80%／-50% 就從斷點後重算）。
+- 自動更新：`.github/workflows/pf-own.yml` 每週五 17:30、20:30（在 portfolio-calc 之後）。
