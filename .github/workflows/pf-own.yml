@@ -16,7 +16,7 @@ jobs:
         with: { python-version: '3.12' }
       - name: 抓全市場月底收盤與事件（只補缺的）
         run: python portfolio/own/fetch.py
-        env: { BUDGET_MIN: '240' }
+        env: { BUDGET_MIN: '150' }
       - name: commit
         if: always()
         run: |

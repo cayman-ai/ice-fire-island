@@ -121,6 +121,15 @@ def main():
             if r[0] != 'date': closes[(r[0], r[1])] = r[2]
     names = {r['code']: (r['name'], r['market'], r['last']) for r in csv.DictReader(open(NP, encoding='utf-8'))} if os.path.exists(NP) else {}
     st = json.load(open(SP)) if os.path.exists(SP) else {'twse': [], 'tpex': [], 'ev_years': []}
+    def save():
+        with gzip.open(CP, 'wt', encoding='utf-8', newline='') as f:
+            w = csv.writer(f); w.writerow(['date', 'code', 'close'])
+            for (d, c), p in sorted(closes.items()): w.writerow([d, c, p])
+        with open(NP, 'w', newline='', encoding='utf-8') as f:
+            w = csv.writer(f); w.writerow(['code', 'name', 'market', 'last'])
+            for c in sorted(names): w.writerow([c, *names[c]])
+        for k in ('twse', 'tpex', 'ev_years'): st[k].sort()
+        json.dump(st, open(SP, 'w'))
     budget = time.time() + float(os.environ.get('BUDGET_MIN', '240')) * 60
     for mk, fn, first in [('twse', twse_close, '00000000'), ('tpex', tpex_close, TPEX_FIRST)]:
         todo = [d for d in dates if d >= first and d not in st[mk]]
@@ -133,6 +142,7 @@ def main():
                 if p: closes[(d, c)] = f'{p:g}'
                 if c not in names or names[c][2] <= d: names[c] = (n, '上市' if mk == 'twse' else '上櫃', d)
             st[mk].append(d); log(' ', mk, d, len(rows))
+            if len(st[mk]) % 20 == 0: save()
     ys = [y for y in range(2004, now.year + 1) if y not in st['ev_years'] or y >= now.year - 1]
     old = []
     if os.path.exists(EP): old = [tuple(r) for r in csv.reader(open(EP, encoding='utf-8'))][1:]
@@ -148,14 +158,7 @@ def main():
     allev = sorted(set(keep) | set(new))
     with open(EP, 'w', newline='', encoding='utf-8') as f:
         w = csv.writer(f); w.writerow(['date', 'code', 'factor', 'src']); w.writerows(allev)
-    with gzip.open(CP, 'wt', encoding='utf-8', newline='') as f:
-        w = csv.writer(f); w.writerow(['date', 'code', 'close'])
-        for (d, c), p in sorted(closes.items()): w.writerow([d, c, p])
-    with open(NP, 'w', newline='', encoding='utf-8') as f:
-        w = csv.writer(f); w.writerow(['code', 'name', 'market', 'last'])
-        for c in sorted(names): w.writerow([c, *names[c]])
-    st['twse'].sort(); st['tpex'].sort(); st['ev_years'].sort()
-    json.dump(st, open(SP, 'w'))
+    save()
     log('完成：收盤', len(closes), '筆、事件', len(allev), '筆、代號', len(names), '個；抓不到', len(FAIL), '次')
     for u in FAIL: log('  失敗', u)
 
