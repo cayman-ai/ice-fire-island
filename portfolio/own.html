@@ -210,8 +210,9 @@ details.more p{font-size:14px;margin:6px 0}
    <p class="step"><i>3</i>算出來</p>
    <p class="big" id="big">左邊填好，按「算給我看」。</p>
    <p class="line" id="money"></p>
+   <p class="line" id="cost" hidden></p>
    <div class="chance" id="chance" hidden><span class="p" id="prob"></span><span id="probTxt"></span></div>
-   <p class="note"><b>報酬怎麼算的？</b>股價漲跌（價差）＋配息，配息當作再買回同一檔；自己買的債券是每年利息，加上買進價跟到期拿回 100 元的差額。手續費、交易稅、股利所得稅都沒扣。</p>
+   <p class="note"><b>報酬怎麼算的？</b>股價漲跌（價差）＋配息，配息當作再買回同一檔；自己買的債券是每年利息，加上買進價跟到期拿回 100 元的差額。起點一律是現在的市值（股數 × 最新收盤），有填成本再另外跟成本比。手續費、交易稅、股利所得稅都沒扣。</p>
    <p class="note"><b>這不是預測。</b>是把這幾檔過去每個月真的漲跌和配息打亂、重抽 1 萬次，看「如果未來跟過去差不多」，結果大多落在哪。<span class="warn">過去不代表未來。</span><span id="per"></span></p>
    <details class="more" id="more" hidden><summary>看每一檔的細節</summary><div>
     <table><thead><tr><th>代號</th><th>名稱</th><th class="num">占多少</th><th class="num">過去每年賺</th></tr></thead><tbody id="mix"></tbody></table>
