@@ -110,7 +110,9 @@ function earQ(x,pool){const L=x.w.toLowerCase(),sc=y=>{const b=y.w.toLowerCase()
  const f=y=>opt([y.w],y.w),ans=f(x);return{q:'按這裡再聽一次',sub:'聽發音，選出你聽到的單字（請開聲音）',tag:'聽音辨字',ear:x.w,ans,opts:shuf([ans,...two.map(f)]),full:`${x.w} = ${x.z}`,why:x.th.n,say:x.w,tab:x.t+'.'+x.i}}
 // 口語英文：10 類各 10 句，每類一關；玩法 填空／聽音辨字／英翻中
 const PT=(window.PHRASES||[]).length?{n:'口語英文',th:PHRASES.map(([m,ps],i)=>{const t=TR.length,a=ps.map(([w,z,ex,exz])=>({w,z,ex,exz,t,i,ph:1}));a.forEach(x=>x.th=a);a.n=m;return a})}:null;if(PT)PT.all=PT.th.flat();
-const ALL=PT?[...TR,PT]:TR,PSET=new Set(PT?PT.all.map(x=>x.w.toLowerCase()):[]);
+// 文法：國一／國二／國三各一組，9 個主題＋總複習；句子挖一個空，三個選項
+const GT=(window.GRAMMAR||[]).map(([n,th],g)=>{const t=TR.length+(PT?1:0)+g,tb=th.map(([sn,fn,sh,its],i)=>{const a=its.map(([s,a,w1,w2,z,r])=>({s,a,x:[w1,w2],z,r,t,i,sh}));a.n=sn;a.fn=fn;a.sh=sh;return a});const all=tb.flat();return{n,th:tb,all}});
+const ALL=[...(PT?[...TR,PT]:TR),...GT],PSET=new Set(PT?PT.all.map(x=>x.w.toLowerCase()):[]);
 // 選項太長就拆兩行（中文在，／、後面拆；英文在空格拆），字不改
 const zl=z=>z.replace(/。$/,''),two=(s,sp)=>{const a=[...s],n=a.length;if(n<=(sp?14:8))return[s];const c=[];a.forEach((ch,i)=>{if(sp?ch==' ':'，／、'.includes(ch))c.push(i)});if(!c.length)return[s];const m=n/2,k=c.reduce((p,q)=>Math.abs(q-m)<Math.abs(p-m)?q:p);return sp?[a.slice(0,k).join(''),a.slice(k+1).join('')]:[a.slice(0,k+1).join(''),a.slice(k+1).join('')]};
 const pzh=z=>new Set([...zl(z)].filter(c=>!'，／、？！（）。的一'.includes(c))),pnear=(a,b)=>{const x=pzh(a.z),y=pzh(b.z);let n=0;x.forEach(c=>y.has(c)&&n++);return n>=2||n&&n/Math.min(x.size,y.size)>=.5};
@@ -125,18 +127,21 @@ function phQ(L,way){const x=draw(L.w),base={full:`${x.w} = ${x.z}`,why:`例句�
   const f=v=>opt([v],v.toLowerCase()),ans=f(pk);return{q:x.w.replace(pk,'＿＿＿'),sub:zl(x.z)+'　缺了哪個字？',tag:'填空',ans,opts:shuf([ans,...ws.map(v=>f(cap(v,pk)))]),...base}}
  if(way=='ear'){const o=pother(x,PT.all),f=y=>opt(two(y.w,1),y.w),ans=f(x);return{q:'按這裡再聽一次',sub:'聽發音，選出你聽到的句子（請開聲音）',tag:'聽音辨字',ear:x.w,ans,opts:shuf([ans,...o.map(f)]),...base,long:0}}
  const o=pother(x,PT.all,(y,e)=>!pnear(e||x,y)&&!pnear(x,y)),f=y=>opt(two(zl(y.z)),y.w),ans=f(x);return{q:x.w,sub:'中文意思是？',tag:'英翻中',ans,opts:shuf([ans,...o.map(f)]),...base}}
+const gsay=f=>f.replace(/(^|\s)[AB]: /g,'$1').trim();
+function grQ(L){const x=draw(L.w),f=v=>opt(two(v,1),v),ans=f(x.a),full=x.s.replace('___',x.a),q=x.s.replace('___','＿＿＿');
+ return{q,sub:'選出正確的答案',tag:'文法',ans,opts:shuf([ans,...x.x.map(f)]),full,why:`${x.r}　${x.z}`,say:gsay(full),tab:x.t+'.'+x.i,long:q.length>26?1:0}}
 GAMES.words={nm:'英文單字',tab:'英文單字',col:'#6b3fa0',N:3,speak:1,catT:'選程度，會越來越快',cats:[...TR.map((t,i)=>[String(i),t.n,t.all.length]),...(PT?[['p','口語英文',PT.all.length,'句']]:[]),['all','全部',every.length]],
  pways:PT?[['fill','填空'],['ear','聽音辨字'],['zh','英翻中']]:null,
  ways:[['mean','選意思'],['fill','單字填空'],['ear','聽音辨字'],['mix','混合']],way:'mean',
- gram:[['國一','準備中'],['國二','準備中'],['國三','準備中']],
- tracks:TR.map(t=>({n:t.n,c:t.all.length,lv:[...t.th.map(a=>({n:a.n,s:a.slice(0,3).map(x=>x.z).join('、')+'…',w:a})),{n:'總複習',s:t.n+' '+t.all.length+' 個單字',w:t.all}]})).concat(PT?[{n:PT.n,c:PT.all.length,u:'句',ph:1,lv:PT.th.map(a=>({n:a.n,s:a.slice(0,2).map(x=>x.w).join('、')+'…',w:a,ph:1}))}]:[]),
+ gram:GT.length?null:[['國一','準備中'],['國二','準備中'],['國三','準備中']],
+ tracks:TR.map(t=>({n:t.n,c:t.all.length,lv:[...t.th.map(a=>({n:a.n,s:a.slice(0,3).map(x=>x.z).join('、')+'…',w:a})),{n:'總複習',s:t.n+' '+t.all.length+' 個單字',w:t.all}]})).concat(PT?[{n:PT.n,c:PT.all.length,u:'句',ph:1,lv:PT.th.map(a=>({n:a.n,s:a.slice(0,2).map(x=>x.w).join('、')+'…',w:a,ph:1}))}]:[]).concat(GT.map(t=>({n:t.n,c:t.all.length,u:'題',gr:1,lv:[...t.th.map(a=>({n:a.n,s:a.fn,w:a,gr:1})),{n:'總複習',s:t.n+'文法 '+t.all.length+' 題',w:t.all,gr:1}]}))),
  endless:k=>k=='p'&&PT?{w:PT.all,ph:1}:({w:k=='all'?every:(TR[k]||TR[0]).all}),
- get(L,p){let w=this.way;if(L.ph)return phQ(L,w);if(w=='mix')w=pick(['mean','fill','ear']);if(w=='fill'){const q=fillQ(draw(L.w),p);if(q)return q;w='mean'}if(w=='ear')return earQ(draw(L.w),L.w);
+ get(L,p){let w=this.way;if(L.gr)return grQ(L);if(L.ph)return phQ(L,w);if(w=='mix')w=pick(['mean','fill','ear']);if(w=='fill'){const q=fillQ(draw(L.w),p);if(q)return q;w='mean'}if(w=='ear')return earQ(draw(L.w),L.w);
   const x=draw(L.w),o=(()=>{const o=[];for(const y of shuf(x.th))if(y!==x&&!near(x,y)&&!o.some(e=>near(e,y))&&o.push(y)==2)break;return o})(),en=Math.random()<(p<.35?.7:.4),f=y=>opt([en?y.z:y.w],y.w),ans=f(x);
   return{q:en?x.w:x.z,sub:en?'中文是什麼？':'英文是哪一個？',ans,opts:shuf([ans,...o.map(f)]),full:`${x.w} = ${x.z}`,why:x.th.n,say:x.w,tab:x.t+'.'+x.i}},
- bill:L=>{const x=pick(L.w);return[x.w,x.z]}, tab0:L=>L.w[0].t+'.'+L.w[0].i,
+ bill:L=>{const x=pick(L.w);return L.gr?[pick(x.sh)[0],'文法小抄']:[x.w,x.z]}, tab0:L=>L.w[0].t+'.'+L.w[0].i,
  tabs:k=>ALL[+k.split('.')[0]].th.map((a,i)=>[k.split('.')[0]+'.'+i,a.n]),
- sheet:k=>{const[t,i]=k.split('.');return ALL[t].th[i].map(x=>`<button class="wd" data-say="${x.w}"><b>${x.w}</b>${x.z}</button>`).join('')}}}
+ sheet:k=>{const[t,i]=k.split('.'),a=ALL[t].th[i];if(a.sh)return`<div class="wide"><p><b>${a.fn}</b></p></div>`+a.sh.map(([h,d])=>`<div class="hot"><h3>${h}</h3><p>${d}</p></div>`).join('');return a.map(x=>`<button class="wd" data-say="${x.w}"><b>${x.w}</b>${x.z}</button>`).join('')}}}
 
 /* ── 3 化學元素 ── */
 {const E=ELEMENTS.map(([s,n],i)=>({s,n,z:i+1})),by=s=>E.find(e=>e.s==s),rg=(a,b)=>E.slice(a-1,b),set=t=>t.split(' ').map(by);
