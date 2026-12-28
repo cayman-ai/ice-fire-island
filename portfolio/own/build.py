@@ -66,7 +66,7 @@ def main(stocks_json=None):
         n = names[c]; nm = n['name']
         kind = 'b' if c.startswith('00') and (c.endswith('B') or '債' in nm) else 'e' if c.startswith('00') else 's'
         s0 = start + 1
-        meta[c] = [nm, 1 if n['market'] == '上市' else 2, kind, s0, len(R), breaks]
+        meta[c] = [nm, 1 if n['market'] == '上市' else 2, kind, s0, len(R), breaks, P[last]]  # 最後一欄：最新收盤（股數換金額用）
         shards[key(c)][c] = [s0] + [round(x * 10000) for x in R]
     os.makedirs(os.path.join(OUT, 'h'), exist_ok=True)
     for f in os.listdir(os.path.join(OUT, 'h')): os.remove(os.path.join(OUT, 'h', f))

@@ -2,7 +2,7 @@
 <html lang="zh-Hant-TW"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>聚寶盆・算自己的組合</title>
-<meta name="claude:search" content="聚寶盆的試算頁：輸入自己手上的台股個股、ETF、債券 ETF 和自己買的債券，用證交所、櫃買中心歷史資料算出預期年化報酬、貝他、最大跌幅和達成目標的機率。武俠卷軸風格。歷史回測，不是投資建議。">
+<meta name="claude:search" content="聚寶盆的試算頁：貼上或輸入自己手上的台股股票、ETF、債券 ETF 和自己買的債券，用證交所、櫃買中心過去的資料，白話告訴你照過去經驗推算每年大約賺多少、達成目標的機會有多大。武俠卷軸風格。照過去經驗推算，不是預測，也不是投資建議。">
 <meta name="robots" content="noindex,nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap" rel="stylesheet">
@@ -136,21 +136,41 @@ td small{color:var(--ink2);font-size:12.5px;margin-left:4px}
 @keyframes blink{50%{opacity:.15}}
 @media(prefers-reduced-motion:no-preference){.bar i,.track i{transition:width .5s}}
 
-.hold{width:100%;margin-top:0}
-.hold td{padding:3px 2px;border-bottom:1px dashed #c7b184;vertical-align:top}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:18px}
+.step{font-size:18px;margin:0 0 6px;font-weight:700}
+.step i{font-style:normal;display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--zhu);color:#fff7e6;font-size:15px;margin-right:6px}
+textarea{width:100%;min-height:92px;padding:6px 8px;border:1px solid #b79f6e;border-radius:3px;background:#fffaf0;font:inherit;font-size:16px;resize:vertical}
+.pasteRow{display:flex;gap:8px;align-items:center;margin-top:6px;flex-wrap:wrap}
+.pasteRow select{height:40px;border:1px solid #b79f6e;border-radius:3px;background:#fffaf0;padding:0 6px}
+.pasteRow button,.go2{height:42px;border:0;border-radius:3px;background:var(--zhu);color:#fff7e6;font-weight:700;padding:0 16px}
+.got{font-size:14px;margin:6px 0 0;color:var(--ink2)}.got b{color:var(--ink)}.got .bad{color:var(--zhu)}
+.hold{width:100%;margin-top:8px}
+.hold td{padding:3px 2px;border-bottom:1px dashed #c7b184;vertical-align:middle;font-size:15px}
 .hold input,.hold select{width:100%;height:36px;padding:3px 6px;border:1px solid #b79f6e;border-radius:3px;background:#fffaf0}
 .hold .x2{width:36px;height:36px;border:1px solid #b79f6e;background:none;border-radius:3px;font-size:18px;line-height:1}
-.bond{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-top:3px}
-.bond label{font-size:12px;color:var(--ink2)}
-.tag{font-size:12px;color:var(--ink2)}
-.adds{display:flex;gap:6px;margin:6px 0}
+.hold small{display:block;color:var(--ink2);font-size:12.5px}
+.bond{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin-top:3px}
+.bond label{font-size:12.5px;color:var(--ink2)}
+.adds{display:flex;gap:6px;margin:6px 0 10px}
 .adds button{flex:1;height:38px;border:1px dashed var(--ink2);background:rgba(255,250,235,.5);border-radius:3px;font-weight:700}
-.warn{color:var(--zhu);font-size:12.5px}
-.ref{font-size:13.5px;margin:8px 0 0;color:var(--ink2)}
-.ref b{color:var(--ink)}
-.back{font-size:14px;color:var(--ink2);white-space:nowrap}
-.holdwrap{max-height:46vh;overflow:auto}
-@media(max-width:700px){.holdwrap{max-height:none}}
+.want{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:17px}
+.want input{width:80px;height:42px;padding:4px 8px;border:1px solid #b79f6e;border-radius:3px;background:#fffaf0;text-align:center}
+.big{font-size:22px;line-height:1.45;font-weight:700;margin:0}
+.big b{color:var(--zhu);font-size:30px}
+.line{font-size:17px;margin:8px 0 0}.line b{color:var(--zhu)}
+.chance{display:flex;gap:12px;align-items:center;margin-top:10px;border:2px solid var(--zhu);border-radius:4px;padding:8px 10px;background:rgba(179,38,30,.04)}
+.chance .p{font-size:38px;font-weight:700;color:var(--zhu);line-height:1;flex:none}
+.chance span{font-size:16px}
+.note{font-size:14px;margin:10px 0 0;background:#fbf3df;border-left:3px solid var(--gold);padding:6px 9px;color:var(--ink2)}.note b{color:var(--ink)}
+.warn{color:var(--zhu);font-weight:700}
+details.more{margin-top:10px;border:1px solid #c7b184;border-radius:3px;background:rgba(255,250,235,.45)}
+details.more summary{cursor:pointer;padding:9px 10px;font-weight:700;list-style:none}
+details.more summary::-webkit-details-marker{display:none}
+details.more summary::before{content:"▸ ";color:var(--zhu)}details.more[open] summary::before{content:"▾ "}
+details.more>div{padding:0 10px 10px}
+details.more p{font-size:14px;margin:6px 0}
+.tip{border:0;background:none;color:var(--zhu);font-weight:700;padding:0 2px;font-size:14px;text-decoration:underline dotted}
+@media(max-width:800px){.grid2{grid-template-columns:minmax(0,1fr)}.big{font-size:19px}.big b{font-size:26px}}
 </style></head><body>
 <svg class="mtn" viewBox="0 0 1200 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
  <circle cx="1010" cy="70" r="40" fill="#efe3bf" opacity=".85"/>
@@ -167,72 +187,41 @@ td small{color:var(--ink2);font-size:12.5px;margin-left:4px}
 <div id="app" class="scroll" hidden><div class="paper">
  <header class="head">
   <h1>聚寶盆</h1><span class="chop" aria-hidden="true">自家<br>寶庫</span>
-  <p class="what">算<b>你自己手上的組合</b>：預期報酬、貝他、最慘跌過、達成機率</p>
+  <p class="what">算算<b>你自己手上的組合</b>，照過去的經驗大概能賺多少</p>
   <span class="sp"></span>
-  <span class="disc">歷史回測，不是投資建議</span>
+  <span class="disc">過去不代表未來</span>
  </header>
- <div class="mbar"><span id="sum">還沒試算</span><button type="button" id="openInp">修改組合</button></div>
- <div class="grid">
-  <section class="col inp" id="inp"><div class="box">
-   <h2>錦囊：你手上的組合</h2>
-   <div class="holdwrap"><table class="hold"><thead><tr><th>代號或名稱</th><th class="num" style="width:34%">金額（元）</th><th style="width:40px"></th></tr></thead><tbody id="rows"></tbody></table></div>
-   <div class="adds"><button type="button" id="addS">＋ 股票／ETF</button><button type="button" id="addB">＋ 自己買的債券</button></div>
-   <form id="form" class="form">
-    <label><span class="lab">目標年化報酬 %</span><input id="y" type="number" inputmode="decimal" step="0.5" min="0" max="50" value="8" required></label>
-    <label><span class="lab">持有年數</span><input id="H" type="number" inputmode="numeric" step="1" min="1" max="15" value="5" required></label>
-    <button type="submit" class="go">試算</button>
-   </form>
+ <div class="grid2">
+  <section>
+   <p class="step"><i>1</i>你手上有什麼？</p>
+   <textarea id="paste" placeholder="直接貼上你的庫存，一檔一行，例如：&#10;2330 台積電 1000股&#10;0050 5張&#10;00679B 200,000元"></textarea>
+   <div class="pasteRow"><span class="small">沒寫單位的數字當作</span><select id="unit" aria-label="沒寫單位的數字當作"><option value="sh">股數</option><option value="amt">金額（元）</option></select><button type="button" id="parse">幫我填進去</button></div>
+   <p id="got" class="got" aria-live="polite"></p>
+   <table class="hold"><tbody id="rows"></tbody></table>
+   <div class="adds"><button type="button" id="addS">＋ 自己加一檔</button><button type="button" id="addB">＋ 自己買的債券</button></div>
+   <p class="step"><i>2</i>你想要</p>
+   <form id="form" class="want"><span>每年賺</span><input id="y" type="number" inputmode="decimal" step="0.5" min="0" max="50" value="8" aria-label="每年想賺幾 %"><span>%，放</span><input id="H" type="number" inputmode="numeric" step="1" min="1" max="15" value="5" aria-label="放幾年"><span>年</span><button type="submit" class="go2">算給我看</button></form>
    <p id="err" class="err" role="alert"></p>
    <p id="load" class="busy">資料載入中…</p>
    <datalist id="dl"></datalist>
-   <button type="button" class="closeInp" id="closeInp">收起</button>
-  </div></section>
+  </section>
 
-  <div>
-  <section class="col" id="out" aria-live="polite"><div class="box tell">
-   <h2>直接跟你說</h2>
-   <div class="top">
-    <div class="seal"><span class="t">達成機率</span><span class="p" id="prob">—</span></div>
-    <div><p class="dist" id="dist">左邊填好你手上的股票、ETF、債券和金額，按「試算」。</p><p class="say" id="say"></p></div>
-   </div>
-   <div class="keys">
-    <div><span>預期年化（中間值）</span><b id="kExp">—</b></div>
-    <div><span>貝他值</span><b id="kBeta">—</b></div>
-    <div><span>最慘跌過</span><b id="kMdd">—</b></div>
-    <div><span>總金額</span><b id="kInv">—</b></div>
-   </div>
-   <p id="nf" class="nf" hidden></p>
-  </div></section>
-
-  <section class="col" style="margin-top:10px"><div class="box">
-   <h2>每一檔的底細</h2>
-   <table><thead><tr><th>代號</th><th>名稱</th><th class="num">比例</th><th class="num">過去年化</th><th class="num">貝他</th></tr></thead><tbody id="mix"></tbody></table>
-   <p class="ref" id="ref"></p>
-  </div></section>
-
-  <div class="btns" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button type="button" class="btn" data-m="mRisk" aria-expanded="false">風險說明<span class="mk"> ▸ 點開</span></button><button type="button" class="btn" data-m="mMethod" aria-expanded="false">資料與算法<span class="mk"> ▸ 點開</span></button></div>
-  </div>
+  <section aria-live="polite">
+   <p class="step"><i>3</i>算出來</p>
+   <p class="big" id="big">左邊填好，按「算給我看」。</p>
+   <p class="line" id="money"></p>
+   <div class="chance" id="chance" hidden><span class="p" id="prob"></span><span id="probTxt"></span></div>
+   <p class="note"><b>報酬怎麼算的？</b>股價漲跌（價差）＋配息，配息當作再買回同一檔；自己買的債券是每年利息，加上買進價跟到期拿回 100 元的差額。手續費、交易稅、股利所得稅都沒扣。</p>
+   <p class="note"><b>這不是預測。</b>是把這幾檔過去每個月真的漲跌和配息打亂、重抽 1 萬次，看「如果未來跟過去差不多」，結果大多落在哪。<span class="warn">過去不代表未來。</span><span id="per"></span></p>
+   <details class="more" id="more" hidden><summary>看每一檔的細節</summary><div>
+    <table><thead><tr><th>代號</th><th>名稱</th><th class="num">占多少</th><th class="num">過去每年賺</th></tr></thead><tbody id="mix"></tbody></table>
+    <p id="risk"></p>
+    <p id="ref"></p>
+    <p class="small">資料：證交所（2004 年起）、櫃買中心（2007 年 7 月起）每月底收盤，除權息、減資、分割都用官方表還原。不到 5 年資料的會標出來，比較不可靠。發行公司倒債的風險沒算。<span id="meta"></span></p>
+   </div></details>
+  </section>
  </div>
 </div></div>
-
-<div class="modal" id="modal" hidden><div class="sheet" role="dialog" aria-modal="true" aria-label="說明"><button type="button" class="x" id="mx" aria-label="關閉">×</button><div id="mBody"></div></div></div>
-
-<template id="mRisk"><h3>風險說明</h3><ul>
- <li>機率是拿這些標的「一起都有資料」的那段歷史來洗牌算的。那段越短、越剛好是多頭，結果越樂觀。</li>
- <li>不到 5 年資料的標的，結果比較不可靠，表格會標出來。</li>
- <li>自己買的債券：用你填的價格算「抱到到期的年報酬」（到期殖利率），中間價格起伏當成 0。<b>發行公司倒債的風險沒有算進去。</b>到期後假設用同樣的殖利率再買。</li>
- <li>假設每個月都把比例調回原樣；手續費、證交稅、二代健保沒扣。</li>
- <li>個股過去漲很多，不代表以後還會。</li>
- <li>歷史回測，不是投資建議。</li>
-</ul></template>
-<template id="mMethod"><h3>資料與算法</h3>
- <p><b>資料：</b>證交所（2004 年起）、櫃買中心（2007 年 7 月起）每月底收盤；除權息、減資、變更面額、ETF 分割都用兩邊的官方計算結果表還原，配息全部再投入。每週五自動更新。</p>
- <p><b>期間：</b>取你這些標的「全部都有資料」的月份（債券不算），表格下方會寫是哪一段。</p>
- <p><b>預期年化（中間值）、達成機率：</b>把那段歷史每 12 個月切一段，隨機抽「持有年數」那麼多段接起來，當成一種可能的未來，重抽 1 萬次。中間那次的年化就是「預期年化」，達到目標的次數比例就是「達成機率」。</p>
- <p><b>貝他值：</b>組合每月漲跌對 0050 每月漲跌的比例（0050 代表台股大盤）。</p>
- <p><b>料敵機先參考：</b>個股另外列出今年預估 EPS ÷ 股價（盈餘殖利率）和預估現金股利 ÷ 股價，資料來自料敵機先後台，只當參考，不進機率計算。</p>
- <p class="small" data-f="meta"></p>
-</template>
 
 <script src="engine.js"></script>
 <script src="own.js"></script>
