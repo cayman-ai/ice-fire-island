@@ -127,14 +127,24 @@ h1,h2,h3,p{margin:0}
  </div></div><div id="info"></div>
 <script>const $=i=>document.getElementById(i);const S={pad:{l:'L',z:1,p:{}}};
 const H=location.hash.slice(1);if(H=='custom')S.pad.p={v:{bS:[.22,.94],bD:[.8,.95],bU:[.9,.66]},h:{bS:[.15,.9],bD:[.85,.9],bU:[.9,.6]}};
+const Q=new URLSearchParams(location.search);if(Q.get('bug')){Object.defineProperty(navigator,'standalone',{value:true});
+const mode=Q.get('bug');Object.defineProperty(screen,'height',{get:()=>mode=='good'?innerHeight+47:innerHeight});
+document.body.insertAdjacentHTML('beforeend','<div style="position:fixed;left:0;right:0;top:'+(innerHeight-47)+'px;bottom:0;background:repeating-linear-gradient(45deg,#c00a 0 8px,#0000 8px 16px);pointer-events:none"></div>')}
 let PADS=['bS','bD','bU'],isTouch=()=>matchMedia('(pointer:coarse)').matches||innerWidth<=560;
 S.pad=Object.assign({l:'L',z:1,p:{}},S.pad);
 const ori=()=>innerWidth<innerHeight?'v':'h';
-function placePads(){const t=isTouch(),w=innerWidth,h=innerHeight,m=10;document.body.classList.toggle('touch',t);if(!t){PADS.forEach(i=>$(i).removeAttribute('style'));return}
+/* 看得到的畫面高度。iPhone 加到主畫面的網頁有時會把最上面狀態列的高度也算進去（多約 47 點），
+   照那個高度擺，最下面的按鈕就會被切掉。這時改用「螢幕高度 − 狀態列」；狀態列高度用正常時量到的。 */
+function visH(){let h=innerHeight;const v=window.visualViewport;if(v&&v.height)h=Math.min(h,v.height+v.offsetTop);
+ if(navigator.standalone===true&&innerWidth<innerHeight){const full=screen.height,d=full-h;
+  if(d>=20&&d<=80){try{localStorage.setItem('quest-sb',String(Math.round(d)))}catch(e){}}
+  else if(d<20){let sb=0;try{sb=+localStorage.getItem('quest-sb')||0}catch(e){}if(!(sb>=20&&sb<=80))sb=full>=852?54:47;h=full-sb}}
+ return Math.round(h)}
+let padH=0;
+function placePads(){const t=isTouch(),w=innerWidth,h=visH(),m=10;padH=h;document.body.classList.toggle('touch',t);if(!t){PADS.forEach(i=>$(i).removeAttribute('style'));return}
  const z=Math.min(S.pad.z,(w-34)/296),A1=76*z,B1=66*z,gp=9,y=h-14-A1/2,near=(a,b)=>[m+a/2,m+a+gp+b/2];
  const W2=A1*2+gp,[s1,s2]=near(B1,B1),pos=S.pad.l=='R'?{bD:s1,bU:s2,bS:w-m-W2/2}:S.pad.l=='S'?{bS:w/2,bD:m+B1/2,bU:w-m-B1/2}:{bS:m+W2/2,bD:w-s2,bU:w-s1};
- const cu=S.pad.p[ori()]||{};for(const i of PADS){const r=i=='bS',q=r?A1:B1,qw=r?W2:B1,c=cu[i],x=c?c[0]*w:pos[i],yy=c?c[1]*h:y,cl=(v,mx,qq)=>Math.max(qq/2+4,Math.min(mx-qq/2-4,v)),e=$(i).style;e.width=qw+'px';e.height=q+'px';e.left=cl(x,w,qw)-qw/2+'px';e.top=cl(yy,h,q)-q/2+'px';if(CSS.supports('top','clamp(1px,calc(1% - 1px),2px)')){e.left=`clamp(4px,calc(${(x/w*100).toFixed(3)}% - ${qw/2}px),calc(100% - ${qw+4}px))`;e.top=c?`clamp(4px,calc(${(c[1]*100).toFixed(3)}% - ${q/2}px),calc(100% - ${q+4}px))`:`max(4px,calc(100% - ${Math.round(h-y+q/2)}px))`}e.right=e.bottom='auto';e.fontSize=Math.round(14*z)+'px';$(i).querySelectorAll('svg').forEach(v=>v.style.width=v.style.height=Math.round((r?32:26)*z)+'px')}}
-
+ const cu=S.pad.p[ori()]||{};for(const i of PADS){const r=i=='bS',q=r?A1:B1,qw=r?W2:B1,c=cu[i],x=c?c[0]*w:pos[i],yy=c?c[1]*h:y,cl=(v,mx,qq)=>Math.max(qq/2+4,Math.min(mx-qq/2-4,v)),e=$(i).style;e.width=qw+'px';e.height=q+'px';e.left=cl(x,w,qw)-qw/2+'px';e.top=cl(yy,h,q)-q/2+'px';e.right=e.bottom='auto';e.fontSize=Math.round(14*z)+'px';$(i).querySelectorAll('svg').forEach(v=>v.style.width=v.style.height=Math.round((r?32:26)*z)+'px')}}
 isTouch=()=>true;
-placePads();$('info').textContent='placed once at '+innerWidth+'x'+innerHeight+' ('+(H||'default')+')';
+placePads();$('info').textContent=innerWidth+'x'+innerHeight+' 看得到高度='+visH()+' sb存='+localStorage.getItem('quest-sb')+' ('+(H||'default')+' '+(Q.get('bug')||'')+')';
 </script></body></html>
