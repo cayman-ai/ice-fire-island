@@ -202,7 +202,7 @@ h1,h2,h3,p{margin:0}
 
 <script src="three.min.js"></script>
 <script src="words2.js?v=2"></script>
-<script src="words.js"></script><script src="idioms.js?v=2"></script><script src="elements.js"></script><script src="chem.js"></script><script src="voice.js"></script><script src="phrases.js?v=1"></script><script src="modes.js?v=8"></script><script src="f1.js?v=1"></script>
+<script src="words.js"></script><script src="idioms.js?v=2"></script><script src="elements.js"></script><script src="chem.js"></script><script src="phrases.js?v=1"></script><script src="modes.js?v=8"></script><script src="f1.js?v=1"></script>
 <script>
 /* ───── 關卡、滑板、小抄 ───── */
 const SCN=[['park',12,9],['city',13.2,8.8],['sea',14.4,8.6],['maple',15.6,8.4],['night',17,8.2],['farm',18,8.8],['snow',19,8.8],['desert',20.5,8.6],['old',22,8.6],['space',24,8]].map(([th,v,t])=>({th,v,t})),NL=SCN.length;
@@ -788,9 +788,10 @@ $('race').onclick=()=>{if($('end').hidden)return;S.lm=false;save();selLv=Math.mi
 $('next').onclick=()=>{if($('end').hidden)return;if(g.set){startSet('wb');return}if(g.win&&g.lm){selLv=g.lv+1;startRun(g.lv+1)}else if(g.win){g.hp=Math.min(5,g.hp+1);selLv=g.lv+1;startRun(g.lv+1,true)}else startRun(g.end?NL:g.lv)};
 function toMenu(){g.st='menu';$('hud').classList.remove('lm');g.boost=g.halo=g.slip=0;pose.menu=1;pose.push=pose.air=pose.wob=pose.flip=pose.spin=pose.lean=0;g.x=g.y=0;g.v=0;gate.visible=fin.visible=ramp.visible=false;[...items,...things].forEach(m=>m.visible=false);$('hud').hidden=$('end').hidden=$('pause').hidden=$('leave').hidden=true;$('menu').hidden=false;if(!S.lm&&selLv<NL&&selLv>=OPN())selLv=OPN()-1;if(walkIn){walkIn.m.visible=false;walkIn=null}menu();setTheme(LV[selLv%NL].th);seedFolk();fit()}
 $('home').onclick=$('quit').onclick=$('go').onclick=toMenu;
-let vbuf,vask;const vload=()=>vask??=fetch('voice.mp3').then(r=>r.ok?r.arrayBuffer():null).then(b=>vbuf=b).catch(()=>{});
-function speak(w){if(S.mute)return;const v=(window.VOICE||{})[w];A.init();if(v){vload().then(()=>vbuf?A.voice(vbuf.slice(v[0],v[0]+v[1])).catch(()=>tts(w)):tts(w))}else enA(w).catch(()=>tts(w))}
-// 沒在 voice.mp3 裡的字：用英文題庫網站的發音檔（檔名是文字的雜湊）
+// 英文發音一律直接用自家英文題庫網站（../english/a/）的錄音檔（檔名是文字的雜湊）；網站沒有的才用手機語音
+// 元素英文名：網站收的是小寫單字（Lead 不接：網站的 lead 是「帶領」的念法，和元素「鉛」不同）
+const EAL={Iron:'iron',Silver:'silver',Gold:'gold'};
+function speak(w){if(S.mute)return;A.init();enA(EAL[w]||w).catch(()=>tts(w))}
 function akey(s){let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507);h1^=Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507);h2^=Math.imul(h1^(h1>>>13),3266489909);return(4294967296*(2097151&h2)+(h1>>>0)).toString(16).padStart(14,'0')}
 const ENA=/github\.io$/.test(location.host)?'../english/a/':'https://cayman-ai.github.io/ice-fire-island/english/a/',enA=w=>{const k=akey(w);return fetch(`${ENA}${k.slice(-2)}/${k}.mp3?v=1`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>A.voice(b))};
 function tts(w){try{const u=new SpeechSynthesisUtterance(w);u.lang='en-US';u.rate=.9;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
@@ -810,7 +811,7 @@ function muteIcon(){$('bM').innerHTML=`<svg viewBox="0 0 24 24" fill="currentCol
 $('bM').onclick=()=>{S.mute=!S.mute;save();A.init();A.mute();muteIcon();$('bM').blur()};
 
 function setLv(){LV=SCN.map((s,i)=>({...s,...GM.tracks[trk()].lv[i]}))}
-function setGame(id){if(!GAMES[id])id='units';if(GM===GAMES[id])return;S.gm=id;GM=GAMES[id];if(id=='words')vload();NW=GM.N;LANE=NW==4?2.45:3.1;gate.s.forEach(s=>s.visible=false);gate.s=gate.sets[NW];selLv=0;setLv();selLv=Math.min(PG().open,NL)-1;
+function setGame(id){if(!GAMES[id])id='units';if(GM===GAMES[id])return;S.gm=id;GM=GAMES[id];NW=GM.N;LANE=NW==4?2.45:3.1;gate.s.forEach(s=>s.visible=false);gate.s=gate.sets[NW];selLv=0;setLv();selLv=Math.min(PG().open,NL)-1;
  document.documentElement.style.setProperty('--green',GM.col);document.title=GM.nm+'｜練武功';$('opts').innerHTML='<span></span>'.repeat(NW);$('opts').style.gridTemplateColumns=`repeat(${NW},1fr)`;save();toMenu()}
 addEventListener('hashchange',()=>{if(!rpHash())setGame(location.hash.slice(1))});
 $('opts').addEventListener('click',e=>{if(!g.lm||g.st!='run'||!g.armed||g.go)return;const i=[...$('opts').children].indexOf(e.target.closest('span'));if(i<0)return;if(i!=g.lane){g.lane=i;A.sfx.turn()}lmGo()});
