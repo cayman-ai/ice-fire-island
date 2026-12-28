@@ -1,6 +1,6 @@
-2026-12-29T02:58:04+08:00 OK
-cache 250 missing 1
-day 20261228 codes 2324 ri 87706.87 pi 37870.34
+2026-12-29T05:40:20+08:00 OK
+  err: https://www.twse.com.tw/rwd/zh/afterTrading/FMTQIK?date=20260101&response=json URLError(TimeoutError('_ssl.c:994: The handshake operation timed out'))
+cache 251 missing 0
 cache now 251 of 251
 ex events 2928 codes 1724
 beta codes 2347 dropped jumps 32 vm 0.0004596546695645731
