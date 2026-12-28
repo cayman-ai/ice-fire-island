@@ -41,6 +41,11 @@ function parseLine(raw,unit){
  const nums=[];const nr=/(\d+(?:\.\d+)?)\s*(張|股|萬元|萬|元)?/g;let k;
  while((k=nr.exec(rest)))nums.push({v:parseFloat(k[1]),u:k[2]||''});
  const px=close(code);if(!nums.length)return{bad:raw};
+ const sh=nums.find(x=>x.u==='股'||x.u==='張'),shares=sh?(sh.u==='張'?sh.v*1000:sh.v):null;
+ const kw=/(總成本|成本總額|投資成本|付出成本|總額|市值|金額|成本|均價|平均價)\s*[:：]?\s*(\d+(?:\.\d+)?)\s*(萬元|萬|元)?/.exec(rest);
+ if(kw){let v=parseFloat(kw[2])*(/萬/.test(kw[3]||'')?1e4:1);const per=/^(成本|均價|平均價)$/.test(kw[1])&&shares&&v<px*20;
+  if(per)return{code,a:shares*v,how:`${fmt(shares)} 股 × 成本 ${v} 元`};
+  return{code,a:v,how:`${/市值/.test(kw[1])?'市值':'總成本'} ${fmt(v)} 元`}}
  const tag=nums.find(x=>x.u);
  if(tag){const v=tag.u==='張'?tag.v*1000*px:tag.u==='股'?tag.v*px:/萬/.test(tag.u)?tag.v*1e4:tag.v;
   return{code,a:v,how:tag.u==='張'?`${fmt(tag.v)} 張 × ${px} 元`:tag.u==='股'?`${fmt(tag.v)} 股 × ${px} 元`:''}}
@@ -51,7 +56,7 @@ $('parse').addEventListener('click',()=>{if(!META)return;const ok={},bad=[];
   if(ok[r.code]){ok[r.code].a+=r.a;ok[r.code].how=''}else ok[r.code]={a:r.a,how:r.how}}
  const n=Object.keys(ok).length;
  if(n){rows=rows.filter(r=>r.t==='b').concat(Object.entries(ok).map(([c,x])=>({t:'s',q:c+' '+META.codes[c][0],a:Math.round(x.a),how:x.how})));draw();save()}
- $('got').innerHTML=(n?`<b>看懂 ${n} 檔，已經填到下面</b>，數字不對可以直接改。股數是用 ${esc(META.asOf)} 收盤價換成金額。`:'<span class="bad">一檔都沒看懂。</span>')+
+ $('got').innerHTML=(n?`<b>看懂 ${n} 檔，已經填到下面</b>，數字不對可以直接改。${Object.values(ok).some(x=>/(股|張) × [\d.]+ 元/.test(x.how))?`沒寫成本的，用 ${esc(META.asOf)} 收盤價換成金額。`:''}`:'<span class="bad">一檔都沒看懂。</span>')+
   (bad.length?`<br><span class="bad">看不懂的 ${bad.length} 行：</span>${bad.slice(0,6).map(esc).join('、')}${bad.length>6?'…':''}（請確認有寫代號或名稱，還有股數或金額）`:'')});
 
 /* 輸入列 */
