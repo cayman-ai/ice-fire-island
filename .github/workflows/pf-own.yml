@@ -2,7 +2,7 @@ name: pf-own 聚寶盆自己的組合（試用分支）
 on:
   push:
     branches: [pf-own]
-    paths: ['portfolio/own/*.py', '.github/workflows/pf-own.yml']
+    paths: ['portfolio/own/fetch.py', '.github/workflows/pf-own.yml']
 permissions:
   contents: write
 concurrency: { group: pf-own, cancel-in-progress: false }
@@ -14,4 +14,13 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
-      - run: python portfolio/own/probe.py
+      - name: 抓全市場月底收盤與事件（只補缺的）
+        run: python portfolio/own/fetch.py
+        env: { BUDGET_MIN: '240' }
+      - name: commit
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898300+github-actions[bot]@users.noreply.github.com"
+          git add portfolio/own/raw
+          git diff --cached --quiet || (git commit -m "聚寶盆試用：全市場歷史資料 [skip ci]" && git pull --rebase && git push)
