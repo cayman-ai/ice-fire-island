@@ -859,7 +859,7 @@ const ori=()=>innerWidth<innerHeight?'v':'h';
 function placePads(){const t=isTouch(),w=innerWidth,h=innerHeight,m=10;document.body.classList.toggle('touch',t);if(!t){PADS.forEach(i=>$(i).removeAttribute('style'));return}
  const z=Math.min(S.pad.z,(w-34)/296),A1=76*z,B1=66*z,gp=9,y=h-14-A1/2,near=(a,b)=>[m+a/2,m+a+gp+b/2];
  const W2=A1*2+gp,[s1,s2]=near(B1,B1),pos=S.pad.l=='R'?{bD:s1,bU:s2,bS:w-m-W2/2}:S.pad.l=='S'?{bS:w/2,bD:m+B1/2,bU:w-m-B1/2}:{bS:m+W2/2,bD:w-s2,bU:w-s1};
- const cu=S.pad.p[ori()]||{};for(const i of PADS){const r=i=='bS',q=r?A1:B1,qw=r?W2:B1,c=cu[i],x=c?c[0]*w:pos[i],yy=c?c[1]*h:y,cl=(v,mx,qq)=>Math.max(qq/2+4,Math.min(mx-qq/2-4,v)),e=$(i).style;e.width=qw+'px';e.height=q+'px';e.left=cl(x,w,qw)-qw/2+'px';e.top=cl(yy,h,q)-q/2+'px';e.right=e.bottom='auto';e.fontSize=Math.round(14*z)+'px';$(i).querySelectorAll('svg').forEach(v=>v.style.width=v.style.height=Math.round((r?32:26)*z)+'px')}}
+ const cu=S.pad.p[ori()]||{};for(const i of PADS){const r=i=='bS',q=r?A1:B1,qw=r?W2:B1,c=cu[i],x=c?c[0]*w:pos[i],yy=c?c[1]*h:y,cl=(v,mx,qq)=>Math.max(qq/2+4,Math.min(mx-qq/2-4,v)),e=$(i).style;e.width=qw+'px';e.height=q+'px';e.left=cl(x,w,qw)-qw/2+'px';e.top=cl(yy,h,q)-q/2+'px';if(CSS.supports('top','clamp(1px,calc(1% - 1px),2px)')){e.left=`clamp(4px,calc(${(x/w*100).toFixed(3)}% - ${qw/2}px),calc(100% - ${qw+4}px))`;e.top=c?`clamp(4px,calc(${(c[1]*100).toFixed(3)}% - ${q/2}px),calc(100% - ${q+4}px))`:`max(4px,calc(100% - ${Math.round(h-y+q/2)}px))`}e.right=e.bottom='auto';e.fontSize=Math.round(14*z)+'px';$(i).querySelectorAll('svg').forEach(v=>v.style.width=v.style.height=Math.round((r?32:26)*z)+'px')}}
 function padUI(){for(const[id,v]of[['sndS',S.mute?'0':'1'],['padL',Object.keys(S.pad.p[ori()]||{}).length?'':S.pad.l],['padZ',String(S.pad.z)]])$(id).querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v==v));placePads()}
 let padFrom='';function openPads(){padFrom=$('pause').hidden?'menu':'pause';$('pause').hidden=true;$('padset').hidden=false;if(isTouch()){$('hud').classList.add('setp');$('hud').hidden=false}padUI()}
 function closePads(){if($('padset').hidden)return;$('padset').hidden=true;$('hud').classList.remove('setp');if(padFrom=='menu')$('hud').hidden=true;else $('pause').hidden=false;save()}
@@ -868,7 +868,7 @@ $('sndS').onclick=e=>{const v=e.target.dataset.v;if(!v)return;S.mute=v=='0';save
 for(const i of PADS){const b=$(i);let d=null;b.addEventListener('pointerdown',e=>{if($('padset').hidden)return;const r=b.getBoundingClientRect();d=[e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2];b.setPointerCapture(e.pointerId)});
  b.addEventListener('pointermove',e=>{if(!d)return;const o=ori();if(!S.pad.p[o]){S.pad.p[o]={};for(const k of PADS){const r=$(k).getBoundingClientRect();S.pad.p[o][k]=[(r.left+r.width/2)/innerWidth,(r.top+r.height/2)/innerHeight]}}S.pad.p[o][i]=[(e.clientX-d[0])/innerWidth,(e.clientY-d[1])/innerHeight];padUI()});
  for(const x of['pointerup','pointercancel'])b.addEventListener(x,()=>{if(d){d=null;save()}})}
-addEventListener('resize',placePads);
+addEventListener('resize',placePads);for(const ev of['orientationchange','pageshow'])addEventListener(ev,()=>setTimeout(placePads,300));try{visualViewport.addEventListener('resize',placePads)}catch(e){}
 
 /* 每一格 */
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
