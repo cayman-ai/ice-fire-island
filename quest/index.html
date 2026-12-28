@@ -789,7 +789,7 @@ $('next').onclick=()=>{if($('end').hidden)return;if(g.set){startSet('wb');return
 function toMenu(){g.st='menu';$('hud').classList.remove('lm');g.boost=g.halo=g.slip=0;pose.menu=1;pose.push=pose.air=pose.wob=pose.flip=pose.spin=pose.lean=0;g.x=g.y=0;g.v=0;gate.visible=fin.visible=ramp.visible=false;[...items,...things].forEach(m=>m.visible=false);$('hud').hidden=$('end').hidden=$('pause').hidden=$('leave').hidden=true;$('menu').hidden=false;if(!S.lm&&selLv<NL&&selLv>=OPN())selLv=OPN()-1;if(walkIn){walkIn.m.visible=false;walkIn=null}menu();setTheme(LV[selLv%NL].th);seedFolk();fit()}
 $('home').onclick=$('quit').onclick=$('go').onclick=toMenu;
 // 英文發音一律直接用自家英文題庫網站（../english/a/）的錄音檔（檔名是文字的雜湊）；網站沒有的才用手機語音
-// 元素英文名：網站收的是小寫單字（Lead 不接：網站的 lead 是「帶領」的念法，和元素「鉛」不同）
+// 元素英文名：網站收的是小寫單字；Lead（鉛）另錄一個 /lɛd/ 的檔，不借網站的 lead（帶領）
 const EAL={Iron:'iron',Silver:'silver',Gold:'gold'};
 function speak(w){if(S.mute)return;A.init();enA(EAL[w]||w).catch(()=>tts(w))}
 function akey(s){let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507);h1^=Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507);h2^=Math.imul(h1^(h1>>>13),3266489909);return(4294967296*(2097151&h2)+(h1>>>0)).toString(16).padStart(14,'0')}
