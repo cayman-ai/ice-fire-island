@@ -22,17 +22,15 @@ def show(name, j):
         f = t.get('fields'); d = t.get('data') or []
         print(' table', t.get('title'), t.get('date'), '| rows', len(d), '| fields', f); print('   ', d[:2])
     if 'aaData' in j: print('aaData', len(j['aaData']), j['aaData'][:2])
-for d in ['2007/01/31','2007/07/31','2010/12/31','2015/12/31']:
-    show('tpex new '+d, get(f'{TP}/www/zh-tw/afterTrading/dailyQuotes?date={d}&type=AL&response=json', TP))
-for q in ['l=zh-tw&o=json&d=93/02/27&se=AL','l=zh-tw&o=json&d=96/01/31&se=EW','l=zh-tw&d=096/01/31&se=AL&s=0,asc,0']:
-    show('tpex old '+q, get(f'{TP}/web/stock/aftertrading/daily_close_quotes/stk_quote_result.php?{q}', TP))
-show('tpex old otc 93', get(f'{TP}/web/stock/aftertrading/otc_quotes_no1430/stk_wn1430_result.php?l=zh-tw&d=93/02/27&se=AL', TP))
-for y in [2004, 2010]:
-    show(f'exDailyQ {y}', get(f'{TP}/web/stock/exright/dailyquo/exDailyQ_result.php?l=zh-tw&d={y-1911}/01/01&ed={y-1911}/12/31', TP))
-for u in ['/web/stock/exright/revivt/revivt_result.php?l=zh-tw&d=100/01/01&ed=100/12/31',
-          '/www/zh-tw/afterTrading/revivt?startDate=2011/01/01&endDate=2011/12/31&response=json',
-          '/www/zh-tw/bulletin/revivt?startDate=2011/01/01&endDate=2011/12/31&response=json',
-          '/web/stock/exright/preAnnounce/revivt_result.php?l=zh-tw&d=100/01/01&ed=100/12/31',
-          '/web/bulletin/parvalue/parvalue_result.php?l=zh-tw&d=100/01/01&ed=115/12/31',
-          '/web/stock/exright/decap/decap_result.php?l=zh-tw&d=100/01/01&ed=100/12/31']:
+B='/www/zh-tw/bulletin/'
+for u in [B+'exDailyQ?startDate=2010/01/01&endDate=2010/12/31&response=json',
+          B+'exDailyQ?startDate=99/01/01&endDate=99/12/31&response=json',
+          B+'exRight?startDate=2010/01/01&endDate=2010/12/31&response=json',
+          '/www/zh-tw/afterTrading/exDailyQ?startDate=2010/01/01&endDate=2010/12/31&response=json',
+          B+'revivt?startDate=2020/01/01&endDate=2020/12/31&response=json',
+          B+'revivt?startDate=109/01/01&endDate=109/12/31&response=json',
+          B+'parValueChange?startDate=2014/01/01&endDate=2026/12/31&response=json',
+          B+'parvalue?startDate=2014/01/01&endDate=2026/12/31&response=json',
+          B+'etfSplit?startDate=2014/01/01&endDate=2026/12/31&response=json',
+          B+'splitEtf?startDate=2014/01/01&endDate=2026/12/31&response=json']:
     show(u, get(TP + u, TP))
