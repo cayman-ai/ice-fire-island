@@ -1,9 +1,11 @@
 /* 進場畫面「山門」：夜色山門、月相照台灣日期、月圓才有嫦娥和玉兔、竹林裡會眨的眼睛、偶爾蛙鳴鳥叫。
    按「入山門」或四科木牌進遊戲選單；今日任務／錯題本／修煉日誌直接打開那一項。
-   分享成績連結（#rp=）不顯示山門。 */
+   分享成績連結（#rp=）不顯示山門。
+   一打開就先顯示（在 3D 遊戲程式之前載入），3D 在後面準備；按鈕要做的事等遊戲準備好才做。 */
 (()=>{
 if(location.hash.startsWith('#rp='))return;
 const $=s=>document.querySelector(s);
+const ready=f=>{if(window.__play)f();else setTimeout(()=>ready(f),50)};
 const SUB=[['units','單位換算','55 種','U'],['words','英文單字','2,453 字','E'],['elements','化學元素','481 題','C'],['idioms','國語成語','1,500 句','I']];
 
 const css=`
@@ -154,7 +156,7 @@ q('#g-bf').innerHTML=grove([-720,-590,-470,-330,-210,-90,-10,60,140,890,960,1070
 
 /* 今日任務等按鈕上的數字，照遊戲選單現在顯示的 */
 const sync=()=>el.querySelectorAll('[data-s]').forEach(x=>{const m=document.getElementById(x.dataset.s);x.textContent=m?m.textContent.trim():''});
-sync();setTimeout(sync,600);
+sync();ready(()=>{sync();setTimeout(sync,600)});
 
 /* 聲音預設開：一打開先蛙鳴一聲，之後蛙鳴（真錄音 frog.mp3）或鳥叫（程式合成）7～16 秒隨機一次；關掉會記住 */
 let AC=null,FB=null,on=true,first=false,snd=true;try{snd=localStorage.getItem('gt-snd')!=='0'}catch(e){}
@@ -184,7 +186,7 @@ const fit=()=>{if(WIDE.matches){const W=innerWidth,H=innerHeight,Y0=40,VH=960,s=
 fit();addEventListener('resize',fit);
 
 /* 進遊戲 */
-const close=then=>{on=false;removeEventListener('resize',fit);EV.forEach(t=>removeEventListener(t,wake,{capture:true}));el.classList.add('out');try{AC&&AC.close()}catch(e){}setTimeout(()=>{el.remove();st.remove()},500);if(then)then()};
+const close=then=>{on=false;removeEventListener('resize',fit);EV.forEach(t=>removeEventListener(t,wake,{capture:true}));el.classList.add('out');try{AC&&AC.close()}catch(e){}setTimeout(()=>{el.remove();st.remove()},500);if(then)ready(then)};
 q('#g-go').addEventListener('click',()=>close());
 el.querySelectorAll('[data-k]').forEach(b=>b.addEventListener('click',()=>close(()=>{try{window.__play?.setGame(b.dataset.k)}catch(e){}})));
 el.querySelectorAll('[data-b]').forEach(b=>b.addEventListener('click',()=>close(()=>document.getElementById(b.dataset.b)?.click())));

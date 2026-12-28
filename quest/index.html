@@ -200,6 +200,7 @@ h1,h2,h3,p{margin:0}
  <div class="acts"><button class="big" id="rpB">產生分享連結給家長</button><button class="big alt" id="rpX">回選單</button></div>
 </div></div>
 
+<script src="gate.js?v=4"></script>
 <script src="three.min.js"></script>
 <script src="words2.js?v=2"></script>
 <script src="words.js"></script><script src="idioms.js?v=2"></script><script src="elements.js"></script><script src="chem.js"></script><script src="phrases.js?v=1"></script><script src="grammar.js?v=3"></script><script src="modes.js?v=9"></script><script src="f1.js?v=1"></script>
@@ -942,5 +943,5 @@ requestAnimationFrame(loop);
 function f1start(lv){const L=conf(),gi=Math.max(0,Object.keys(GAMES).indexOf(S.gm)),ci=g.end?Math.floor(Math.random()*F1.length):(gi*13+trk()*10+lv)%F1.length;f1set(ci,NEED*(L.v+(g.end?2:3.75))*L.t,g.ph);g.f1lap=1;g.f1n=0;$('mmL').textContent='第 1 圈'}
 function f1tick(){const r=(g.ph-uTk.value.z)/F1R.Lc,lap=Math.floor(r)+1;if(lap!=g.f1lap){g.f1lap=lap;$('mmL').textContent=`第 ${lap} 圈`}if(++g.f1n%2==0)f1draw(r-Math.floor(r))}
 {const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');$('f1b').onclick=()=>{$('f1l').innerHTML=F1.map((c,i)=>`<p><b>${i+1}. ${esc(c.n)}</b>　<a href="${esc(c.u)}" target="_blank" rel="noopener">${esc(c.f)}</a><br>作者：${esc(c.a)}　授權：${esc(c.l)}</p>`).join('');$('f1s').hidden=false;$('f1x').focus()};$('f1x').onclick=()=>{$('f1s').hidden=true}}
-</script><script src="gate.js?v=3"></script>
+</script>
 <script>/* 把遊戲檔案存在手機裡（sw.js），下次打開不用重新下載 */if('serviceWorker'in navigator&&isSecureContext)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script></body></html>
