@@ -3,7 +3,7 @@
 <title>練武功</title>
 <meta name="claude:search" content="Four 3D road games in Traditional Chinese on one template: unit conversion, English vocabulary, chemical elements and four-character idioms. The player picks a boy or girl and a skateboard, bicycle, running shoes or car, then steers between three lanes to the sign with the right answer while animals wander up the road and people cheer from the pavement. Banana peels, speed pads and shield rings lie on the road. Ten stages per level, each run on the shape of a real Formula One circuit with a corner minimap, plus a cheat sheet and endless mode. An endless-runner style quiz game with low-poly scenery.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Noto+Sans+TC:wght@500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
 <style>
 /* 主題：路牌。綠底白框＝題目，黃色＝主要按鈕，珊瑚紅＝警告 */
 :root{color-scheme:light;--ink:#14231f;--paper:#fff;--green:#07704f;--green2:#0b8f66;--sun:#ffd02e;--coral:#f4503f;--mist:#e6f2ec;--mute:#51645d}
@@ -30,9 +30,9 @@ h1,h2,h3,p{margin:0}
 .top{position:absolute;left:10px;right:10px;top:10px;display:flex;align-items:center;gap:8px;color:#fff}
 .sq{width:46px;height:46px;border-radius:12px;background:var(--ink)!important;border:2.5px solid #fff!important;display:grid;place-items:center;color:#fff;flex:none}
 .sq svg{width:24px;height:24px}
-.stat{background:rgba(20,35,31,.86);border-radius:12px;height:46px;padding:0 12px;display:flex;align-items:center;gap:12px;white-space:nowrap;font-weight:700;font-variant-numeric:tabular-nums}
+.stat{flex:none;background:rgba(20,35,31,.86);border-radius:12px;height:46px;padding:0 12px;display:flex;align-items:center;gap:12px;white-space:nowrap;font-weight:700;font-variant-numeric:tabular-nums}
 .stat b{font-weight:900;font-size:19px}
-#hearts{display:flex;gap:2px}#hearts svg{width:20px;height:20px;fill:#ff6455}#hearts svg.off{fill:rgba(255,255,255,.22)}
+#dist{white-space:nowrap}body.gmE #ask,body.gmE .notes,body.gmE #now,body.gmE #wrong,body.gmE #endT{font-family:"Atkinson Hyperlegible","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}#hearts{display:flex;gap:2px;flex:none}#hearts svg{width:20px;height:20px;fill:#ff6455}#hearts svg.off{fill:rgba(255,255,255,.22)}
 .grow{flex:1}
 .back{width:auto;padding:0 13px;font-weight:900;font-size:16px;display:flex;align-items:center}
 .cheat{width:auto;padding:0 14px;background:var(--sun)!important;color:var(--ink);font-weight:900;border-color:var(--ink)!important}
@@ -40,10 +40,10 @@ h1,h2,h3,p{margin:0}
 #ask.ok{background:#1267c9;outline-color:#1267c9}#ask.no{background:#b92b1e;outline-color:#b92b1e}
 #askS{font-size:14px;font-weight:700}
 #askQ{font-size:clamp(22px,3.4vw,30px);line-height:1.25;font-weight:900}#askX:empty{display:none}
-#askX{font-size:16px;font-weight:700}
+#askX{font-size:16px;font-weight:700;white-space:pre-line;overflow-wrap:anywhere}
 #opts{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:4px;flex:0 0 100%}#opts[hidden]{display:none}
 #opts span{background:rgba(255,255,255,.16);border:2px solid rgba(255,255,255,.55);border-radius:9px;padding:1px 2px;font-weight:900;font-size:clamp(14px,2.5vw,18px);line-height:1.4;display:grid;place-items:center}
-#opts span{text-align:center}#opts span.on{background:var(--sun);border-color:#fff;color:var(--ink)}
+#opts span{text-align:center;pointer-events:auto;cursor:pointer;touch-action:none}#opts span.on{background:var(--sun);border-color:#fff;color:var(--ink)}#opts.fl span{animation:ofl .5s ease-in-out 4 alternate}@keyframes ofl{to{background:#fff;color:var(--ink);border-color:#fff}}#cd{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;font-weight:900;font-size:clamp(110px,26vmin,200px);line-height:1;color:#fff;-webkit-text-stroke:12px var(--ink);paint-order:stroke fill;opacity:0;pointer-events:none}#cd.go{animation:cdn .95s ease-out forwards}@keyframes cdn{0%{opacity:0;transform:translateY(-50%) scale(.5)}15%{opacity:1;transform:translateY(-50%) scale(1.06)}30%{transform:translateY(-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translateY(-50%) scale(.92)}}#hint{position:absolute;left:50%;bottom:calc(112px + env(safe-area-inset-bottom));transform:translateX(-50%);display:grid;justify-items:center;gap:6px;padding:10px 16px 9px;border-radius:14px;background:rgba(9,28,23,.9);border:2px solid #d9c27a;color:#fff;font-size:17px;white-space:nowrap;pointer-events:none}#hint[hidden]{display:none}#hint .hf{position:relative;width:132px;height:26px;border-bottom:2px dashed rgba(255,255,255,.5)}#hint .hf i{position:absolute;left:50%;top:1px;width:22px;height:22px;margin-left:-11px;border-radius:50%;background:#fff;box-shadow:0 0 0 5px rgba(255,255,255,.28);animation:hsw 1.6s ease-in-out infinite}@keyframes hsw{0%,100%{transform:translateX(-46px)}50%{transform:translateX(46px)}}@media(prefers-reduced-motion:reduce){#hint .hf i{animation:none}}
 .pads button{position:absolute;bottom:max(16px,env(safe-area-inset-bottom));border:3px solid #fff;color:#fff;background:rgba(20,35,31,.72);display:grid;place-items:center;font-weight:900;font-size:15px}
 .pads button.dn{filter:brightness(1.5);transform:scale(.94)}
 .pads svg{width:32px;height:32px}
@@ -69,6 +69,7 @@ h1,h2,h3,p{margin:0}
  .back{width:auto;padding:0 8px;font-size:14px;white-space:nowrap}.back span{display:none}#hearts svg{width:13px;height:13px}.stat .lab,#dist{display:none}.cheat{width:auto;padding:0 8px}
  #ask{top:60px}#bL,#bR{width:74px;height:74px}#bD,#bU{width:62px;height:66px;font-size:14px}#bD{left:calc(50% - 70px)}#bU{right:calc(50% - 70px)}#bL{left:10px}#bR{right:10px}
 }
+@media(max-width:400px){.top{gap:4px}.sq{width:38px;height:38px}.sq.back,.sq.cheat{width:auto;white-space:nowrap}.stat{padding:0 7px;gap:6px}#hearts{gap:1px}#hearts svg{width:12px;height:12px}.back,.cheat{padding:0 6px}}
 @media(max-height:480px){#ask{top:58px;padding:2px 10px 5px}#askQ{font-size:21px}.stat #dist{display:none}}
 @media(max-height:480px) and (max-width:900px){.stat .lab{display:none}#hearts svg{width:14px;height:14px}.stat{padding:0 8px;gap:8px}}
 </style>
@@ -85,13 +86,10 @@ h1,h2,h3,p{margin:0}
  </div>
  <div id="ask"><div id="askS"></div><div id="askQ"></div><div id="askX"></div><div id="opts"><span></span><span></span><span></span></div></div>
  <div id="mm" aria-hidden="true"><canvas id="mmC" width="240" height="240"></canvas><b id="mmN"></b><span id="mmL"></span></div>
- <div id="buf" role="status"></div><div id="pop"></div><div id="toast" hidden role="status"></div>
+ <div id="buf" role="status"></div><div id="pop"></div><div id="cd" aria-hidden="true"></div><div id="hint" hidden role="status"><span class="hf" aria-hidden="true"><i></i></span><b>點答案，或左右滑換車道</b></div><div id="toast" hidden role="status"></div>
  <div class="pads">
-  <button id="bL" aria-label="往左"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4l-8 8 8 8"/></svg></button>
   <button id="bD"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6l7 6 7-6M5 13l7 6 7-6"/></svg>減速</button>
   <button id="bU"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 18l7-6 7 6M5 11l7-6 7 6"/></svg>加速</button>
-  <button id="bS" aria-label="左右：手指按左邊往左，按右邊往右，也可以左右滑"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4l-8 8 8 8"/></svg><i></i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4l8 8-8 8"/></svg></button>
-  <button id="bR" aria-label="往右"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4l8 8-8 8"/></svg></button>
  </div>
 </div>
 
@@ -146,7 +144,7 @@ h1,h2,h3,p{margin:0}
  <div><h3><span id="lvN"></span><small id="bestS"></small></h3><div id="lvls"></div><div id="cats" hidden></div></div>
 </div>
  <button class="big" id="start">載入中…</button>
- <p class="hint" id="mh"><span class="kb">← → 換道　↑ 加速　↓ 減速　手機按畫面按鈕或左右滑</span>　<button id="f1b">賽道圖出處</button></p>
+ <p class="hint" id="mh"><span class="kb">← → 換道　↑ 加速　↓ 減速　也可以點答案或左右滑換車道</span>　<button id="f1b">賽道圖出處</button>　<button id="idb" hidden>成語資料出處</button></p>
 </div>
 
 <style>
@@ -172,6 +170,7 @@ h1,h2,h3,p{margin:0}
 #rpS div{padding:6px 2px}#rpS small{display:block;font-size:12px}#rpG{display:grid;gap:7px}#rpG details{background:var(--mist);border-radius:12px;padding:7px 12px}#rpG summary{font-weight:900;font-size:17px;cursor:pointer}#rpG summary small{font-weight:700;font-size:13px;color:var(--mute);margin-left:6px}#rpG p,#rpG li{font-weight:700;font-size:15px;margin-top:3px}#rpG ol{margin:0;padding-left:1.5em}#rpG li small{color:var(--mute);font-size:12px}
 #rpSh{display:grid;gap:6px;background:var(--mist);border-radius:12px;padding:8px 12px;font-weight:700;font-size:14px}#rpSh[hidden]{display:none}#rpL{width:100%;color:#11231d;background:#fff;font:600 12px/1.3 monospace;border:2px solid var(--ink);border-radius:8px;padding:5px;resize:none}#rpSh div{display:flex;gap:6px;flex-wrap:wrap}#rpSh button{min-height:36px;padding:3px 12px;border-radius:9px;background:#fff;color:#11231d;border:2px solid var(--ink);font-weight:900;font-size:14px}
 #rpt.par{background:rgba(10,28,23,.94)}
+.pl{white-space:pre-line;overflow-wrap:anywhere}.notes h3 small.mo{font-size:12px;font-weight:700;margin-left:6px;padding:0 5px;border-radius:6px;background:#fff;color:#11231d;vertical-align:2px}.isrc{grid-column:1/-1;background:#fff!important;border:2px solid var(--mist);font-size:13px;font-weight:700;color:#11231d}.isrc a{color:#0b4f8a}#ids p{font-weight:700}#ids a{color:#0b4f8a}
 #wrong{display:grid;gap:5px;font-weight:700}#wrong p{border-top:2px solid var(--mist);padding-top:5px}#wrong b{font-weight:900}
 </style>
 <div class="veil" id="pause" hidden><div class="card cs">
@@ -181,13 +180,14 @@ h1,h2,h3,p{margin:0}
 <div class="veil" id="padset" hidden><div class="card">
  <h2>設定</h2>
  <div class="row"><b>音效</b><div class="seg two" id="sndS"><button class="pick" data-v="1">開</button><button class="pick" data-v="0">關</button></div></div>
- <div class="row tc"><b>按鈕位置</b><div class="seg" id="padL"><button class="pick" data-v="L">方向在左</button><button class="pick" data-v="R">方向在右</button><button class="pick" data-v="S">分開兩側</button></div></div>
+ <div class="row tc"><b>加速減速</b><div class="seg" id="padL"><button class="pick" data-v="L">放右邊</button><button class="pick" data-v="R">放左邊</button><button class="pick" data-v="S">分開兩側</button></div></div>
  <div class="row tc"><b>按鈕大小</b><div class="seg" id="padZ"><button class="pick" data-v="0.88">小</button><button class="pick" data-v="1">中</button><button class="pick" data-v="1.18">大</button></div></div>
  <p class="tc">按鈕也可以直接拖到順手的地方。</p>
  <button class="big" id="padOk">完成</button>
 </div></div>
 <div class="veil" id="leave" hidden><div class="card" style="width:min(420px,100%)"><h2>要回選單嗎？</h2><p style="font-weight:700">這一關要重新開始，解鎖的關卡和造型都會保留。</p><div class="acts"><button class="big" id="stay">繼續玩</button><button class="big alt" id="go">回選單</button></div></div></div>
 <div class="veil" id="f1s" hidden><div class="card"><h2>賽道圖出處</h2><p style="font-weight:700">每一關的賽道形狀，取自維基共享資源（Wikimedia Commons）上可自由使用的 F1 賽道圖，依各圖的授權標示作者與出處。遊戲裡的路和小地圖是依原圖簡化重畫的。</p><div class="src" id="f1l"></div><div class="acts"><button class="big" id="f1x">關閉</button></div></div></div>
+<div class="veil" id="ids" hidden><div class="card"><h2>成語資料出處</h2><div id="idl"></div><p>國語成語共 1,500 個。其中 1,009 個（小抄裡標「教育部」）的釋義與出題提示，逐字取自教育部《成語典》的釋義欄與語義說明欄，未截短、未改寫。其餘 491 個的解釋為本遊戲自編，不屬於教育部資料。</p><p>官方使用說明網址：<a href="https://language.moe.gov.tw/001/Upload/Files/site_content/M0001/respub/idiomsdict_10409.pdf" target="_blank" rel="noopener">language.moe.gov.tw（idiomsdict_10409.pdf）</a></p><div class="acts"><button class="big" id="idx">關閉</button></div></div></div>
 <div class="veil" id="end" hidden><div class="card">
  <h2 id="endT"></h2><div id="stars"></div><p id="endS" style="font-weight:700"></p>
  <div class="nums" id="nums"></div><div id="wrong"></div>
@@ -200,10 +200,10 @@ h1,h2,h3,p{margin:0}
  <div class="acts"><button class="big" id="rpB">產生分享連結給家長</button><button class="big alt" id="rpX">回選單</button></div>
 </div></div>
 
-<script src="gate.js?v=4"></script>
+<script src="gate.js?v=6"></script>
 <script src="three.min.js"></script>
 <script src="words2.js?v=2"></script>
-<script src="words.js"></script><script src="idioms.js?v=2"></script><script src="elements.js"></script><script src="chem.js"></script><script src="phrases.js?v=1"></script><script src="grammar.js?v=3"></script><script src="modes.js?v=9"></script><script src="f1.js?v=1"></script>
+<script src="words.js"></script><script src="idioms.js?v=3"></script><script src="elements.js"></script><script src="chem.js"></script><script src="phrases.js?v=1"></script><script src="grammar.js?v=3"></script><script src="modes.js?v=12"></script><script src="f1.js?v=1"></script>
 <script>
 /* ───── 關卡、滑板、小抄 ───── */
 const SCN=[['park',12,9],['city',13.2,8.8],['sea',14.4,8.6],['maple',15.6,8.4],['night',17,8.2],['farm',18,8.8],['snow',19,8.8],['desert',20.5,8.6],['old',22,8.6],['space',24,8]].map(([th,v,t])=>({th,v,t})),NL=SCN.length;
@@ -589,6 +589,8 @@ function animate(dt,v){const p=pose,B=body,vh=S.vh,bd=vh=='board';p.t+=dt;const 
 
 const g={st:'menu',lv:0,end:false,cur:null,lane:0,x:0,v:0,y:0,vy:0,up:false,down:false,shake:0,boost:0,halo:0,slip:0,redo:[]};
 let FONT='"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';
+// 化學元素頁：英文字母改用 l 和 I 分得清楚的字型（Atkinson Hyperlegible，OFL 授權），中文照用原本字型
+const FNT=()=>(S.gm=='elements'?'"Atkinson Hyperlegible",':'')+FONT;
 const rr2=(g,x,y,w,h,r)=>{g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()};
 function sign(w,h,cw,chh){const c=document.createElement('canvas');c.width=cw;c.height=chh;const x=new T3.CanvasTexture(c);x.colorSpace=T3.SRGBColorSpace;x.anisotropy=8;const m=new T3.Mesh(new T3.PlaneGeometry(w,h),bend(new T3.MeshBasicMaterial({map:x,transparent:true,side:T3.DoubleSide})));m.frustumCulled=false;m.cv=c;m.tx=x;return m}
 
@@ -641,11 +643,11 @@ function stepFolk(dt,mv,on){cheerT-=dt;folk.forEach((f,i)=>{f.t+=dt;f.z+=mv+(f.k
 
 /* ───── 答案牌、終點、看板、星星、彩帶 ───── */
 function drawSign(m,ls,bg){const c=m.cv,g=c.getContext('2d'),w=c.width,h=c.height;g.clearRect(0,0,w,h);g.fillStyle=bg;rr2(g,2,2,w-4,h-4,38);g.fill();g.strokeStyle='#fff';g.lineWidth=10;rr2(g,17,17,w-34,h-34,27);g.stroke();g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';
- const n=ls.length;ls.forEach((s,i)=>{let f=n==1?h*.4:h*.36;g.font=`900 ${f}px ${FONT}`;const q=g.measureText(s).width;if(q>w-70){f*=(w-70)/q;g.font=`900 ${f}px ${FONT}`}g.fillText(s,w/2,n==1?h*.52:h*(.31+i*.4))});m.tx.needsUpdate=true}
+ const n=ls.length;ls.forEach((s,i)=>{let f=n==1?h*.4:h*.36;g.font=`900 ${f}px ${FNT()}`;const q=g.measureText(s).width;if(q>w-70){f*=(w-70)/q;g.font=`900 ${f}px ${FNT()}`}g.fillText(s,w/2,n==1?h*.52:h*(.31+i*.4))});m.tx.needsUpdate=true}
 const gate=new T3.Group();const post=M('#dfe6e6');
 const plate=(w,h,cw,chh,y,ps)=>{const g=new T3.Group(),m=sign(w,h,cw,chh);m.position.y=y;g.add(m);if(ps)for(const x of[-1,1]){const p=new T3.Mesh(new T3.CylinderGeometry(.06,.06,1.05,8),post);p.position.set(x*1.05,.52,-.03);p.castShadow=true;g.add(p)}else{const s=new T3.Mesh(blobG,blobM);s.position.y=.04;s.scale.setScalar(1.7);g.add(s)}g.m=m;g.visible=false;gate.add(g);return g};
 gate.sets={3:[0,1,2].map(()=>plate(2.9,1.74,512,307,1.85,1)),4:[0,1,2,3].map(()=>plate(2.1,2.1,256,256,1.75,0))};gate.s=gate.sets[3];gate.visible=false;scene.add(gate);
-function drawTile(m,c,col){const g=m.cv.getContext('2d');g.clearRect(0,0,256,256);g.fillStyle=col;rr2(g,4,4,248,248,60);g.fill();g.fillStyle='#fffaf0';rr2(g,18,18,220,220,48);g.fill();g.fillStyle='#14231f';g.textAlign='center';g.textBaseline='middle';g.font=`900 164px ${FONT}`;g.fillText(c,128,138);m.tx.needsUpdate=true}
+function drawTile(m,c,col){const g=m.cv.getContext('2d');g.clearRect(0,0,256,256);g.fillStyle=col;rr2(g,4,4,248,248,60);g.fill();g.fillStyle='#fffaf0';rr2(g,18,18,220,220,48);g.fill();g.fillStyle='#14231f';g.textAlign='center';g.textBaseline='middle';g.font=`900 164px ${FNT()}`;g.fillText(c,128,138);m.tx.needsUpdate=true}
 const fin=new T3.Group();{const b=new Bld();for(const e of[-1,1])for(let i=0;i<12;i++)b.add('box',e*(RW/2+.7),.25+i*.5,0,.7,.5,.7,i%2?'#ffffff':'#f4503f');for(let i=0;i<14;i++)for(let j=0;j<2;j++)b.add('box',(i-6.5)*(RW/14),.04,-j*.7,RW/14,.03,.7,(i+j)%2?'#14231f':'#ffffff');fin.add(b.mesh(litM));const m=sign(RW+1.8,2,1024,190);m.position.y=5.4;fin.add(m);fin.m=m}fin.visible=false;scene.add(fin);
 const bill=new T3.Group();{const m=sign(4.4,2.2,512,256);m.position.y=3;bill.add(m);bill.m=m;for(const x of[-1.5,1.5]){const p=new T3.Mesh(new T3.CylinderGeometry(.09,.09,2,8),M('#4c5a5e'));p.position.set(x,1,-.05);bill.add(p)}bill.position.set(-RW/2-3.4,0,-90);bill.rotation.y=.28}scene.add(bill);
 const starG=(()=>{const s=new T3.Shape();for(let i=0;i<10;i++){const a=i*Math.PI/5+Math.PI/2,r=i%2?.17:.36;i?s.lineTo(Math.cos(a)*r,Math.sin(a)*r):s.moveTo(Math.cos(a)*r,Math.sin(a)*r)}return new T3.ExtrudeGeometry(s,{depth:.1,bevelEnabled:true,bevelSize:.03,bevelThickness:.03,bevelSegments:1}).translate(0,0,-.05)})();
@@ -684,19 +686,24 @@ const baseV=()=>{const L=conf();return g.end?L.v:L.v+g.ok*.5};
 let popT=0,popQ=null;const showPop=t=>{const p=$('pop');p.textContent=t;p.style.top=$('ask').getBoundingClientRect().bottom+6+'px';p.classList.remove('go');void p.offsetWidth;p.classList.add('go');popT=.85},say=(t,now)=>{if(popT>0&&!now){popQ=t;return}popQ=null;showPop(t)},popClear=()=>{popQ=null;popT=0;$('pop').classList.remove('go')};
 let toastT=0;const toast=t=>{$('toast').textContent=t;$('toast').hidden=false;toastT=2.6};
 function startRun(lv,keep,set){A.init();g.set=set||null;g.lm=!!S.lm||!!g.set;$('hud').classList.toggle('lm',g.lm);g.go=false;g.wait=false;g.end=lv==NL;g.lv=g.end?0:lv;setTheme(g.end?LV[0].th:LV[lv].th);
- if(walkIn){walkIn.m.visible=false;walkIn=null}g.slip=0;Object.assign(g,{st:'count',armed:false,done:false,swap:0,ct:3.4,ok:0,miss:0,combo:0,lane:mid(),x:LX(mid()),pend:null,redo:[],boost:0,halo:0,slip:0,v:0,y:0,vy:0,cur:null,fb:0,wrong:[],fin:false,up:false,down:false,brk:0,shake:0,slow:0,trick:null,nextPush:1,near:''});
+ if(walkIn){walkIn.m.visible=false;walkIn=null}g.slip=0;$('ask').style.visibility='';cdHide();Object.assign(g,{st:'count',armed:false,done:false,swap:0,ct:4.5,cdOn:0,lc:null,hintQ:0,ok:0,miss:0,combo:0,lane:mid(),x:LX(mid()),pend:null,redo:[],boost:0,halo:0,slip:0,v:0,y:0,vy:0,cur:null,fb:0,wrong:[],fin:false,up:false,down:false,brk:0,shake:0,slow:0,trick:null,nextPush:1,near:''});
  if(!keep)Object.assign(g,{score:0,dist:0,hp:5,run:0,runMiss:0});g.lvDist=0;
  pose.menu=0;pose.push=pose.air=pose.flip=pose.spin=pose.wob=0;gate.visible=fin.visible=ramp.visible=false;[...items,...things].forEach(m=>m.visible=false);
- $('menu').hidden=$('end').hidden=$('pause').hidden=true;$('hud').hidden=false;$('ask').className='';$('askS').textContent=g.set?g.set.t:g.end?'無限挑戰':`第 ${lv+1} 關　${conf().s}`;$('askQ').textContent=g.set?`共 ${g.set.n} 題`:conf().n;$('askX').textContent=g.lm?'不計時：選好答案按「確定」，或直接點上面的答案':g.end?'看你能走多遠':`答對 ${NEED} 題抵達終點`;lmB();$('opts').hidden=true;hud();fit();newBill();seedFolk();f1start(lv)}
+ $('menu').hidden=$('end').hidden=$('pause').hidden=true;$('hud').hidden=false;$('ask').className='';$('askS').textContent=g.set?g.set.t:g.end?'無限挑戰':`第 ${lv+1} 關　${conf().s}`;$('askQ').textContent=g.set?`共 ${g.set.n} 題`:conf().n;$('askX').textContent=g.lm?'開進哪個答案的車道就是選它，也可以直接點上面的答案':g.end?'看你能走多遠':`答對 ${NEED} 題抵達終點`;lmB();$('opts').hidden=true;hud();fit();newBill();seedFolk();f1start(lv)}
 function newBill(){drawSign(bill.m,GM.bill(conf()),'#1267c9')}
-function ask(){popClear();const L=conf(),two=g.pend,st=g.set,lf=st?st.n-st.i:NEED-g.ok,due=!two&&g.redo.length&&(g.redo[0].in<=0||(st?lf<=0:!g.end&&lf<=g.redo.length))?g.redo.shift().q:null;if(!two)g.redo.forEach(x=>x.in--);g.cur=g.pend||due||(st&&st.i<st.n?st.list[st.i++]:GM.get(L,g.end?Math.min(1,g.ok/20):g.ok/NEED));g.pend=null;const c=g.cur;c.opts.forEach((o,i)=>{const s=gate.s[i];c.tile?drawTile(s.m,o.t,GM.col):drawSign(s.m,o.ls,GM.col);s.visible=true;s.position.set(LX(i),0,0);s.rotation.set(0,0,0);s.fly=null;$('opts').children[i].textContent=o.t});
- gate.position.z=g.lm?-(two?16:24):-baseV()*L.t*(two?.62:g.end?1:1-.15*Math.min(1,g.ok/NEED));g.go=false;g.wait=false;gate.visible=true;$('ask').className=(c.long?'long ':'')+(c.tile?'tile':'')+(c.sp?' sp':'')+(c.ear?' ear':'');$('askS').textContent=(st?`${st.t}　${st.i} / ${st.n}`:g.end?`答對 ${g.ok} 題`:`第 ${g.lv+1} 關　${g.ok} / ${NEED}`)+(c.again?'　再試一次':c.rv?`　錯題複習 第 ${c.rv} 次（共 3 次）`:'')+(c.tag?'　'+c.tag:c.again||g.lm?'':nextB())+(g.lm?'　選好按「確定」':'');$('askQ').textContent=c.q;$('askX').textContent=c.sub||'';$('opts').hidden=false;g.hot=null;g.armed=true;if(c.ear){speak(c.ear);setTimeout(()=>{if(g.cur===c&&g.armed)speak(c.ear)},3000)}if(g.lm){lmB();return}if(!two&&(g.ok+g.miss>0&&Math.random()<.45||g.ok+g.miss==1))petCome(gate.position.z*.55,offLane());if(!two)dropThings()}
-// 學習模式：按「確定」才通過答案牌；答錯時停著看解答，按「下一題」再走
-function lmGo(){if(!g.lm||g.st!='run')return;if(g.armed&&!g.go){g.go=true;lmB()}else if(g.wait){g.wait=false;g.fb=0;lmB()}}
+function ask(){popClear();const L=conf(),two=g.pend,st=g.set,lf=st?st.n-st.i:NEED-g.ok,due=!two&&g.redo.length&&(g.redo[0].in<=0||(st?lf<=0:!g.end&&lf<=g.redo.length))?g.redo.shift().q:null;if(!two)g.redo.forEach(x=>x.in--);g.cur=g.pend||due||(st&&st.i<st.n?st.list[st.i++]:newQ(L));g.pend=null;const c=g.cur;c.opts.forEach((o,i)=>{const s=gate.s[i];c.tile?drawTile(s.m,o.t,GM.col):drawSign(s.m,o.ls,GM.col);s.visible=true;s.position.set(LX(i),0,0);s.rotation.set(0,0,0);s.fly=null;$('opts').children[i].textContent=o.t});
+ gate.position.z=g.lm?-(two?16:24):-baseV()*L.t*(two?.62:g.end?1:1-.15*Math.min(1,g.ok/NEED));g.go=false;g.wait=false;gate.visible=true;$('ask').className=(c.long?'long ':'')+(c.tile?'tile':'')+(c.sp?' sp':'')+(c.ear?' ear':'');$('askS').textContent=(st?`${st.t}　${st.i} / ${st.n}`:g.end?`答對 ${g.ok} 題`:`第 ${g.lv+1} 關　${g.ok} / ${NEED}`)+(c.again?'　再試一次':c.rv?`　錯題複習 第 ${c.rv} 次（共 3 次）`:'')+(c.tag?'　'+c.tag:c.again||g.lm?'':nextB())+(g.lm?'　開進答案就作答':'');$('askQ').textContent=c.q;$('askX').textContent=c.sub||'';$('opts').hidden=false;g.hot=null;g.armed=true;if(c.ear){speak(c.ear);setTimeout(()=>{if(g.cur===c&&g.armed)speak(c.ear)},3000)}hintAsk();if(g.lm){lmB();return}if(!two&&(g.ok+g.miss>0&&Math.random()<.45||g.ok+g.miss==1)){const z=awayZ(gate.position.z*.55,1.7);if(z!=null)petCome(z,offLane())}if(!two)dropThings()}
+// 同一題的選項不能有兩個一樣的（例如成語選項出現兩個「之」）；萬一有就重抽
+const dupO=q=>{for(let x=q;x;x=x.next){const t=x.opts.map(o=>o.t);if(new Set(t).size<t.length||!x.opts.includes(x.ans))return true}return false};
+function newQ(L){let q;for(let i=0;i<12;i++){q=GM.get(L,g.end?Math.min(1,g.ok/20):g.ok/NEED);if(!dupO(q))break}return q}
+// 新題目出來的頭 3 秒內不會碰到障礙物：太近就往前移，放不下就這題不放（v2 是障礙物自己往玩家走的速度）
+function awayZ(z,v2=0){const d=(Math.max(baseV(),g.v)+v2)*3,lim=-gate.position.z*.85;if(-z>=d)return z;return d<=lim?-d:null}
+// 學習模式：車子一直往前開，開進哪個答案的車道就是選它；點答案只換車道（可以一直改），按「確定」才馬上作答。答錯時看解答，按「下一題」再出題
+function lmGo(){if(!g.lm||g.st!='run')return;if(g.armed){judge();lmB()}else if(g.wait){g.wait=false;g.fb=0;lmB()}}
 function lmB(){const b=$('bU');if(!b.dataset.t)b.dataset.t=b.lastChild.textContent;b.lastChild.textContent=g.lm?(g.wait?'下一題':'確定'):b.dataset.t;b.setAttribute('aria-label',g.lm?b.lastChild.textContent:'加速');$('lmS').innerHTML=g.lm?`<span class="lmT">${g.set?g.set.t:'學習模式'}　</span>答對 <b>${g.ok||0}</b>　答錯 <b>${g.miss||0}</b>`:''}
 const nextB=()=>{const b=BD.find(b=>b.a>S.total);return b?`　再答對 ${b.a-S.total} 題得新造型`:''};
 function dropThings(){ // 題目跑到一半的路上：香蕉皮、加速器、光環
- things.forEach(t=>t.visible=false);const D=gate.position.z,put=(k,f)=>{const t=thing[k];t.visible=true;t.on=true;t.fly=0;t.rotation.set(0,0,0);t.position.set(LX(k=='banana'?offLane():anyLane()),.02,D*f)};
+ things.forEach(t=>t.visible=false);const D=gate.position.z,put=(k,f)=>{const t=thing[k];t.visible=true;t.on=true;t.fly=0;t.rotation.set(0,0,0);let z=D*f;if(k=='banana'){z=awayZ(z);if(z==null){t.visible=false;t.on=false;return}}t.position.set(LX(k=='banana'?offLane():anyLane()),.02,z)};
  const a=Math.random();if(a<.32)put('banana',.3+Math.random()*.12);else if(a<.56)put('boost',.25+Math.random()*.1);else if(a<.74)put('halo',.28+Math.random()*.12);
  if(Math.random()<.4){const k=Math.random()<.55?'boost':'halo';if(!thing[k].visible)put(k,.7+Math.random()*.08)}}
 // 壓到障礙物（香蕉皮、動物）只扣 30 分、減速；愛心只跟答題有關。無敵時和衝線時不扣
@@ -709,7 +716,7 @@ function touchThing(t){t.on=false;
 function extras(){ // 看解答的空檔放星星或跳台
  const lane=anyLane();if(Math.random()<.4){ramp.visible=true;ramp.scale.x=LANE/3.1;ramp.position.set(LX(lane),.02,-24-g.v*.5);ramp.on=true}else items.slice(0,4).forEach((m,i)=>{m.visible=true;m.position.set(LX(lane),.95,-20-g.v*.5-i*2.6)})}
 function trick(n,vy=6.6){g.vy=vy;g.y=Math.max(g.y,.01);g.air0=2*vy/17;g.trick={k:Math.floor(Math.random()*3),n};A.sfx.jump()}
-function judge(){if(g.lm&&!g.go)return noAns();g.armed=false;const i=g.lane,q=g.cur,o=q.opts[i],right=o===q.ans,s=gate.s[i];
+function judge(){g.armed=false;hintOff(1);const i=g.lane,q=g.cur,o=q.opts[i],right=o===q.ans,s=gate.s[i];
  if(right&&q.next){s.visible=false;puff(s.position.x,1.8,-1,24,CONF,6);A.sfx.star(3);say('對了！再一個',1);g.pend=q.next;q.next.root=q;g.fb=.45;$('ask').className='tile';$('askS').textContent='第一個字答對了';$('askQ').textContent=q.next.q;$('askX').textContent=q.sub;$('opts').hidden=true;return}
 g.near='';
  if(right){recA(q.root||q,1);g.ok++;g.run++;g.combo++;if(!g.lm)S.total++;{const r=wbRight(q.root||q);if(r==2)setTimeout(()=>toast('學會了！移出錯題本'),300)}const heal=!g.lm&&g.combo%5==0&&g.hp<5;if(heal){g.hp++;hud()}const fast=g.v>baseV()*1.15?50:0,p=100+Math.min(5,g.combo-1)*20+fast;g.score+=p;s.visible=false;puff(s.position.x,1.8,-1,46,CONF,7);A.sfx.ok();trick();say((heal?'補回一顆心！':'')+(g.combo>=3?`${g.combo} 連對 +${p}`:`答對 +${p}`),1);
@@ -722,21 +729,14 @@ g.near='';
  if(g.set?g.set.i>=g.set.n&&!g.redo.length:!g.end&&g.ok>=NEED){g.fin=true;folk.forEach((f,i)=>{if(f.z<-26&&!f.dog)place(f,i,f.z)});fin.visible=true;fin.position.z=-g.v*1.6-46;drawSign(fin.m,[g.set?g.set.t+'完成':'終點　'+LV[g.lv].n],GM.col);return}
  if(g.end&&right&&g.ok%10==0){g.swap=1.0;toast(g.lm?'換場景！':'換場景，速度再加快！')}
  lmB();if(!g.lm)extras()}
-// 學習模式走到牌子還沒按確定：當「未作答」，給看正確答案，等按「下一題」；不算答錯、不放錯題本，這一輪稍後再考一次
-function noAns(){g.armed=false;const q=g.cur,o=q.root||q;gate.s.forEach(s=>{if(!s.fly)s.visible=false});A.sfx.turn();
- if(!o.again&&!q.again)g.redo.push({in:2,q:{...o,again:1,opts:o.tag=='挑出錯字'?o.opts:o.opts.slice().sort(()=>Math.random()-.5)}});
- $('ask').className='no';$('askS').textContent='還沒作答，先看正確答案　看懂後按「下一題」';$('askQ').textContent='正確：'+o.full;$('askX').textContent=o.why||'';if(o.say&&!o.ear)speak(o.say);$('opts').hidden=true;
- g.wait=true;g.fb=1e9;g.slow=0;g.shake=0;
- if(g.set&&g.set.i>=g.set.n&&!g.redo.length){g.fin=true;fin.visible=true;fin.position.z=-g.v*1.6-46;drawSign(fin.m,[g.set.t+'完成'],GM.col);return}
- lmB()}
-function finish(win){g.st='end';g.boost=g.halo=0;const n=g.end,lv=g.lv;g.dist=Math.floor(g.dist);let st=0;gate.visible=false;
+function finish(win){g.st='end';hintEnd();cdHide();$('ask').style.visibility='';g.boost=g.halo=0;const n=g.end,lv=g.lv;g.dist=Math.floor(g.dist);let st=0;gate.visible=false;
  if(g.lm){win?A.sfx.win():A.sfx.lose()}else if(win){st=g.miss==0?3:g.miss<=3?2:1;PG().stars[lv]=Math.max(PG().stars[lv],st);PG().open=Math.max(PG().open,Math.min(NL,lv+2));g.score+=st*100;A.sfx.win()}else A.sfx.lose();
  const rec=!g.lm&&g.score>PG().best;if(!g.lm)PG().best=Math.max(PG().best,g.score);save();
  $('endT').textContent=g.lm?(n?'學習結束':`第 ${lv+1} 關學完了！`):win?(lv==NL-1?'全部過關！你是'+GM.nm+'王！':`第 ${lv+1} 關過關！`):'愛心用完了，再試一次！';
  $('stars').hidden=!win||g.lm;$('stars').innerHTML=[1,2,3].map(i=>`<svg viewBox="0 0 24 24" class="${i<=st?'on':''}"><path d="M12 2l3 6.6 7.1.8-5.300 4.800 1.500 7L12 17.600 5.700 21.200l1.500-7L1.900 9.400 9 8.600z"/></svg>`).join('');
  $('endS').textContent=`總共前進 ${g.dist<1000?'':km(g.dist)+' = '}${g.dist} 公尺 = ${g.dist*100} 公分${rec?'　新紀錄！':''}`;
- $('nums').innerHTML=g.lm?`<div>答對<b>${g.ok}</b></div><div>答錯<b>${g.miss}</b></div><div>正確率<b>${g.ok+g.miss?Math.round(g.ok*100/(g.ok+g.miss)):0}%</b></div>`:`<div>分數<b>${g.score}</b></div><div>答對<b>${g.ok}</b></div><div>答錯<b>${g.miss}</b></div>`;
- $('wrong').innerHTML=g.wrong.length?'<b>再看一次（已放進錯題本）</b>'+[...new Map(g.wrong.map(q=>[q.full,q])).values()].slice(g.lm?-12:-4).map(q=>`<p><b>${q.full}</b><br>${q.why}</p>`).join(''):'';
+ $('nums').innerHTML=g.lm?`<div>答對<b>${g.ok}</b></div><div>答錯<b>${g.miss}</b></div><div>正確率<b>${g.ok+g.miss?Math.round(g.ok*100/(g.ok+g.miss)):0}%</b></div>`:`<div>分數<b>${g.score}</b></div><div>答對<b>${g.ok}</b></div><div>答錯<b>${g.miss}</b></div><div>剩下愛心<b>${Math.max(0,g.hp)} / 5</b></div>`;
+ $('wrong').innerHTML=g.wrong.length?'<b>再看一次（已放進錯題本）</b>'+[...new Map(g.wrong.map(q=>[q.full,q])).values()].slice(g.lm?-12:-4).map(q=>`<p><b>${hE(q.full)}</b><br><span class="pl">${hE(q.why)}</span></p>`).join(''):'';
  $('next').textContent=g.lm?(lv==NL-1?'學無限模式':`學第 ${lv+2} 關`):win?(lv==NL-1?'挑戰無限模式':`前往第 ${lv+2} 關`):'再玩一次';$('race').hidden=!g.lm||n||!!g.set;$('next').hidden=false;if(g.set)setEnd();g.win=win;$('end').hidden=false;$('end').firstElementChild.scrollTop=0;($('next').hidden?$('home'):$('next')).focus({preventScroll:true})}
 // 今日任務／錯題本：開局與結束畫面
 function startSet(k){const lv=selLv<NL?selLv:NL-1,L=LV[lv],seen=new Set(),list=[];
@@ -794,7 +794,7 @@ $('rpX').onclick=()=>{const m=$('rpt').dataset.m;if(m=='pv'){rpOpen();return}$('
 function rpHash(){if(!location.hash.startsWith('#rp='))return false;const D=rpRead(location.hash.slice(4));if(D){rpShow(D,true);$('rpt').dataset.m='par'}else{rpShow(rpData(),false);$('rpt').dataset.m='par';$('rpW').textContent='這個分享連結打不開，可能沒有複製完整，請孩子再傳一次。'}return true}
 $('race').onclick=()=>{if($('end').hidden)return;S.lm=false;save();selLv=Math.min(g.lv,OPN()-1);startRun(selLv)};
 $('next').onclick=()=>{if($('end').hidden)return;if(g.set){startSet('wb');return}if(g.win&&g.lm){selLv=g.lv+1;startRun(g.lv+1)}else if(g.win){g.hp=Math.min(5,g.hp+1);selLv=g.lv+1;startRun(g.lv+1,true)}else startRun(g.end?NL:g.lv)};
-function toMenu(){g.st='menu';$('hud').classList.remove('lm');g.boost=g.halo=g.slip=0;pose.menu=1;pose.push=pose.air=pose.wob=pose.flip=pose.spin=pose.lean=0;g.x=g.y=0;g.v=0;gate.visible=fin.visible=ramp.visible=false;[...items,...things].forEach(m=>m.visible=false);$('hud').hidden=$('end').hidden=$('pause').hidden=$('leave').hidden=true;$('menu').hidden=false;if(!S.lm&&selLv<NL&&selLv>=OPN())selLv=OPN()-1;if(walkIn){walkIn.m.visible=false;walkIn=null}menu();setTheme(LV[selLv%NL].th);seedFolk();fit()}
+function toMenu(){g.st='menu';hintEnd();cdHide();$('ask').style.visibility='';g.lc=null;$('hud').classList.remove('lm');g.boost=g.halo=g.slip=0;pose.menu=1;pose.push=pose.air=pose.wob=pose.flip=pose.spin=pose.lean=0;g.x=g.y=0;g.v=0;gate.visible=fin.visible=ramp.visible=false;[...items,...things].forEach(m=>m.visible=false);$('hud').hidden=$('end').hidden=$('pause').hidden=$('leave').hidden=true;$('menu').hidden=false;if(!S.lm&&selLv<NL&&selLv>=OPN())selLv=OPN()-1;if(walkIn){walkIn.m.visible=false;walkIn=null}menu();setTheme(LV[selLv%NL].th);seedFolk();fit()}
 $('home').onclick=$('quit').onclick=$('go').onclick=toMenu;
 // 英文發音一律直接用自家英文題庫網站（../english/a/）的錄音檔（檔名是文字的雜湊）；網站沒有的才用手機語音
 // 元素英文名：網站收的是小寫單字；Lead（鉛）另錄一個 /lɛd/ 的檔，不借網站的 lead（帶領）
@@ -819,15 +819,14 @@ function muteIcon(){$('bM').innerHTML=`<svg viewBox="0 0 24 24" fill="currentCol
 $('bM').onclick=()=>{S.mute=!S.mute;save();A.init();A.mute();muteIcon();$('bM').blur()};
 
 function setLv(){LV=SCN.map((s,i)=>({...s,...GM.tracks[trk()].lv[i]}))}
-function setGame(id){if(!GAMES[id])id='units';if(GM===GAMES[id])return;S.gm=id;GM=GAMES[id];NW=GM.N;LANE=NW==4?2.45:3.1;gate.s.forEach(s=>s.visible=false);gate.s=gate.sets[NW];selLv=0;setLv();selLv=Math.min(PG().open,NL)-1;
+function setGame(id){if(!GAMES[id])id='units';if(!location.hash.startsWith('#rp=')&&location.hash!='#'+id)try{history.replaceState(null,'',location.pathname+location.search+'#'+id)}catch(e){}document.body.classList.toggle('gmE',id=='elements');if(GM===GAMES[id])return;S.gm=id;GM=GAMES[id];NW=GM.N;LANE=NW==4?2.45:3.1;gate.s.forEach(s=>s.visible=false);gate.s=gate.sets[NW];selLv=0;setLv();selLv=Math.min(PG().open,NL)-1;
  document.documentElement.style.setProperty('--green',GM.col);document.title=GM.nm+'｜練武功';$('opts').innerHTML='<span></span>'.repeat(NW);$('opts').style.gridTemplateColumns=`repeat(${NW},1fr)`;save();toMenu()}
 addEventListener('hashchange',()=>{if(!rpHash())setGame(location.hash.slice(1))});
-$('opts').addEventListener('click',e=>{if(!g.lm||g.st!='run'||!g.armed||g.go)return;const i=[...$('opts').children].indexOf(e.target.closest('span'));if(i<0)return;if(i!=g.lane){g.lane=i;A.sfx.turn()}lmGo()});
-$('ask').addEventListener('pointerdown',e=>{const c=g.cur;if(c&&c.ear&&g.armed){e.stopPropagation();speak(c.ear)}});
+$('ask').addEventListener('pointerdown',e=>{const c=g.cur;if(c&&c.ear&&g.armed&&!e.target.closest('#opts')){speak(c.ear)}});
 // 關卡標題排成一行：太長就把字縮小（最小 12px），還放不下才用「…」
 function fitLv(){const e=$('lvN');e.style.fontSize='';if(!e.clientWidth)return;let f=parseFloat(getComputedStyle(e).fontSize);while(e.scrollWidth>e.clientWidth+1&&f>12){f-=.5;e.style.fontSize=f+'px'}}
 addEventListener('resize',()=>{if(!$('menu').hidden)fitLv()});document.fonts?.ready?.then(()=>{if(!$('menu').hidden)fitLv()});
-function menu(){$('ttl').textContent=GM.nm;dyMenu();$('pm').querySelectorAll('button').forEach(b=>{b.classList.toggle('on',(b.dataset.m=='1')==!!S.lm);b.onclick=()=>{S.lm=b.dataset.m=='1';save();if(!S.lm&&selLv<NL&&selLv>=OPN()){selLv=OPN()-1;setTheme(LV[selLv].th)}menu()}});$('nav').innerHTML=Object.entries(GAMES).map(([k,v])=>`<a href="#${k}" class="${k==S.gm?'on':''}" style="--c:${v.col}">${v.tab}</a>`).join('');$('nav').querySelectorAll('a').forEach(a=>a.onclick=()=>setGame(a.hash.slice(1)));
+function menu(){$('idb').hidden=S.gm!='idioms';$('ttl').textContent=GM.nm;dyMenu();$('pm').querySelectorAll('button').forEach(b=>{b.classList.toggle('on',(b.dataset.m=='1')==!!S.lm);b.onclick=()=>{S.lm=b.dataset.m=='1';save();if(!S.lm&&selLv<NL&&selLv>=OPN()){selLv=OPN()-1;setTheme(LV[selLv].th)}menu()}});$('nav').innerHTML=Object.entries(GAMES).map(([k,v])=>`<a href="#${k}" class="${k==S.gm?'on':''}" style="--c:${v.col}">${v.tab}</a>`).join('');$('nav').querySelectorAll('a').forEach(a=>a.onclick=()=>setGame(a.hash.slice(1)));
  document.querySelectorAll('#who [data-c]').forEach(b=>{b.classList.toggle('on',b.dataset.c==S.ch);b.onclick=()=>{S.ch=b.dataset.c;save();makeRider(S.ch);menu()}});fitMenu();
  $('veh').replaceChildren(...VH.map(([k,n,ic])=>{const e=document.createElement('button');e.className='pick'+(S.vh==k?' on':'');e.innerHTML=`<svg viewBox="0 0 24 22">${ic}</svg>${n}`;e.onclick=()=>{setVeh(k);save();menu()};return e}));
  {const vn=VH.find(v=>v[0]==S.vh)[1],lk=$('lk'),lb=$('lookB');lb.innerHTML=`<span>角色：${FIT[S.fit||0].n}・${vn}・${BD[S.bd].n}</span><b>${lk.hidden?'換角色 ▾':'收起 ▴'}</b>`;lb.setAttribute('aria-expanded',!lk.hidden);lb.onclick=()=>{lk.hidden=!lk.hidden;menu()}}
@@ -839,7 +838,9 @@ function menu(){$('ttl').textContent=GM.nm;dyMenu();$('pm').querySelectorAll('bu
  $('start').textContent=(S.lm?'學習：':'')+(selLv==NL?(S.lm?'無限練習':'開始無限挑戰'):`${S.lm?'':'開始'}第 ${selLv+1} 關`);$('start').onclick=()=>startRun(selLv)}
 
 /* 操作 */
-function steer(d){if(!['run','count'].includes(g.st))return;const n=Math.max(0,Math.min(NW-1,g.lane+d));if(n!=g.lane){g.lane=n;A.sfx.turn()}}
+/* 換車道：判定一律用按下那一刻的目標車道（g.lane）；畫面上的車子 0.2 秒內開到該車道正中（g.lc） */
+function setLane(n){if(!['run','count'].includes(g.st))return;n=Math.max(0,Math.min(NW-1,n));if(n==g.lane)return;g.lane=n;g.lc={a:g.x,b:LX(n),t:0};A.sfx.turn();hintOff()}
+function steer(d){setLane(g.lane+d)}
 addEventListener('keydown',e=>{const k=e.key;if(k.startsWith('Arrow')&&g.st!='menu'&&g.st!='end')e.preventDefault();
  if(!$('padset').hidden){if(k=='Escape')closePads();return}
  if(g.st=='pause'){if(['p','P','Escape','c','C'].includes(k))resume();return}
@@ -848,12 +849,16 @@ addEventListener('keydown',e=>{const k=e.key;if(k.startsWith('Arrow')&&g.st!='me
  if(g.lm){if(['ArrowUp','w','Enter'].includes(k)&&!e.repeat){e.preventDefault();lmGo()}return}if(k=='ArrowUp'||k=='w')g.up=true;if(k=='ArrowDown'||k=='s'){g.down=true;if(!e.repeat)g.brk=1.2}});
 addEventListener('keyup',e=>{if(e.key=='ArrowUp'||e.key=='w')g.up=false;if(e.key=='ArrowDown'||e.key=='s')g.down=false});
 addEventListener('blur',()=>{g.up=g.down=false});
-for(const[id,on,off]of[['bL',()=>steer(-1)],['bR',()=>steer(1)],['bU',()=>g.lm?lmGo():g.up=true,()=>g.up=false],['bD',()=>{g.down=true;g.brk=1.2},()=>g.down=false]]){const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();b.classList.add('dn');on()});for(const x of['pointerup','pointercancel','pointerleave'])b.addEventListener(x,()=>{b.classList.remove('dn');off&&off()});b.addEventListener('contextmenu',e=>e.preventDefault())}
-{const b=$('bS'),pick=e=>{if(!$('padset').hidden)return;const r=b.getBoundingClientRect(),f=(e.clientX-r.left)/r.width,n=Math.max(0,Math.min(NW-1,Math.floor(f*NW)));if(['run','count'].includes(g.st)&&n!=g.lane){g.lane=n;A.sfx.turn()}};let on=false;b.addEventListener('pointerdown',e=>{if(!$('padset').hidden)return;e.preventDefault();on=true;b.classList.add('dn');try{b.setPointerCapture(e.pointerId)}catch(_){}pick(e)});b.addEventListener('pointermove',e=>{if(on)pick(e)});for(const x of['pointerup','pointercancel'])b.addEventListener(x,()=>{on=false;b.classList.remove('dn')});b.addEventListener('contextmenu',e=>e.preventDefault())}
-{let sx=null;cv.addEventListener('pointerdown',e=>sx=e.clientX);cv.addEventListener('pointermove',e=>{if(sx!=null&&Math.abs(e.clientX-sx)>36){steer(Math.sign(e.clientX-sx));sx=null}});addEventListener('pointerup',()=>sx=null)}
+for(const[id,on,off]of[['bU',()=>g.lm?lmGo():g.up=true,()=>g.up=false],['bD',()=>{g.down=true;g.brk=1.2},()=>g.down=false]]){const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();b.classList.add('dn');on()});for(const x of['pointerup','pointercancel','pointerleave'])b.addEventListener(x,()=>{b.classList.remove('dn');off&&off()});b.addEventListener('contextmenu',e=>e.preventDefault())}
+/* 點答案＝開到那個車道（開到路牌前都可以再點別的改答案，判定照最後的車道）；畫面任何地方左右滑＝換一個車道 */
+{let sx=null,sy=0,moved=false,tap=-1;const busy=()=>!$('padset').hidden||!['run','count'].includes(g.st);
+ addEventListener('pointerdown',e=>{if(busy()||e.button>0)return;const t=e.target;if(t.closest&&t.closest('button,.veil,#menu'))return;const o=t.closest&&t.closest('#opts span');tap=o?[...$('opts').children].indexOf(o):-1;sx=e.clientX;sy=e.clientY;moved=false},true);
+ addEventListener('pointermove',e=>{if(sx==null||moved)return;const dx=e.clientX-sx;if(Math.abs(dx)>36&&Math.abs(dx)>Math.abs(e.clientY-sy)){moved=true;tap=-1;steer(Math.sign(dx))}},true);
+ addEventListener('pointerup',()=>{const i=tap;sx=null;tap=-1;if(moved||i<0||busy()||!g.armed||$('opts').hidden||i>=g.cur.opts.length)return;setLane(i)},true);
+ addEventListener('pointercancel',()=>{sx=null;tap=-1},true)}
 
 /* 手機按鈕位置（存在這台裝置；直拿、橫拿分開記） */
-const PADS=['bS','bD','bU'],isTouch=()=>matchMedia('(pointer:coarse)').matches||innerWidth<=560;
+const PADS=['bD','bU'],isTouch=()=>matchMedia('(pointer:coarse)').matches||innerWidth<=560;
 S.pad=Object.assign({l:'L',z:1,p:{}},S.pad);
 const ori=()=>innerWidth<innerHeight?'v':'h';
 /* 看得到的畫面高度。iPhone 加到主畫面的網頁有時會把最上面狀態列的高度也算進去（多約 47 點），
@@ -866,8 +871,8 @@ function visH(){let h=innerHeight;const v=window.visualViewport;if(v&&v.height)h
 let padH=0;
 function placePads(){const t=isTouch(),w=innerWidth,h=visH(),m=10;padH=h;document.body.classList.toggle('touch',t);if(!t){PADS.forEach(i=>$(i).removeAttribute('style'));return}
  const z=Math.min(S.pad.z,(w-34)/296),A1=76*z,B1=66*z,gp=9,y=h-14-A1/2,near=(a,b)=>[m+a/2,m+a+gp+b/2];
- const W2=A1*2+gp,[s1,s2]=near(B1,B1),pos=S.pad.l=='R'?{bD:s1,bU:s2,bS:w-m-W2/2}:S.pad.l=='S'?{bS:w/2,bD:m+B1/2,bU:w-m-B1/2}:{bS:m+W2/2,bD:w-s2,bU:w-s1};
- const cu=S.pad.p[ori()]||{};for(const i of PADS){const r=i=='bS',q=r?A1:B1,qw=r?W2:B1,c=cu[i],x=c?c[0]*w:pos[i],yy=c?c[1]*h:y,cl=(v,mx,qq)=>Math.max(qq/2+4,Math.min(mx-qq/2-4,v)),e=$(i).style;e.width=qw+'px';e.height=q+'px';e.left=cl(x,w,qw)-qw/2+'px';e.top=cl(yy,h,q)-q/2+'px';e.right=e.bottom='auto';e.fontSize=Math.round(14*z)+'px';$(i).querySelectorAll('svg').forEach(v=>v.style.width=v.style.height=Math.round((r?32:26)*z)+'px')}}
+ const[s1,s2]=near(B1,B1),pos=S.pad.l=='R'?{bD:s1,bU:s2}:S.pad.l=='S'?{bD:m+B1/2,bU:w-m-B1/2}:{bD:w-s2,bU:w-s1};
+ const cu=S.pad.p[ori()]||{};for(const i of PADS){const r=false,q=B1,qw=B1,c=cu[i],x=c?c[0]*w:pos[i],yy=c?c[1]*h:y,cl=(v,mx,qq)=>Math.max(qq/2+4,Math.min(mx-qq/2-4,v)),e=$(i).style;e.width=qw+'px';e.height=q+'px';e.left=cl(x,w,qw)-qw/2+'px';e.top=cl(yy,h,q)-q/2+'px';e.right=e.bottom='auto';e.fontSize=Math.round(14*z)+'px';$(i).querySelectorAll('svg').forEach(v=>v.style.width=v.style.height=Math.round((r?32:26)*z)+'px')}}
 function padUI(){for(const[id,v]of[['sndS',S.mute?'0':'1'],['padL',Object.keys(S.pad.p[ori()]||{}).length?'':S.pad.l],['padZ',String(S.pad.z)]])$(id).querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v==v));placePads()}
 let padFrom='';function openPads(){padFrom=$('pause').hidden?'menu':'pause';$('pause').hidden=true;$('padset').hidden=false;if(isTouch()){$('hud').classList.add('setp');$('hud').hidden=false}padUI()}
 function closePads(){if($('padset').hidden)return;$('padset').hidden=true;$('hud').classList.remove('setp');if(padFrom=='menu')$('hud').hidden=true;else $('pause').hidden=false;save()}
@@ -878,15 +883,28 @@ for(const i of PADS){const b=$(i);let d=null;b.addEventListener('pointerdown',e=
  for(const x of['pointerup','pointercancel'])b.addEventListener(x,()=>{if(d){d=null;save()}})}
 addEventListener('resize',placePads);for(const ev of['orientationchange','pageshow'])addEventListener(ev,()=>setTimeout(placePads,300));try{visualViewport.addEventListener('resize',placePads);visualViewport.addEventListener('scroll',placePads)}catch(e){}document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(placePads,300)});setInterval(()=>{if(visH()!==padH)placePads()},1000);
 
+/* 開局大字倒數 */
+function cdShow(n){const c=$('cd');c.textContent=n;c.classList.remove('go');void c.offsetWidth;c.classList.add('go')}
+function cdHide(){const c=$('cd');if(c){c.classList.remove('go');c.textContent=''}}
+/* 第一次玩的提示：手指左右滑＋「點答案，或左右滑換車道」。第一題的答案全部一起閃一下（不會只閃正確答案）。
+   換一次車道就收起來；這一局裡題目出來後好幾秒都沒換車道，就再出現。第一次玩完（這台裝置）就不再出現 */
+let hintIdle=0;
+function hintOn(){return !S.hint0&&g.hintQ>0}
+function hintAsk(){if(S.hint0)return;g.hintQ=(g.hintQ||0)+1;hintIdle=0;if(g.hintQ==1){$('hint').hidden=false;const o=$('opts');o.classList.remove('fl');void o.offsetWidth;o.classList.add('fl');setTimeout(()=>o.classList.remove('fl'),2100)}}
+function hintOff(ans){hintIdle=0;if(!$('hint').hidden&&!ans)$('hint').hidden=true;if(ans)$('hint').hidden=true}
+function hintTick(dt){if(!hintOn()||!g.armed)return;hintIdle+=dt;if(hintIdle>4&&$('hint').hidden)$('hint').hidden=false}
+function hintEnd(){const h=$('hint');if(h)h.hidden=true;if(!S.hint0&&g.hintQ>0){S.hint0=1;save()}}
 /* 每一格 */
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 function step(dt){
  const run=g.st=='run',b=g.st=='menu'?0:baseV();
- if(g.st=='count'){const o=Math.ceil(g.ct);g.ct-=dt;const n=Math.ceil(g.ct);if(n!=o&&n>0&&n<4){say(n,1);A.sfx.cnt()}if(g.ct<=0){g.st='run';ask();say('出發！',1);A.sfx.go()}}
+ // 開局：先看關卡名稱 1.5 秒，收起來後才在畫面正中間大字倒數 3、2、1（兩個不會同時出現）
+ if(g.st=='count'){const o=Math.ceil(g.ct);g.ct-=dt;const n=Math.ceil(g.ct);if(g.ct<=3&&!g.cdOn){g.cdOn=1;$('ask').style.visibility='hidden'}if(n!=o&&n>0&&n<4){cdShow(n);A.sfx.cnt()}if(g.ct<=0){g.st='run';cdHide();$('ask').style.visibility='';ask();say('出發！',1);A.sfx.go()}}
+ if(g.st=='run')hintTick(dt);
  if(toastT>0&&(toastT-=dt)<=0)$('toast').hidden=true;
  if(popT>0&&(popT-=dt)<=0&&popQ!=null){const q=popQ;popQ=null;showPop(q)}
  // 速度
- g.upT=run&&g.up&&!g.down?Math.min(3,(g.upT||0)+dt):Math.max(0,(g.upT||0)-dt*2);if(g.brk>0)g.brk-=dt;const dn=g.down||g.brk>0;let tv=0;if(run&&g.lm){tv=g.fin?12:g.armed&&!g.go?4:g.armed?8:7}/* 學習模式：牌子不動，還沒按確定慢慢走，按確定後快一點；走到牌子還沒按就算「未作答」 */else if(run){tv=b*(g.up&&!dn?2.2*(1+.35*g.upT/3):dn?.3:1)*(1-Math.max(-.2,Math.min(.2,g.slope||0))*.75);if(g.boost>0&&!dn)tv=Math.max(tv,b*1.8);if(g.slow>0){g.slow-=dt;tv=b*.4}}else if(g.st=='count')tv=b*.25;else if(g.st=='end'&&g.win)tv=5;
+ g.upT=run&&g.up&&!g.down?Math.min(3,(g.upT||0)+dt):Math.max(0,(g.upT||0)-dt*2);if(g.brk>0)g.brk-=dt;const dn=g.down||g.brk>0;let tv=0;if(run&&g.lm){tv=g.fin?12:g.armed?4:7}/* 學習模式：牌子不動，題目出來時慢慢開（不會停），開到牌子就用當時的車道作答 */else if(run){tv=b*(g.up&&!dn?2.2*(1+.35*g.upT/3):dn?.3:1)*(1-Math.max(-.2,Math.min(.2,g.slope||0))*.75);if(g.boost>0&&!dn)tv=Math.max(tv,b*1.8);if(g.slow>0){g.slow-=dt;tv=b*.4}}else if(g.st=='count')tv=b*.25;else if(g.st=='end'&&g.win)tv=5;
  tv=Math.min(tv,150/3.6);if(g.lm)g.up=g.down=false,g.brk=0; // 最高 150 km/h，到了再按加速也不會更快
  if(g.st!='pause')g.v+=(tv-g.v)*Math.min(1,dt*(g.st=='crash'?3:tv>g.v?2.2:dn?7:4.5));
  const mv=g.st=='pause'?0:g.v*dt;
@@ -900,9 +918,9 @@ function step(dt){
   const ro=m||calm?0:l[3],p=g.ph;let h=ro*(.022*Math.sin(p*2.1)+.016*Math.sin(p*3.7+1)),d=0;for(const c of chunks)for(const z of c.bumps||[]){const e=(c.position.z+z)/.62;if(e>-3&&e<3){const k=.19*Math.exp(-e*e);h+=k;d+=k*e*1.6;if(e>-.4&&e<.5&&!c.hit){c.hit=1;if(!m&&!calm){A.sfx.thud();g.shake=Math.max(g.shake,.14)}}}else if(e<-3)c.hit=0}g.gy=m?0:Math.max(0,h);g.tilt=m?0:d+ro*.012*Math.sin(p*2.6)}
  if(g.st!='pause'){
  // 左右
- const tx=LX(g.lane),ox=g.x;if(g.st!='menu')g.x+=(tx-g.x)*(1-Math.exp(-dt*(7.5+g.v*.12)));const vx=dt?(g.x-ox)/dt:0;pose.lean+=(Math.max(-1,Math.min(1,vx*.11))-pose.lean)*Math.min(1,dt*10);
+ const ox=g.x;if(g.st!='menu'){if(g.lc){g.lc.t+=dt;const u=Math.min(1,g.lc.t/.2),e=u*u*(3-2*u);g.x=g.lc.a+(g.lc.b-g.lc.a)*e;if(u>=1)g.lc=null}else g.x=LX(g.lane);g.x=Math.max(LX(0),Math.min(LX(NW-1),g.x))}const px=LX(g.lane);const vx=dt?(g.x-ox)/dt:0;pose.lean+=(Math.max(-1,Math.min(1,vx*.11))-pose.lean)*Math.min(1,dt*10);
  stepFolk(dt,mv,run);if(walkIn){const w=walkIn,m=w.m,a=PET[w.k];w.t+=dt;m.position.z+=mv+(run?1.7*dt:0);gait(m,w.t*9);if(w.hop>0){w.hop-=dt;m.position.x+=w.away*4.5*dt;m.position.y=Math.max(0,Math.sin(Math.max(0,w.hop)/.6*Math.PI)*1.1)}else m.position.y=0;
-  if(run&&w.on&&m.position.z>-(S.vh=='car'?3:2.3)){if(Math.abs(m.position.x-g.x)<LANE*.47&&g.y<.9&&m.position.z<1.2){w.on=false;w.hop=.6;w.away=g.x>1?-1:g.x<-1?1:Math.random()<.5?1:-1;m.rotation.y=w.away*1.2;if(g.halo>0){g.score+=20;hud();say('無敵！+20');A.sfx.star(2)}else{g.slow=1;pose.wob=.6;hurt(`撞到${a.n}！`);w.k=='dog'?A.sfx.bark():A.sfx.hop()}}else if(m.position.z>1.2){w.on=false;g.score+=20;hud();if(g.armed)say(`閃過${a.n} +20`)}}if(m.position.z>7){m.visible=false;walkIn=null}}
+  if(run&&w.on&&m.position.z>-(S.vh=='car'?3:2.3)){if(Math.abs(m.position.x-px)<LANE*.47&&g.y<.9&&m.position.z<1.2){w.on=false;w.hop=.6;w.away=px>1?-1:px<-1?1:Math.random()<.5?1:-1;m.rotation.y=w.away*1.2;if(g.halo>0){g.score+=20;hud();say('無敵！+20');A.sfx.star(2)}else{g.slow=1;pose.wob=.6;hurt(`撞到${a.n}！`);w.k=='dog'?A.sfx.bark():A.sfx.hop()}}else if(m.position.z>1.2){w.on=false;g.score+=20;hud();if(g.armed)say(`閃過${a.n} +20`)}}if(m.position.z>7){m.visible=false;walkIn=null}}
  // 跳躍與招式
  if(g.y>0||g.vy>0){g.vy-=17*dt;g.y+=g.vy*dt;const u=1-Math.max(0,Math.min(1,(g.vy/17+g.air0/2)/g.air0));if(g.trick){const e=u*u*(3-2*u);const k=S.vh=='board'?g.trick.k:2;if(k==0)pose.flip=e*Math.PI*2;if(k==1)pose.spin=e*Math.PI*2;if(k==2)hero.userData.s=e*Math.PI*2}pose.air+=(Math.sin(Math.PI*Math.min(1,u))-pose.air)*Math.min(1,dt*14);if(g.y<=0){g.y=0;g.vy=0;g.trick=null;pose.flip=pose.spin=0;hero.userData.s=0;puff(g.x,.1,.3,8,['#ffffff','#d9d3c6'],2,.09,.4)}}else pose.air*=Math.max(0,1-dt*10);
  pose.crouch+=((g.up&&run?1:g.down&&run?.45:.12)-pose.crouch)*Math.min(1,dt*7);pose.wob=Math.max(0,pose.wob-dt*.9);
@@ -922,10 +940,10 @@ function step(dt){
   gate.position.z+=mv;gate.s.forEach(s=>{if(s.fly){s.fly.vy-=14*dt;s.position.x+=s.fly.vx*dt;s.position.y+=s.fly.vy*dt;s.position.z-=(g.v+5)*dt;s.rotation.x-=s.fly.r*dt;s.rotation.z+=dt*4}});
   if(g.armed){const h=g.lane;if(g.hot!==h){g.hot=h;[...$('opts').children].forEach((e,i)=>e.classList.toggle('on',i==h))}if(g.cur.tile)gate.s.forEach((s,i)=>{if(!s.fly){s.m.position.y=1.75+Math.sin(pose.t*3+i*1.7)*.22;s.m.rotation.z=Math.sin(pose.t*2.2+i)*.09;s.m.position.x=Math.sin(pose.t*1.6+i*2)*.1}});if(run&&gate.position.z>=-1)judge()}
   else if(gate.position.z>3.2)gate.visible=false;
-  items.forEach((m,i)=>{if(!m.visible)return;m.position.z+=mv;m.rotation.y+=dt*4;if(Math.abs(m.position.z)<.9&&Math.abs(m.position.x-g.x)<LANE*.42&&g.y<1.3){m.visible=false;g.score+=10;hud();puff(m.position.x,1,0,6,['#ffd02e','#fff'],3,.1,.5);A.sfx.star(i)}if(m.position.z>5)m.visible=false});
+  items.forEach((m,i)=>{if(!m.visible)return;m.position.z+=mv;m.rotation.y+=dt*4;if(Math.abs(m.position.z)<.9&&Math.abs(m.position.x-LX(g.lane))<LANE*.42&&g.y<1.3){m.visible=false;g.score+=10;hud();puff(m.position.x,1,0,6,['#ffd02e','#fff'],3,.1,.5);A.sfx.star(i)}if(m.position.z>5)m.visible=false});
   for(const t of things){if(!t.visible)continue;t.position.z+=mv;if(t.k=='boost')t.ar.forEach((a,i)=>a.position.z=-.4-((pose.t*2.2+i/3)%1)*1.1);if(t.k=='halo'){t.ring[0].rotation.y+=dt*2.6;t.ring[1].rotation.y-=dt*3.4}if(t.fly){t.position.y+=dt*7;t.position.x+=dt*6;t.rotation.z-=dt*9}
-   if(t.on&&run&&t.position.z>-1.3&&t.position.z<1.1&&Math.abs(t.position.x-g.x)<LANE*.44&&g.y<1)touchThing(t);if(t.position.z>6||t.position.y>8)t.visible=false}
-  if(ramp.visible){ramp.position.z+=mv;if(ramp.on&&ramp.position.z>-.2&&Math.abs(ramp.position.x-g.x)<LANE*.42){ramp.on=false;trick('',8.6);g.score+=50;hud();say('跳台 +50')}if(ramp.position.z>7)ramp.visible=false}
+   if(t.on&&run&&t.position.z>-1.3&&t.position.z<1.1&&Math.abs(t.position.x-LX(g.lane))<LANE*.44&&g.y<1)touchThing(t);if(t.position.z>6||t.position.y>8)t.visible=false}
+  if(ramp.visible){ramp.position.z+=mv;if(ramp.on&&ramp.position.z>-.2&&Math.abs(ramp.position.x-LX(g.lane))<LANE*.42){ramp.on=false;trick('',8.6);g.score+=50;hud();say('跳台 +50')}if(ramp.position.z>7)ramp.visible=false}
   if(g.fin){fin.position.z+=mv;if(fin.position.z>-1&&!g.done){g.done=true;for(const x of[-3,0,3])puff(x,3,-2,36,CONF,8,.15,1.8);say('抵達終點！',1);A.sfx.cheer();g.ct=1.3}if(g.done&&(g.ct-=dt)<=0&&run){g.done=false;g.fin=false;finish(true)}}
   else if(run&&!g.armed&&(g.fb-=dt)<=0){if(g.swap){g.swap=0;setTheme(LV[Math.floor(g.ok/10)%NL].th)}ask()}
   if(g.st=='crash'&&(g.ct-=dt)<=0)finish(false)}
@@ -944,12 +962,12 @@ function fit(){const w=innerWidth,h=innerHeight;if(!w||!h)return;ren.setPixelRat
 addEventListener('resize',fit);
 
 </script>
-<script src="wuxia.js"></script>
+<script src="wuxia.js?v=2"></script>
 <script>
 
 /* 開始 */
 if(S.total<BD[S.bd].a)S.bd=0;
-applySkin('B',1);makeRider(S.ch);setBoard(S.bd);muteIcon();placePads();setGame(location.hash.startsWith('#rp=')?S.gm:location.hash.slice(1)||S.gm);rpHash();document.fonts?.load?.(`900 40px "Noto Sans TC"`,'公里尺分斤克升毫噸小時鐘秒秉平方立頃畝天星期年個月台兩打坪英寸碼磅盎司速加油0123').catch(()=>{});
+applySkin('B',1);makeRider(S.ch);setBoard(S.bd);muteIcon();placePads();setGame(location.hash.startsWith('#rp=')?S.gm:location.hash.slice(1)||S.gm);rpHash();document.fonts?.load?.('700 40px "Atkinson Hyperlegible"','ClIlHeNa0123').catch(()=>{});document.fonts?.load?.(`900 40px "Noto Sans TC"`,'公里尺分斤克升毫噸小時鐘秒秉平方立頃畝天星期年個月台兩打坪英寸碼磅盎司速加油0123').catch(()=>{});
 let lt=0;window.__play={g,S,get W(){return W},rpData,rpRead,rpCode,rpShow,rpOpen,startSet,today,ask,judge,finish,toMenu,menu,step,render:()=>ren.render(scene,cam),auto:true,startRun,setTheme,GAMES,setGame,get GM(){return GM},get NW(){return NW},folk,setVeh,petCome,get pet(){return walkIn},get LV(){return LV},thing,touchThing,LX,A};
 function loop(t){requestAnimationFrame(loop);if(!window.__play.auto)return;const dt=Math.min(.05,(t-lt)/1000||0);lt=t;step(dt);ren.render(scene,cam)}
 requestAnimationFrame(loop);
@@ -958,5 +976,6 @@ requestAnimationFrame(loop);
 function f1start(lv){const L=conf(),gi=Math.max(0,Object.keys(GAMES).indexOf(S.gm)),ci=g.end?Math.floor(Math.random()*F1.length):(gi*13+trk()*10+lv)%F1.length;f1set(ci,NEED*(L.v+(g.end?2:3.75))*L.t,g.ph);g.f1lap=1;g.f1n=0;$('mmL').textContent='第 1 圈'}
 function f1tick(){const r=(g.ph-uTk.value.z)/F1R.Lc,lap=Math.floor(r)+1;if(lap!=g.f1lap){g.f1lap=lap;$('mmL').textContent=`第 ${lap} 圈`}if(++g.f1n%2==0)f1draw(r-Math.floor(r))}
 {const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');$('f1b').onclick=()=>{$('f1l').innerHTML=F1.map((c,i)=>`<p><b>${i+1}. ${esc(c.n)}</b>　<a href="${esc(c.u)}" target="_blank" rel="noopener">${esc(c.f)}</a><br>作者：${esc(c.a)}　授權：${esc(c.l)}</p>`).join('');$('f1s').hidden=false;$('f1x').focus()};$('f1x').onclick=()=>{$('f1s').hidden=true}}
+$('idb').onclick=()=>{$('idl').innerHTML='<p>'+IDSRC+'</p>';$('ids').hidden=false;$('idx').focus()};$('idx').onclick=()=>{$('ids').hidden=true};
 </script>
 <script>/* 把遊戲檔案存在手機裡（sw.js），下次打開不用重新下載 */if('serviceWorker'in navigator&&isSecureContext)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script></body></html>

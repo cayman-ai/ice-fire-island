@@ -63,12 +63,12 @@ drawSign=function(m,ls,bg){const c=m.cv,g=c.getContext('2d'),w=c.width,h=c.heigh
  if(SKID=='A'){g.fillStyle='#f8f3e6';g.fillRect(10,h*.07,w-20,h*.86);g.strokeStyle='#2a2724';g.lineWidth=5;g.strokeRect(22,h*.12,w-44,h*.76);for(const y of[0,h*.9]){g.fillStyle='#4a3428';rr2(g,0,y,w,h*.1,h*.05);g.fill();g.fillStyle='#b3271e';g.fillRect(0,y,14,h*.1);g.fillRect(w-14,y,14,h*.1)}}
  if(SKID=='B'){g.fillStyle='#0d2a24';rr2(g,3,3,w-6,h-6,16);g.fill();const q=g.createLinearGradient(0,0,0,h);q.addColorStop(0,'rgba(120,200,160,.32)');q.addColorStop(1,'rgba(20,70,56,.1)');g.fillStyle=q;g.fill();g.strokeStyle='#d9c27a';g.lineWidth=7;rr2(g,12,12,w-24,h-24,11);g.stroke();ink='#fbf0c0'}
  if(SKID=='C'){g.fillStyle='#d9a02c';rr2(g,2,2,w-4,h-4,22);g.fill();g.fillStyle=bill?'#1e6a52':'#a8261b';rr2(g,15,15,w-30,h-30,12);g.fill();g.strokeStyle='#ffd978';g.lineWidth=3;rr2(g,26,26,w-52,h-52,7);g.stroke();for(const[x,y]of[[27,27],[w-27,27],[27,h-27],[w-27,h-27]]){g.fillStyle='#ffd978';g.beginPath();g.arc(x,y,8,0,7);g.fill()}ink='#fff0c2'}
- g.fillStyle=ink;g.textAlign='center';g.textBaseline='middle';const n=ls.length;ls.forEach((s,i)=>{let f=n==1?h*.4:h*.335;g.font=`900 ${f}px ${FONT}`;const q=g.measureText(s).width;if(q>w-86){f*=(w-86)/q;g.font=`900 ${f}px ${FONT}`}g.fillText(s,w/2,n==1?h*.52:h*(.33+i*.355))});m.tx.needsUpdate=true};
+ g.fillStyle=ink;g.textAlign='center';g.textBaseline='middle';const n=ls.length;ls.forEach((s,i)=>{let f=n==1?h*.4:h*.335;g.font=`900 ${f}px ${FNT()}`;const q=g.measureText(s).width;if(q>w-86){f*=(w-86)/q;g.font=`900 ${f}px ${FNT()}`}g.fillText(s,w/2,n==1?h*.52:h*(.33+i*.355))});m.tx.needsUpdate=true};
 drawTile=function(m,c,col){const g=m.cv.getContext('2d');g.clearRect(0,0,256,256);let ink='#1d1b19';
  if(SKID=='A'){g.fillStyle='#f8f3e6';g.beginPath();g.arc(128,128,116,0,7);g.fill();g.strokeStyle='#23201d';for(const[r,l,a]of[[112,13,0],[108,5,.5]]){g.lineWidth=l;g.beginPath();g.arc(128,128,r,a,a+5.9);g.stroke()}g.fillStyle='#b3271e';g.fillRect(186,186,34,34)}
  if(SKID=='B'){g.fillStyle='#d9c27a';g.beginPath();g.arc(128,128,122,0,7);g.fill();const q=g.createRadialGradient(110,96,10,128,128,120);q.addColorStop(0,'#fffbe0');q.addColorStop(1,'#d3e6bc');g.fillStyle=q;g.beginPath();g.arc(128,128,111,0,7);g.fill();ink='#0d2a24'}
  if(SKID=='C'){g.fillStyle='#d9a02c';g.save();g.translate(128,128);g.rotate(Math.PI/4);rr2(g,-90,-90,180,180,18);g.fill();g.fillStyle='#c22e20';rr2(g,-80,-80,160,160,12);g.fill();g.restore();ink='#fff0c2'}
- g.fillStyle=ink;g.textAlign='center';g.textBaseline='middle';g.font=`900 ${SKID=='C'?136:150}px ${FONT}`;g.fillText(c,128,SKID=='A'?132:134);m.tx.needsUpdate=true};
+ g.fillStyle=ink;g.textAlign='center';g.textBaseline='middle';g.font=`900 ${SKID=='C'?136:150}px ${FNT()}`;g.fillText(c,128,SKID=='A'?132:134);m.tx.needsUpdate=true};
 
 /* ── 五款人物 ── */
 const FIT=[{n:'劍客',h:'sword'},{n:'刀客',h:'hat'},{n:'書生',h:'schol'},{n:'武僧',h:'monk'},{n:'道士',h:'tao'}];

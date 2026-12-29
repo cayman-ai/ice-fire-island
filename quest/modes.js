@@ -16,14 +16,13 @@ const U=(()=>{
  // 大單位, 小單位, 倍率, 類別, 大單位數字範圍
  // o.s 只出單名數, o.ns 指定數字, o.ap 約等於
  const P={mcm:['公尺','公分',100,'len',2,20],cmmm:['公分','毫米',10,'len',2,30],kmm:['公里','公尺',1000,'len',2,12],mmm:['公尺','毫米',1000,'len',2,9],kmcm:['公里','公分',100000,'len',1,5,{s:1}],
-  mdm:['公尺','公寸',10,'len',2,20],dmcm:['公寸','公分',10,'len',2,30],
   kgg:['公斤','公克',1000,'wt',2,12],tkg:['公噸','公斤',1000,'wt',2,9],gmg:['公克','毫克',1000,'wt',2,9],
   tg:['公噸','公克',1000000,'wt',1,6,{s:1}],
   lml:['公升','毫升',1000,'vol',2,12],kll:['公秉','公升',1000,'vol',2,9],ldl:['公升','分公升',10,'vol',2,12],
   hm:['小時','分鐘',60,'time',2,8],ms:['分鐘','秒',60,'time',2,9],dh:['天','小時',24,'time',2,5],wd:['星期','天',7,'time',2,9],ym:['年','個月',12,'time',2,8],hs:['小時','秒',3600,'time',1,4,{s:1}],cy:['世紀','年',100,'time',1,9],wh:['星期','小時',168,'time',1,4,{s:1}],dm:['天','分鐘',1440,'time',1,4,{s:1}],
   m2cm:['平方公尺','平方公分',10000,'area',2,9,{s:1}],am2:['公畝','平方公尺',100,'area',2,20],haa:['公頃','公畝',100,'area',2,20],ham:['公頃','平方公尺',10000,'area',2,9,{s:1}],kmha:['平方公里','公頃',100,'area',2,12],kmm2:['平方公里','平方公尺',1000000,'area',1,6,{s:1}],
   c2m2:['平方公分','平方毫米',100,'area',2,20],
-  lcc:['公升','立方公分',1000,'cub',2,9],mlcc:['毫升','立方公分',1,'cub',1,1,{s:1,ns:[200,300,500,600,800]}],m3l:['立方公尺','公升',1000,'cub',2,9],m3cc:['立方公尺','立方公分',1000000,'cub',1,6,{s:1}],ccmm:['立方公分','立方毫米',1000,'cub',2,9],dml:['立方公寸','公升',1,'cub',1,1,{s:1,ns:[20,30,50,60,80]}],klm3:['公秉','立方公尺',1,'cub',1,1,{s:1,ns:[20,30,50,70,90]}],
+  lcc:['公升','立方公分',1000,'cub',2,9],mlcc:['毫升','立方公分',1,'cub',1,1,{s:1,ns:[200,300,500,600,800]}],m3l:['立方公尺','公升',1000,'cub',2,9],m3cc:['立方公尺','立方公分',1000000,'cub',1,6,{s:1}],ccmm:['立方公分','立方毫米',1000,'cub',2,9],klm3:['公秉','立方公尺',1,'cub',1,1,{s:1,ns:[20,30,50,70,90]}],
   s2m:['公尺/秒','公尺/分鐘',60,'sp',2,9,{s:1}],m2h:['公里/分鐘','公里/小時',60,'sp',1,5,{s:1}],s2h:['公尺/秒','公里/小時',3.6,'sp',5,30,{s:1,ns:[5,10,15,20,25,30]}],
   jl:['台斤','兩',16,'tw',2,6],jg:['台斤','公克',600,'tw',2,8,{s:1}],lg:['兩','公克',37.5,'tw',2,8,{s:1,ns:[2,4,6,8]}],dz:['打','個',12,'tw',2,9],jkg:['台斤','公斤',.6,'tw',5,50,{s:1,ns:[5,10,20,30,50]}],wt:['度水','公升',1000,'tw',2,9],jp:['甲','坪',2934,'tw',1,4,{s:1,ap:1}],pm:['坪','平方公尺',3.3,'tw',10,50,{s:1,ap:1,ns:[10,20,30,40,50]}],
   fi:['英尺','英寸',12,'en',2,8],yf:['碼','英尺',3,'en',2,9],ic:['英寸','公分',2.54,'en',50,200,{s:1,ns:[50,100,200]}],mk:['英里','公里',1.6,'en',5,50,{s:1,ap:1,ns:[5,10,20,30,50]}],gl:['加侖','公升',3.8,'en',5,50,{s:1,ap:1,ns:[5,10,20,50]}],lo:['磅','盎司',16,'en',2,6],lbg:['磅','公克',454,'en',1,4,{s:1,ap:1}]};
@@ -31,7 +30,7 @@ const U=(()=>{
  const opt=(ls,v)=>({ls,v,t:ls.join(' ')});
  const one=(n,u)=>opt([String(n),u],n), two=(a,A,b,B,k)=>opt([a+' '+A,b+' '+B],a*k+b);
   // 情境題開頭
-  const CTX={mcm:['緞帶長','走廊長','繩子長'],cmmm:['吸管長','紙條長'],kmm:['步道長','騎腳踏車騎了','校外教學走了'],mmm:['木板長'],mdm:['桌子長'],kgg:['一袋米重','行李重','西瓜和鳳梨共重'],tkg:['貨車載了','鋼材重'],gmg:['藥粉重'],lml:['水桶裝了','果汁有'],kll:['水塔裝了','游泳池裝了'],hm:['爬山花了','讀書讀了','搭車花了'],ms:['跳繩跳了','煮麵花了'],dh:['露營了','旅行了'],wd:['離考試還有','暑假過了'],ym:['弟弟今年','這棵樹種了'],haa:['農場有','果園有'],am2:['菜園有'],kmha:['國家公園有'],m2cm:['牆面有','桌布有'],lcc:['魚缸裝了'],m3l:['蓄水池裝了'],s2m:['選手跑步的速度是'],m2h:['高鐵的速度是'],s2h:['車子的速度是'],jl:['豬肉買了','高麗菜重'],jg:['青菜買了'],dz:['雞蛋買了','鉛筆買了'],pm:['房子有'],wt:['這個月用了'],fi:['窗戶高'],lo:['牛排重']};
+  const CTX={mcm:['緞帶長','走廊長','繩子長'],cmmm:['吸管長','紙條長'],kmm:['步道長','騎腳踏車騎了','校外教學走了'],mmm:['木板長'],kgg:['一袋米重','行李重','西瓜和鳳梨共重'],tkg:['貨車載了','鋼材重'],gmg:['藥粉重'],lml:['水桶裝了','果汁有'],kll:['水塔裝了','游泳池裝了'],hm:['爬山花了','讀書讀了','搭車花了'],ms:['跳繩跳了','煮麵花了'],dh:['露營了','旅行了'],wd:['離考試還有','暑假過了'],ym:['弟弟今年','這棵樹種了'],haa:['農場有','果園有'],am2:['菜園有'],kmha:['國家公園有'],m2cm:['牆面有','桌布有'],lcc:['魚缸裝了'],m3l:['蓄水池裝了'],s2m:['選手跑步的速度是'],m2h:['高鐵的速度是'],s2h:['車子的速度是'],jl:['豬肉買了','高麗菜重'],jg:['青菜買了'],dz:['雞蛋買了','鉛筆買了'],pm:['房子有'],wt:['這個月用了'],fi:['窗戶高'],lo:['牛排重']};
   const story=(id,q)=>{const c=CTX[id];if(!c||!/？./.test(q.q))return q;const[l,u]=q.q.split(/ [=≈] ？/);q.eq=q.q;q.q=`${pick(c)} ${l}，${P[id][6]?.ap?'大約':''}是幾${u}？`;q.long=1;return q};
   // 不同單位的加減
   function calc(id){const[A,B,k,cat]=P[id],dec=/^10+$/.test(k),n=R(2,9),b=dec?R(1,9)*k/10:R(1,k-1),m=R(0,1),v=m?n*k-b:n*k+b,ans=one(v,B);
@@ -73,7 +72,7 @@ const U=(()=>{
 
 const UC=[['all','全部'],['len','長度'],['wt','重量'],['vol','容量'],['time','時間'],['area','面積'],['cub','體積'],['sp','速度'],['tw','生活'],['en','英制']];
 const ULV=[
- {n:'柳堤古道',s:'公尺、公分、毫米',p:['mcm','mcm','cmmm','mmm','mdm','dmcm']},
+ {n:'柳堤古道',s:'公尺、公分、毫米',p:['mcm','mcm','cmmm','cmmm','mmm','mmm']},
  {n:'京城大街',s:'公里、公尺、公分',p:['kmm','kmm','kmm','kmcm']},
  {n:'東海漁村',s:'公秉、公升、分公升、毫升',p:['lml','lml','kll','ldl']},
  {n:'楓林山道',s:'公噸、公斤、公克、毫克',p:['kgg','kgg','tkg','gmg']},
@@ -193,10 +192,13 @@ GAMES.elements={nm:'化學元素',tab:'化學元素',col:'#0b6c80',N:3,catT:'選
   return`<div class="wide"><p>顏色：<span class="ky m">金屬</span> <span class="ky s">類金屬</span> <span class="ky n">非金屬</span> <span class="ky g">稀有氣體</span>　左右滑動看全部</p></div><div class="wide pt">${E.map(e=>{const[a,b]=pos(e.z);return`<div class="${kind(e.z)}${on.has(e.z)?' on':''}" style="grid-row:${a};grid-column:${b}"><small>${e.z}</small><b>${e.s}</b>${e.n}</div>`}).join('')}</div>`}};}
 
 /* ── 4 成語 ── */
-{const pz=(i,s)=>s?{k:+s[0],x:[...s.slice(1)]}:null;
-const TR=IDIOMS.map(([n,th],t)=>({n,th:th.map(([m,ws],i)=>{const a=ws.map(([w,b1,b2,d])=>({w,c:[...w],b:[pz(w,b1),pz(w,b2)].filter(Boolean),d,t,i}));a.n=m;return a})}));TR.forEach(t=>t.all=t.th.flat());const every=TR.flatMap(t=>t.all);
+{/* 教育部原文照存；只在畫面上拿掉 Excel 的換行記號 _x000D_（後面本來就接著換行），文字不動 */
+const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+window.IDSRC='標「教育部」的釋義取自：中華民國教育部《成語典》（2020版；文字資料庫版本 dict_idioms_2020_20260929），<a href="https://dict.idioms.moe.edu.tw/" target="_blank" rel="noopener">dict.idioms.moe.edu.tw</a>，依 <a href="https://creativecommons.org/licenses/by-nd/3.0/tw/" target="_blank" rel="noopener">CC BY-ND 3.0 臺灣</a> 授權使用，內容未修改。<a href="moe-idioms-license.pdf" target="_blank" rel="noopener">教育部成語典公眾授權使用說明（PDF）</a>';
+const pz=(i,s)=>s?{k:+s[0],x:[...s.slice(1)]}:null;
+const TR=IDIOMS.map(([n,th],t)=>({n,th:th.map(([m,ws],i)=>{const a=ws.map(([w,b1,b2,d,h])=>({w,c:[...w],b:[pz(w,b1),pz(w,b2)].filter(Boolean),d,dv:d.replace(/_x000D_/g,''),h:h||d,src:!!h,t,i}));a.n=m;return a})}));TR.forEach(t=>t.all=t.th.flat());const every=TR.flatMap(t=>t.all);
 const blank=(x,ks)=>x.c.map((c,i)=>ks.includes(i)?'□':c).join(''), ch=(c,v)=>({ls:[c],t:c,v});
-const fill=(x,b,q,tag)=>{const ans=ch(x.c[b.k],1);return{q,sub:x.d,tag,ans,opts:shuf([ans,...b.x.map(c=>ch(c,0))]),full:x.w,why:x.d,tab:x.t+'.'+x.i,tile:1}};
+const fill=(x,b,q,tag)=>{const ans=ch(x.c[b.k],1);return{q,sub:x.h,tag,ans,opts:shuf([ans,...b.x.map(c=>ch(c,0))]),full:x.w,why:x.dv,tab:x.t+'.'+x.i,tile:1}};
 const uniq=x=>new Set(x.c).size==4;
 const TY=[['0','補一個字'],['1','挑錯字'],['2','補兩個字']];
 GAMES.idioms={nm:'國語成語',unit:'句',tab:'國語成語',col:'#8c2f63',N:4,catT:'選程度和題型，會越來越快',cats:['國中','高中'].flatMap((n,t)=>[[t+'.a',n+'全部',TR[t].all.length],...TY.map(([k,m])=>[t+'.'+k,n==='國中'?'國中'+m.replace('個',''):'高中'+m.replace('個','')])]),
@@ -204,9 +206,9 @@ GAMES.idioms={nm:'國語成語',unit:'句',tab:'國語成語',col:'#8c2f63',N:4,
  endless:k=>{const[t,y]=k.split('.');return{w:(TR[t]||TR[0]).all,ty:y=='a'||y==null?null:+y}},
  get(L,p){const x=draw(L.w);let y=L.ty??(p<.35?0:p<.65?R(0,1):R(0,2));if(y==1&&!uniq(x))y=0;if(y==2&&x.b.length<2)y=0;
   if(y==0){const b=pick(x.b);return fill(x,b,blank(x,[b.k]),'補一個字')}
-  if(y==1){const b=pick(x.b),bad=pick(b.x.filter(c=>!x.c.includes(c))),cs=x.c.map((c,i)=>i==b.k?bad:c),opts=cs.map((c,i)=>ch(c,i==b.k?1:0));return{q:cs.join(''),sub:x.d,tag:'挑出錯字',ans:opts[b.k],opts,full:x.w,why:`「${bad}」要改成「${x.c[b.k]}」。${x.d}`,tab:x.t+'.'+x.i,tile:1}}
+  if(y==1){const b=pick(x.b),bad=pick(b.x.filter(c=>!x.c.includes(c))),cs=x.c.map((c,i)=>i==b.k?bad:c),opts=cs.map((c,i)=>ch(c,i==b.k?1:0));return{q:cs.join(''),sub:x.h,tag:'挑出錯字',ans:opts[b.k],opts,full:x.w,why:`「${bad}」要改成「${x.c[b.k]}」。${x.dv}`,tab:x.t+'.'+x.i,tile:1}}
   const[a,b]=x.b.slice().sort((m,n)=>m.k-n.k),q=fill(x,a,blank(x,[a.k,b.k]),'補兩個字：第一個');q.next=fill(x,b,blank(x,[b.k]),'補兩個字：第二個');return q},
  bill:L=>{const w=pick(L.w).w;return[w.slice(0,2),w.slice(2)]}, tab0:L=>L.w[0].t+'.'+L.w[0].i,
  tabs:k=>TR[+k.split('.')[0]].th.map((a,i)=>[k.split('.')[0]+'.'+i,a.n]),
- sheet:k=>{const[t,i]=k.split('.');return TR[t].th[i].map(x=>`<div class="hot"><h3>${x.w}</h3><p>${x.d}</p></div>`).join('')}}}
+ sheet:k=>{const[t,i]=k.split('.'),a=TR[t].th[i];return a.map(x=>`<div class="hot"><h3>${x.w}${x.src?'<small class="mo">教育部</small>':''}</h3><p class="pl">${esc(x.dv)}</p></div>`).join('')+(a.some(x=>x.src)?`<div class="isrc">${IDSRC}</div>`:'')}}}
 }
