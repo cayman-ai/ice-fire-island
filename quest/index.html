@@ -698,7 +698,7 @@ const dupO=q=>{for(let x=q;x;x=x.next){const t=x.opts.map(o=>o.t);if(new Set(t).
 function newQ(L){let q;for(let i=0;i<12;i++){q=GM.get(L,g.end?Math.min(1,g.ok/20):g.ok/NEED);if(!dupO(q))break}return q}
 // 新題目出來的頭 3 秒內不會碰到障礙物：太近就往前移，放不下就這題不放（v2 是障礙物自己往玩家走的速度）
 function awayZ(z,v2=0){const d=(Math.max(baseV(),g.v)+v2)*3,lim=-gate.position.z*.85;if(-z>=d)return z;return d<=lim?-d:null}
-// 學習模式：車子一直往前開，開進哪個答案的車道就是選它；也可以直接點答案或按「確定」馬上作答。答錯時看解答，按「下一題」再出題
+// 學習模式：車子一直往前開，開進哪個答案的車道就是選它；點答案只換車道（可以一直改），按「確定」才馬上作答。答錯時看解答，按「下一題」再出題
 function lmGo(){if(!g.lm||g.st!='run')return;if(g.armed){judge();lmB()}else if(g.wait){g.wait=false;g.fb=0;lmB()}}
 function lmB(){const b=$('bU');if(!b.dataset.t)b.dataset.t=b.lastChild.textContent;b.lastChild.textContent=g.lm?(g.wait?'下一題':'確定'):b.dataset.t;b.setAttribute('aria-label',g.lm?b.lastChild.textContent:'加速');$('lmS').innerHTML=g.lm?`<span class="lmT">${g.set?g.set.t:'學習模式'}　</span>答對 <b>${g.ok||0}</b>　答錯 <b>${g.miss||0}</b>`:''}
 const nextB=()=>{const b=BD.find(b=>b.a>S.total);return b?`　再答對 ${b.a-S.total} 題得新造型`:''};
@@ -850,11 +850,11 @@ addEventListener('keydown',e=>{const k=e.key;if(k.startsWith('Arrow')&&g.st!='me
 addEventListener('keyup',e=>{if(e.key=='ArrowUp'||e.key=='w')g.up=false;if(e.key=='ArrowDown'||e.key=='s')g.down=false});
 addEventListener('blur',()=>{g.up=g.down=false});
 for(const[id,on,off]of[['bU',()=>g.lm?lmGo():g.up=true,()=>g.up=false],['bD',()=>{g.down=true;g.brk=1.2},()=>g.down=false]]){const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();b.classList.add('dn');on()});for(const x of['pointerup','pointercancel','pointerleave'])b.addEventListener(x,()=>{b.classList.remove('dn');off&&off()});b.addEventListener('contextmenu',e=>e.preventDefault())}
-/* 點答案＝開到那個車道（學習模式點了就直接作答）；畫面任何地方左右滑＝換一個車道 */
+/* 點答案＝開到那個車道（開到路牌前都可以再點別的改答案，判定照最後的車道）；畫面任何地方左右滑＝換一個車道 */
 {let sx=null,sy=0,moved=false,tap=-1;const busy=()=>!$('padset').hidden||!['run','count'].includes(g.st);
  addEventListener('pointerdown',e=>{if(busy()||e.button>0)return;const t=e.target;if(t.closest&&t.closest('button,.veil,#menu'))return;const o=t.closest&&t.closest('#opts span');tap=o?[...$('opts').children].indexOf(o):-1;sx=e.clientX;sy=e.clientY;moved=false},true);
  addEventListener('pointermove',e=>{if(sx==null||moved)return;const dx=e.clientX-sx;if(Math.abs(dx)>36&&Math.abs(dx)>Math.abs(e.clientY-sy)){moved=true;tap=-1;steer(Math.sign(dx))}},true);
- addEventListener('pointerup',()=>{const i=tap;sx=null;tap=-1;if(moved||i<0||busy()||!g.armed||$('opts').hidden||i>=g.cur.opts.length)return;setLane(i);if(g.lm)lmGo()},true);
+ addEventListener('pointerup',()=>{const i=tap;sx=null;tap=-1;if(moved||i<0||busy()||!g.armed||$('opts').hidden||i>=g.cur.opts.length)return;setLane(i)},true);
  addEventListener('pointercancel',()=>{sx=null;tap=-1},true)}
 
 /* 手機按鈕位置（存在這台裝置；直拿、橫拿分開記） */
