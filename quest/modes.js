@@ -193,10 +193,13 @@ GAMES.elements={nm:'化學元素',tab:'化學元素',col:'#0b6c80',N:3,catT:'選
   return`<div class="wide"><p>顏色：<span class="ky m">金屬</span> <span class="ky s">類金屬</span> <span class="ky n">非金屬</span> <span class="ky g">稀有氣體</span>　左右滑動看全部</p></div><div class="wide pt">${E.map(e=>{const[a,b]=pos(e.z);return`<div class="${kind(e.z)}${on.has(e.z)?' on':''}" style="grid-row:${a};grid-column:${b}"><small>${e.z}</small><b>${e.s}</b>${e.n}</div>`}).join('')}</div>`}};}
 
 /* ── 4 成語 ── */
-{const pz=(i,s)=>s?{k:+s[0],x:[...s.slice(1)]}:null;
-const TR=IDIOMS.map(([n,th],t)=>({n,th:th.map(([m,ws],i)=>{const a=ws.map(([w,b1,b2,d])=>({w,c:[...w],b:[pz(w,b1),pz(w,b2)].filter(Boolean),d,t,i}));a.n=m;return a})}));TR.forEach(t=>t.all=t.th.flat());const every=TR.flatMap(t=>t.all);
+{/* 教育部原文照存；只在畫面上拿掉 Excel 的換行記號 _x000D_（後面本來就接著換行），文字不動 */
+const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+window.IDSRC='標「教育部」的釋義取自：中華民國教育部《成語典》（2020版；文字資料庫版本 dict_idioms_2020_20260929），<a href="https://dict.idioms.moe.edu.tw/" target="_blank" rel="noopener">dict.idioms.moe.edu.tw</a>，依 <a href="https://creativecommons.org/licenses/by-nd/3.0/tw/" target="_blank" rel="noopener">CC BY-ND 3.0 臺灣</a> 授權使用，內容未修改。<a href="moe-idioms-license.pdf" target="_blank" rel="noopener">教育部成語典公眾授權使用說明（PDF）</a>';
+const pz=(i,s)=>s?{k:+s[0],x:[...s.slice(1)]}:null;
+const TR=IDIOMS.map(([n,th],t)=>({n,th:th.map(([m,ws],i)=>{const a=ws.map(([w,b1,b2,d,h])=>({w,c:[...w],b:[pz(w,b1),pz(w,b2)].filter(Boolean),d,dv:d.replace(/_x000D_/g,''),h:h||d,src:!!h,t,i}));a.n=m;return a})}));TR.forEach(t=>t.all=t.th.flat());const every=TR.flatMap(t=>t.all);
 const blank=(x,ks)=>x.c.map((c,i)=>ks.includes(i)?'□':c).join(''), ch=(c,v)=>({ls:[c],t:c,v});
-const fill=(x,b,q,tag)=>{const ans=ch(x.c[b.k],1);return{q,sub:x.d,tag,ans,opts:shuf([ans,...b.x.map(c=>ch(c,0))]),full:x.w,why:x.d,tab:x.t+'.'+x.i,tile:1}};
+const fill=(x,b,q,tag)=>{const ans=ch(x.c[b.k],1);return{q,sub:x.h,tag,ans,opts:shuf([ans,...b.x.map(c=>ch(c,0))]),full:x.w,why:x.dv,tab:x.t+'.'+x.i,tile:1}};
 const uniq=x=>new Set(x.c).size==4;
 const TY=[['0','補一個字'],['1','挑錯字'],['2','補兩個字']];
 GAMES.idioms={nm:'國語成語',unit:'句',tab:'國語成語',col:'#8c2f63',N:4,catT:'選程度和題型，會越來越快',cats:['國中','高中'].flatMap((n,t)=>[[t+'.a',n+'全部',TR[t].all.length],...TY.map(([k,m])=>[t+'.'+k,n==='國中'?'國中'+m.replace('個',''):'高中'+m.replace('個','')])]),
@@ -204,9 +207,9 @@ GAMES.idioms={nm:'國語成語',unit:'句',tab:'國語成語',col:'#8c2f63',N:4,
  endless:k=>{const[t,y]=k.split('.');return{w:(TR[t]||TR[0]).all,ty:y=='a'||y==null?null:+y}},
  get(L,p){const x=draw(L.w);let y=L.ty??(p<.35?0:p<.65?R(0,1):R(0,2));if(y==1&&!uniq(x))y=0;if(y==2&&x.b.length<2)y=0;
   if(y==0){const b=pick(x.b);return fill(x,b,blank(x,[b.k]),'補一個字')}
-  if(y==1){const b=pick(x.b),bad=pick(b.x.filter(c=>!x.c.includes(c))),cs=x.c.map((c,i)=>i==b.k?bad:c),opts=cs.map((c,i)=>ch(c,i==b.k?1:0));return{q:cs.join(''),sub:x.d,tag:'挑出錯字',ans:opts[b.k],opts,full:x.w,why:`「${bad}」要改成「${x.c[b.k]}」。${x.d}`,tab:x.t+'.'+x.i,tile:1}}
+  if(y==1){const b=pick(x.b),bad=pick(b.x.filter(c=>!x.c.includes(c))),cs=x.c.map((c,i)=>i==b.k?bad:c),opts=cs.map((c,i)=>ch(c,i==b.k?1:0));return{q:cs.join(''),sub:x.h,tag:'挑出錯字',ans:opts[b.k],opts,full:x.w,why:`「${bad}」要改成「${x.c[b.k]}」。${x.dv}`,tab:x.t+'.'+x.i,tile:1}}
   const[a,b]=x.b.slice().sort((m,n)=>m.k-n.k),q=fill(x,a,blank(x,[a.k,b.k]),'補兩個字：第一個');q.next=fill(x,b,blank(x,[b.k]),'補兩個字：第二個');return q},
  bill:L=>{const w=pick(L.w).w;return[w.slice(0,2),w.slice(2)]}, tab0:L=>L.w[0].t+'.'+L.w[0].i,
  tabs:k=>TR[+k.split('.')[0]].th.map((a,i)=>[k.split('.')[0]+'.'+i,a.n]),
- sheet:k=>{const[t,i]=k.split('.');return TR[t].th[i].map(x=>`<div class="hot"><h3>${x.w}</h3><p>${x.d}</p></div>`).join('')}}}
+ sheet:k=>{const[t,i]=k.split('.'),a=TR[t].th[i];return a.map(x=>`<div class="hot"><h3>${x.w}${x.src?'<small class="mo">教育部</small>':''}</h3><p class="pl">${esc(x.dv)}</p></div>`).join('')+(a.some(x=>x.src)?`<div class="isrc">${IDSRC}</div>`:'')}}}
 }

@@ -40,7 +40,7 @@ h1,h2,h3,p{margin:0}
 #ask.ok{background:#1267c9;outline-color:#1267c9}#ask.no{background:#b92b1e;outline-color:#b92b1e}
 #askS{font-size:14px;font-weight:700}
 #askQ{font-size:clamp(22px,3.4vw,30px);line-height:1.25;font-weight:900}#askX:empty{display:none}
-#askX{font-size:16px;font-weight:700}
+#askX{font-size:16px;font-weight:700;white-space:pre-line;overflow-wrap:anywhere}
 #opts{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:4px;flex:0 0 100%}#opts[hidden]{display:none}
 #opts span{background:rgba(255,255,255,.16);border:2px solid rgba(255,255,255,.55);border-radius:9px;padding:1px 2px;font-weight:900;font-size:clamp(14px,2.5vw,18px);line-height:1.4;display:grid;place-items:center}
 #opts span{text-align:center}#opts span.on{background:var(--sun);border-color:#fff;color:var(--ink)}
@@ -146,7 +146,7 @@ h1,h2,h3,p{margin:0}
  <div><h3><span id="lvN"></span><small id="bestS"></small></h3><div id="lvls"></div><div id="cats" hidden></div></div>
 </div>
  <button class="big" id="start">載入中…</button>
- <p class="hint" id="mh"><span class="kb">← → 換道　↑ 加速　↓ 減速　手機按畫面按鈕或左右滑</span>　<button id="f1b">賽道圖出處</button></p>
+ <p class="hint" id="mh"><span class="kb">← → 換道　↑ 加速　↓ 減速　手機按畫面按鈕或左右滑</span>　<button id="f1b">賽道圖出處</button>　<button id="idb" hidden>成語資料出處</button></p>
 </div>
 
 <style>
@@ -172,6 +172,7 @@ h1,h2,h3,p{margin:0}
 #rpS div{padding:6px 2px}#rpS small{display:block;font-size:12px}#rpG{display:grid;gap:7px}#rpG details{background:var(--mist);border-radius:12px;padding:7px 12px}#rpG summary{font-weight:900;font-size:17px;cursor:pointer}#rpG summary small{font-weight:700;font-size:13px;color:var(--mute);margin-left:6px}#rpG p,#rpG li{font-weight:700;font-size:15px;margin-top:3px}#rpG ol{margin:0;padding-left:1.5em}#rpG li small{color:var(--mute);font-size:12px}
 #rpSh{display:grid;gap:6px;background:var(--mist);border-radius:12px;padding:8px 12px;font-weight:700;font-size:14px}#rpSh[hidden]{display:none}#rpL{width:100%;color:#11231d;background:#fff;font:600 12px/1.3 monospace;border:2px solid var(--ink);border-radius:8px;padding:5px;resize:none}#rpSh div{display:flex;gap:6px;flex-wrap:wrap}#rpSh button{min-height:36px;padding:3px 12px;border-radius:9px;background:#fff;color:#11231d;border:2px solid var(--ink);font-weight:900;font-size:14px}
 #rpt.par{background:rgba(10,28,23,.94)}
+.pl{white-space:pre-line;overflow-wrap:anywhere}.notes h3 small.mo{font-size:12px;font-weight:700;margin-left:6px;padding:0 5px;border-radius:6px;background:#fff;color:#11231d;vertical-align:2px}.isrc{grid-column:1/-1;background:#fff!important;border:2px solid var(--mist);font-size:13px;font-weight:700;color:#11231d}.isrc a{color:#0b4f8a}#ids p{font-weight:700}#ids a{color:#0b4f8a}
 #wrong{display:grid;gap:5px;font-weight:700}#wrong p{border-top:2px solid var(--mist);padding-top:5px}#wrong b{font-weight:900}
 </style>
 <div class="veil" id="pause" hidden><div class="card cs">
@@ -188,6 +189,7 @@ h1,h2,h3,p{margin:0}
 </div></div>
 <div class="veil" id="leave" hidden><div class="card" style="width:min(420px,100%)"><h2>要回選單嗎？</h2><p style="font-weight:700">這一關要重新開始，解鎖的關卡和造型都會保留。</p><div class="acts"><button class="big" id="stay">繼續玩</button><button class="big alt" id="go">回選單</button></div></div></div>
 <div class="veil" id="f1s" hidden><div class="card"><h2>賽道圖出處</h2><p style="font-weight:700">每一關的賽道形狀，取自維基共享資源（Wikimedia Commons）上可自由使用的 F1 賽道圖，依各圖的授權標示作者與出處。遊戲裡的路和小地圖是依原圖簡化重畫的。</p><div class="src" id="f1l"></div><div class="acts"><button class="big" id="f1x">關閉</button></div></div></div>
+<div class="veil" id="ids" hidden><div class="card"><h2>成語資料出處</h2><div id="idl"></div><p>國語成語共 1,500 個。其中 1,009 個（小抄裡標「教育部」）的釋義與出題提示，逐字取自教育部《成語典》的釋義欄與語義說明欄，未截短、未改寫。其餘 491 個的解釋為本遊戲自編，不屬於教育部資料。</p><p>官方使用說明網址：<a href="https://language.moe.gov.tw/001/Upload/Files/site_content/M0001/respub/idiomsdict_10409.pdf" target="_blank" rel="noopener">language.moe.gov.tw（idiomsdict_10409.pdf）</a></p><div class="acts"><button class="big" id="idx">關閉</button></div></div></div>
 <div class="veil" id="end" hidden><div class="card">
  <h2 id="endT"></h2><div id="stars"></div><p id="endS" style="font-weight:700"></p>
  <div class="nums" id="nums"></div><div id="wrong"></div>
@@ -203,7 +205,7 @@ h1,h2,h3,p{margin:0}
 <script src="gate.js?v=4"></script>
 <script src="three.min.js"></script>
 <script src="words2.js?v=2"></script>
-<script src="words.js"></script><script src="idioms.js?v=2"></script><script src="elements.js"></script><script src="chem.js"></script><script src="phrases.js?v=1"></script><script src="grammar.js?v=3"></script><script src="modes.js?v=9"></script><script src="f1.js?v=1"></script>
+<script src="words.js"></script><script src="idioms.js?v=3"></script><script src="elements.js"></script><script src="chem.js"></script><script src="phrases.js?v=1"></script><script src="grammar.js?v=3"></script><script src="modes.js?v=10"></script><script src="f1.js?v=1"></script>
 <script>
 /* ───── 關卡、滑板、小抄 ───── */
 const SCN=[['park',12,9],['city',13.2,8.8],['sea',14.4,8.6],['maple',15.6,8.4],['night',17,8.2],['farm',18,8.8],['snow',19,8.8],['desert',20.5,8.6],['old',22,8.6],['space',24,8]].map(([th,v,t])=>({th,v,t})),NL=SCN.length;
@@ -736,7 +738,7 @@ function finish(win){g.st='end';g.boost=g.halo=0;const n=g.end,lv=g.lv;g.dist=Ma
  $('stars').hidden=!win||g.lm;$('stars').innerHTML=[1,2,3].map(i=>`<svg viewBox="0 0 24 24" class="${i<=st?'on':''}"><path d="M12 2l3 6.6 7.1.8-5.300 4.800 1.500 7L12 17.600 5.700 21.200l1.500-7L1.900 9.400 9 8.600z"/></svg>`).join('');
  $('endS').textContent=`總共前進 ${g.dist<1000?'':km(g.dist)+' = '}${g.dist} 公尺 = ${g.dist*100} 公分${rec?'　新紀錄！':''}`;
  $('nums').innerHTML=g.lm?`<div>答對<b>${g.ok}</b></div><div>答錯<b>${g.miss}</b></div><div>正確率<b>${g.ok+g.miss?Math.round(g.ok*100/(g.ok+g.miss)):0}%</b></div>`:`<div>分數<b>${g.score}</b></div><div>答對<b>${g.ok}</b></div><div>答錯<b>${g.miss}</b></div>`;
- $('wrong').innerHTML=g.wrong.length?'<b>再看一次（已放進錯題本）</b>'+[...new Map(g.wrong.map(q=>[q.full,q])).values()].slice(g.lm?-12:-4).map(q=>`<p><b>${q.full}</b><br>${q.why}</p>`).join(''):'';
+ $('wrong').innerHTML=g.wrong.length?'<b>再看一次（已放進錯題本）</b>'+[...new Map(g.wrong.map(q=>[q.full,q])).values()].slice(g.lm?-12:-4).map(q=>`<p><b>${hE(q.full)}</b><br><span class="pl">${hE(q.why)}</span></p>`).join(''):'';
  $('next').textContent=g.lm?(lv==NL-1?'學無限模式':`學第 ${lv+2} 關`):win?(lv==NL-1?'挑戰無限模式':`前往第 ${lv+2} 關`):'再玩一次';$('race').hidden=!g.lm||n||!!g.set;$('next').hidden=false;if(g.set)setEnd();g.win=win;$('end').hidden=false;$('end').firstElementChild.scrollTop=0;($('next').hidden?$('home'):$('next')).focus({preventScroll:true})}
 // 今日任務／錯題本：開局與結束畫面
 function startSet(k){const lv=selLv<NL?selLv:NL-1,L=LV[lv],seen=new Set(),list=[];
@@ -827,7 +829,7 @@ $('ask').addEventListener('pointerdown',e=>{const c=g.cur;if(c&&c.ear&&g.armed){
 // 關卡標題排成一行：太長就把字縮小（最小 12px），還放不下才用「…」
 function fitLv(){const e=$('lvN');e.style.fontSize='';if(!e.clientWidth)return;let f=parseFloat(getComputedStyle(e).fontSize);while(e.scrollWidth>e.clientWidth+1&&f>12){f-=.5;e.style.fontSize=f+'px'}}
 addEventListener('resize',()=>{if(!$('menu').hidden)fitLv()});document.fonts?.ready?.then(()=>{if(!$('menu').hidden)fitLv()});
-function menu(){$('ttl').textContent=GM.nm;dyMenu();$('pm').querySelectorAll('button').forEach(b=>{b.classList.toggle('on',(b.dataset.m=='1')==!!S.lm);b.onclick=()=>{S.lm=b.dataset.m=='1';save();if(!S.lm&&selLv<NL&&selLv>=OPN()){selLv=OPN()-1;setTheme(LV[selLv].th)}menu()}});$('nav').innerHTML=Object.entries(GAMES).map(([k,v])=>`<a href="#${k}" class="${k==S.gm?'on':''}" style="--c:${v.col}">${v.tab}</a>`).join('');$('nav').querySelectorAll('a').forEach(a=>a.onclick=()=>setGame(a.hash.slice(1)));
+function menu(){$('idb').hidden=S.gm!='idioms';$('ttl').textContent=GM.nm;dyMenu();$('pm').querySelectorAll('button').forEach(b=>{b.classList.toggle('on',(b.dataset.m=='1')==!!S.lm);b.onclick=()=>{S.lm=b.dataset.m=='1';save();if(!S.lm&&selLv<NL&&selLv>=OPN()){selLv=OPN()-1;setTheme(LV[selLv].th)}menu()}});$('nav').innerHTML=Object.entries(GAMES).map(([k,v])=>`<a href="#${k}" class="${k==S.gm?'on':''}" style="--c:${v.col}">${v.tab}</a>`).join('');$('nav').querySelectorAll('a').forEach(a=>a.onclick=()=>setGame(a.hash.slice(1)));
  document.querySelectorAll('#who [data-c]').forEach(b=>{b.classList.toggle('on',b.dataset.c==S.ch);b.onclick=()=>{S.ch=b.dataset.c;save();makeRider(S.ch);menu()}});fitMenu();
  $('veh').replaceChildren(...VH.map(([k,n,ic])=>{const e=document.createElement('button');e.className='pick'+(S.vh==k?' on':'');e.innerHTML=`<svg viewBox="0 0 24 22">${ic}</svg>${n}`;e.onclick=()=>{setVeh(k);save();menu()};return e}));
  {const vn=VH.find(v=>v[0]==S.vh)[1],lk=$('lk'),lb=$('lookB');lb.innerHTML=`<span>角色：${FIT[S.fit||0].n}・${vn}・${BD[S.bd].n}</span><b>${lk.hidden?'換角色 ▾':'收起 ▴'}</b>`;lb.setAttribute('aria-expanded',!lk.hidden);lb.onclick=()=>{lk.hidden=!lk.hidden;menu()}}
@@ -958,5 +960,6 @@ requestAnimationFrame(loop);
 function f1start(lv){const L=conf(),gi=Math.max(0,Object.keys(GAMES).indexOf(S.gm)),ci=g.end?Math.floor(Math.random()*F1.length):(gi*13+trk()*10+lv)%F1.length;f1set(ci,NEED*(L.v+(g.end?2:3.75))*L.t,g.ph);g.f1lap=1;g.f1n=0;$('mmL').textContent='第 1 圈'}
 function f1tick(){const r=(g.ph-uTk.value.z)/F1R.Lc,lap=Math.floor(r)+1;if(lap!=g.f1lap){g.f1lap=lap;$('mmL').textContent=`第 ${lap} 圈`}if(++g.f1n%2==0)f1draw(r-Math.floor(r))}
 {const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');$('f1b').onclick=()=>{$('f1l').innerHTML=F1.map((c,i)=>`<p><b>${i+1}. ${esc(c.n)}</b>　<a href="${esc(c.u)}" target="_blank" rel="noopener">${esc(c.f)}</a><br>作者：${esc(c.a)}　授權：${esc(c.l)}</p>`).join('');$('f1s').hidden=false;$('f1x').focus()};$('f1x').onclick=()=>{$('f1s').hidden=true}}
+$('idb').onclick=()=>{$('idl').innerHTML='<p>'+IDSRC+'</p>';$('ids').hidden=false;$('idx').focus()};$('idx').onclick=()=>{$('ids').hidden=true};
 </script>
 <script>/* 把遊戲檔案存在手機裡（sw.js），下次打開不用重新下載 */if('serviceWorker'in navigator&&isSecureContext)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script></body></html>
