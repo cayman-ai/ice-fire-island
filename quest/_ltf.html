@@ -69,6 +69,7 @@ h1,h2,h3,p{margin:0}
  .back{width:auto;padding:0 8px;font-size:14px;white-space:nowrap}.back span{display:none}#hearts svg{width:13px;height:13px}.stat .lab,#dist{display:none}.cheat{width:auto;padding:0 8px}
  #ask{top:60px}#bL,#bR{width:74px;height:74px}#bD,#bU{width:62px;height:66px;font-size:14px}#bD{left:calc(50% - 70px)}#bU{right:calc(50% - 70px)}#bL{left:10px}#bR{right:10px}
 }
+@media(max-width:400px){.top{gap:4px}.sq{width:38px;height:38px}.stat{padding:0 7px;gap:6px}#hearts{gap:1px}#hearts svg{width:12px;height:12px}.back,.cheat{padding:0 6px}}
 @media(max-height:480px){#ask{top:58px;padding:2px 10px 5px}#askQ{font-size:21px}.stat #dist{display:none}}
 @media(max-height:480px) and (max-width:900px){.stat .lab{display:none}#hearts svg{width:14px;height:14px}.stat{padding:0 8px;gap:8px}}
 </style>
@@ -979,7 +980,7 @@ $('idb').onclick=()=>{$('idl').innerHTML='<p>'+IDSRC+'</p>';$('ids').hidden=fals
 </script>
 <script>/* 把遊戲檔案存在手機裡（sw.js），下次打開不用重新下載 */if('serviceWorker'in navigator&&isSecureContext)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script><script>/* 版面測試用（不上線） */setInterval(()=>document.querySelectorAll('[role=dialog]').forEach(e=>e.remove()),200);setTimeout(()=>{const $=i=>document.getElementById(i);$('menu').hidden=true;$('hud').hidden=false;const m=location.hash.slice(1);
 $('hearts').innerHTML=[0,1,2,3,4].map(i=>`<svg viewBox="0 0 24 24" class="${i<4?'':'off'}"><path d="M12 21C5 15.500 2 12 2 8a5 5 0 0 1 10-1.500A5 5 0 0 1 22 8c0 4-3 7.500-10 13z"/></svg>`).join('');$('score').textContent='12460';$('dist').textContent='12 公里 345 公尺';$('kmh').textContent='138';
-if(m=='e'){document.body.classList.add('gmE');$('askS').textContent='第 3 關　5 / 16';$('askQ').textContent='Cl 是哪個元素？　I 是哪個元素？';$('opts').innerHTML='<span>Cl 氯</span><span>I 碘</span><span>Il 測試</span>'}
+if(m=='e'){document.body.classList.add('gmE');$('askS').textContent='第 3 關　5 / 16';$('askQ').textContent='Cl 和 Il 和 l I 1';$('opts').innerHTML='<span>Cl 氯</span><span>I 碘</span><span>Il 測試</span>'}
 else{$('askS').textContent='第 1 關　0 / 16';$('askQ').textContent='3 公尺 = ？公分';$('opts').innerHTML='<span>300 公分</span><span>30 公分</span><span>3000 公分</span>'}
 $('hint').hidden=false;if(m=='cd'){$('ask').style.visibility='hidden';$('cd').textContent='3';$('cd').style.opacity=1;$('hint').hidden=true}
 $('buf').innerHTML='<span class="bo">加速 <b>3</b> 秒</span>';document.body.classList.toggle('touch',innerWidth<=560)},1500)</script></body></html>
