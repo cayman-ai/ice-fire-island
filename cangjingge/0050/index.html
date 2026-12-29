@@ -348,6 +348,7 @@ function table() {
   let h = '';
   GROUPS.forEach((G) => {
     const one = G.vars.length === 1;
+    if (G.g === '1') { h += `<tr class="g"><td colspan="7"><span class="shi">${G.shi}</span>${G.title}</td></tr>`; h += row(BY[G.vars[0][0]], '每月 1 萬，一路不賣'); return; }
     if (one) { h += row(BY[G.vars[0][0]], `<span class="shi">${G.shi}</span>${G.title}${G.note ? '<em>' + G.note + '</em>' : ''}`, true); return; }
     h += `<tr class="g"><td colspan="7"><span class="shi">${G.shi}</span>${G.title}${G.note ? ' <em>' + G.note + '</em>' : ''}</td></tr>`;
     G.vars.forEach(([id, sub]) => (h += row(BY[id], sub)));
