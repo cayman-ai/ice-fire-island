@@ -6,7 +6,7 @@
 if(location.hash.startsWith('#rp='))return;
 const $=s=>document.querySelector(s);
 const ready=f=>{if(window.__play)f();else setTimeout(()=>ready(f),50)};
-const SUB=[['units','單位換算','55 種','U'],['words','英文單字','2,453 字','E'],['elements','化學元素','481 題','C'],['idioms','國語成語','1,500 句','I']];
+const SUB=[['units','單位換算','53 種','U'],['words','英文單字','2,453 字','E'],['elements','化學元素','481 題','C'],['idioms','國語成語','1,500 句','I']];
 
 const css=`
 #gt{position:fixed;inset:0;z-index:1000;overflow:hidden;background:#0b211c;color:#eef3dc;font:500 16px/1.5 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;transition:opacity .45s}
