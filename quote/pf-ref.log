@@ -1,16 +1,17 @@
-2026-12-31T01:59:39+08:00 OK
-closes 20261230 2315
-reuse 20261229 2337
+2026-12-31T23:27:26+08:00 OK
+closes 20261231 2323
+reuse 20261230 2315
+closes 20261224 2325
 reuse 20261223 2317
-reuse 20261222 2312
+closes 20261203 2325
 reuse 20261202 2328
-reuse 20261201 2332
+  err: //www.tpex.org.tw/www/zh-tw/afterTrading/dailyQuotes?date=2026/09/30&type=AL&response=json TimeoutError('The read operation timed out')
+closes 20260930 2318
 reuse 20260929 2308
-reuse 20260924 2305
+closes 20251218 2207
 reuse 20251217 2211
-reuse 20251216 2217
 reuse 20251231 2236
-TWT49U rows 1529 detail fetched 1
+TWT49U rows 1529 detail fetched 0
 TPEx ex rows 1362
-eps 1931 2026 {'monthly_revenue': '2026-11', 'quarterly': '2026Q3', 'price': '2026-12-30'}
-OK 20261230 codes 2392 ex 1723
+eps 1931 2026 {'monthly_revenue': '2026-11', 'quarterly': '2026Q3', 'price': '2026-12-31'}
+OK 20261231 codes 2392 ex 1723
