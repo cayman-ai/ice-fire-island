@@ -1,8 +1,5 @@
-2026-12-31T02:36:59+08:00 OK
-cache 251 missing 0
+2027-01-01T00:21:15+08:00 FAILED
+cache 250 missing 1
+day 20261231 codes 2323 ri 89942.13 pi 38835.27
 cache now 251 of 251
-  err: pex.org.tw/web/stock/exright/dailyquo/exDailyQ_result.php?l=zh-tw&d=114/12/16&ed=114/12/31 <HTTPError 525: '<none>'>
-ex events 2930 codes 1725
-beta codes 2347 dropped jumps 32 vm 0.0004603631634641626
-check 0050 [1.033, 0.962, 19.34, 250] 00632R [-1.072, 0.967, 17.89, 250] 00631L [2.31, 0.427, 3324.87, 246] 2330 [0.967, 0.828, 89.25, 250]
-OK 20261230 codes 2347 overseas 228
+FAILED RuntimeError('TWT49U 抓不到')
