@@ -25,7 +25,7 @@
 #mb #cats.six{grid-template-columns:repeat(6,1fr);gap:5px}#mb #cats.six button{font-size:14px;padding:2px 0;min-height:44px}
 #mb #boards button{overflow:hidden}
 @media(orientation:portrait){#menu{gap:7px!important;padding:10px 14px 8px!important}#menu>#mb{gap:7px}#menu>#mh{display:none}#mb #nav{padding:3px}#mb #nav a{min-height:40px}#mb h1{font-size:27px}#mb #who .pick{min-height:44px}#fits img{height:38px!important}#mb #veh .pick{display:flex;align-items:center;justify-content:center;gap:3px;min-height:42px;padding:2px;font-size:14px}#mb #veh .pick svg{width:22px;height:22px;margin:0}
- #mb #boards button{height:42px!important}#mb #mode .pick{min-height:40px}#mb #lvls .pick{min-height:44px;padding:2px 0}#mb #lvls small{font-size:12px;white-space:nowrap}#mb #lvls em{height:10px;font-size:9px}
+ #mb #boards button{height:42px!important}#mb #mode .pick{min-height:40px}#mb #lvls .pick{min-height:44px;padding:2px 0}#mb #lvls small{font-size:min(12px,2.6vw);white-space:normal;letter-spacing:0}#mb #lvls em{height:10px;font-size:9px}
  #mb #cats.six{grid-template-columns:repeat(4,1fr)}#mb #cats.six button{min-height:40px}}
 @media(orientation:portrait) and (max-height:700px){#menu{max-height:88%!important}#fits img{height:32px!important}}
 @media(orientation:landscape) and (max-height:480px){#menu{gap:6px!important;padding:8px 14px!important}#menu>#mb{gap:6px}#menu>#start{min-height:42px}#fits img{height:34px}#mb #nav a{min-height:36px}#mb #boards button{height:40px}#mb #boards canvas{height:32px;width:11px}}
